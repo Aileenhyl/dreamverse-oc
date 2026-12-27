@@ -1,0 +1,116 @@
+/* Shared perspective controls and character notebooks. */
+.worldtools33,.modeBtn,.chooseMode,.soulLink,.soulLink span,.innerHeading,.twoFaces,.twoFaces span,.soulHeading,.soulHeading h3,.momentNav,.mindCell>div:first-child,.watchNote,.watchNetwork,.growthDelta{display:flex;align-items:center}
+.worldtools33{gap:20px;flex:none}
+.modeBtn{white-space:nowrap;color:#cbc6e2;font-size:14px;gap:7px;min-height:38px}
+.modeBtn.watching{color:#8ee5cf}
+.modeBtn:hover{color:#f1e9ff}
+.modeWorld{color:var(--gold);font:18px var(--serif);margin:1px 0 19px;overflow-wrap:anywhere}
+.chooseMode{border:1px solid var(--line);border-radius:14px;width:100%;padding:16px;gap:15px;background:#a48df507;text-align:left;margin-bottom:14px}
+.chooseMode.chosen{background:#a78dff17;border-color:#ba9ef383}
+.chooseMode>svg{color:var(--lilac);flex:none}
+.chooseMode>div,.watchNote>span{flex:1;min-width:0}
+.chooseMode p{font-size:14px;color:#c0bfd5;line-height:1.7;margin-top:4px}
+.chooseMode:hover,.publicPair:hover{border-color:#b395f2aa}
+.modeDialog .sub{font-size:14px}
+.soulLink{gap:9px;font-size:14px;margin:10px 0 3px;color:#dccbff;padding:3px 1px}
+.soulLink .avatar{border:1px solid #d2bdff88;width:25px;height:25px}
+.soulLink .avatar+.avatar{margin-left:-6px}
+.soulLink:hover{color:white}
+.innerPair,.soulFocus{border-radius:16px;border:1px solid #d2bdff2c;padding:16px 19px;background:radial-gradient(ellipse at top right,#824d9d1a,transparent 75%),linear-gradient(120deg,#2d2949,#1e1d39);overflow-wrap:anywhere}
+.innerPair{margin:13px 0}
+.innerPair:nth-child(odd){background:linear-gradient(125deg,#24294b,#1d213c)}
+.innerHeading{gap:12px;margin-bottom:13px}
+.innerHeading b{font-size:18px;flex:1}
+.innerHeading .avatar{width:46px;height:46px;border:1px solid #dcc8ff85}
+.innerHeading button{flex:none;font-size:14px}
+.twoFaces{gap:12px 22px;flex-wrap:wrap}
+.twoFaces span{font-size:14px;gap:7px;color:#b8b7d0}
+.twoFaces b{font-weight:500;color:#d5caf8;border-radius:6px;padding:1px 8px;background:#b197ff18}
+.twoFaces span:last-child b{color:#fbd9ad;background:#f7b37b18}
+.surfaceMove{color:#d3cfe8;font-size:14px;margin-top:10px;line-height:1.7}
+.soulWords blockquote{font-family:var(--serif);font-size:18px;color:#fff2dc;letter-spacing:.03em;line-height:1.8;padding:11px 0 0 24px;position:relative;border:0;border-top:1px solid #cdc1ff21;margin:11px 0 0}
+.soulWords blockquote::before{content:'“';position:absolute;top:5px;left:0;font-size:40px;line-height:1.2;color:#dabb95}
+.atEvent small,.legacyNote{color:var(--muted)}
+.atEvent{overflow-wrap:anywhere}
+.atEvent h3{font-family:var(--serif);font-size:22px;margin-top:4px}
+.legacyNote{display:block;margin-top:9px;font-size:12px}
+.soulbook .membanner{min-height:108px;padding:16px 20px}
+.soulbook .membanner .avatar{width:72px;height:72px}
+.soulbook .memfilters{margin-top:14px;margin-bottom:13px}
+.momentNav{gap:8px;margin:12px 0 10px}
+.momentNav select{margin:0;flex:1;min-width:0;background:#15162ca8;font-size:14px;white-space:nowrap;text-overflow:ellipsis;padding:9px 12px;color:#eeeafd}
+.momentNav .iconbtn{border:1px solid var(--line);background:#bfa9ff0c}
+.momentNav .iconbtn:disabled{opacity:.28}
+.soulHeading,.watchNetwork{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.soulHeading{margin:20px 0 13px}
+.soulHeading h3{font-size:17px;gap:7px}
+.soulHeading>span{font-size:13px;color:#c3bddb}
+.mindScale{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px;font-size:14px;font-variant-numeric:tabular-nums}
+.mindCell>div:first-child{gap:7px;line-height:1.5;color:#e2dff2}
+.mindCell span{flex:1}
+.mindCell b{font-size:15px;font-weight:500;color:var(--tone)}
+.mindCell small{font-size:12px;color:#c2bdd8}
+.mindTrack{margin-top:6px;height:5px;border-radius:5px;overflow:hidden;background:#b0adda22}
+.mindTrack i{height:100%;background:var(--tone);display:block;border-radius:inherit}
+.soulHint{font-size:13px;color:#b0acc9;line-height:1.7;margin:12px 0 0}
+.soulHint svg{vertical-align:middle}
+.innerGrowth{border-top:1px solid var(--line);margin-top:19px}
+.innerGrowth .logmeta{gap:4px 12px;font-size:13px}
+.innerGrowth .entry h4{font-size:15px}
+.innerGrowth .entry p{font-size:14px}
+.growthDelta{gap:12px;font-size:14px;min-height:30px}
+.growthDelta b{font-weight:400;color:#dfdbef}
+.growthDelta span{color:#98e2d4}
+.growthDelta small{margin-left:auto;font-size:14px;color:#c9b5fa}
+.watchNote{gap:11px;padding:4px 1px 19px;font-size:14px;color:#c0bbd5}
+.watchNote>svg{color:#90dacc}
+.watchNote button{flex:none;font-size:14px}
+.publicEvent p{margin:12px 0}
+.publicEvent .outMoves{color:var(--lilac);font-size:15px;line-height:1.85}
+.watchNetwork select{max-width:48%;margin:0}
+.publicPairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:15px}
+.publicPair{padding:18px 16px;gap:12px;width:100%;text-align:left}
+.publicPair b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.publicPair span,.publicPair svg{font-size:14px;color:var(--lilac);flex:none}
+@media(min-width:761px) and (max-width:1280px){
+ .worldtools33{gap:12px}.worldtools33 .setworld span{display:none}.workspace .breadcrumb{max-width:22%}.workspace nav{gap:18px}.workspace{gap:13px}
+}
+@media(min-width:761px) and (max-width:1040px){
+ .workspace .navitem svg{display:none}.workspace .navitem{font-size:14px}
+ .workspace nav{gap:15px}.worldtools33{gap:6px}.workspace .breadcrumb{max-width:24%}
+}
+@media(max-width:760px){
+ .worldtools33{gap:17px}.worldtools33 .setworld span{display:none}
+ .workspace .breadcrumb{max-width:63%;gap:7px}.modeBtn{gap:5px}
+ .roster .rosterhead h3{display:none}.roster .rosterhead{justify-content:center}
+ .soulLink{font-size:13px}.soulLink .avatar{width:24px;height:24px}
+ .soulbook .membanner{min-height:90px;padding:11px 15px}.soulbook .membanner .avatar{width:60px;height:60px}
+ .soulbook .membanner div{max-width:calc(100% - 70px)}
+ .soulbook .membanner p{font-size:13px}
+ .soulbook .memfilters,.notebook .memfilters{gap:5px}
+ .notebook .memfilters .toggles{gap:1px;flex-wrap:nowrap}
+ .notebook .memfilters .toggles .option{padding:8px 9px}
+ .notebook .memfilters:has(.toggles) select{min-width:0;width:0;flex:1;max-width:37%;text-overflow:ellipsis}
+ .mindScale{gap:10px 18px}
+ .soulWords blockquote{font-size:16px;padding-left:18px}
+ .soulWords blockquote:before{font-size:32px;top:7px}
+ .innerPair,.soulFocus{padding:14px 13px}
+ .innerHeading .avatar{width:40px;height:40px}.innerHeading button{font-size:13px}
+ .momentNav{gap:5px}.momentNav select{font-size:13px;padding:9px 6px}
+ .twoFaces{gap:8px 14px}.twoFaces span{gap:4px;font-size:13px}
+ .twoFaces span b{padding-inline:6px}.twoFaces span svg{width:14px}
+ .soulHeading h3{font-size:16px}
+ .watchNote{font-size:13px;gap:8px}.watchNote>svg{display:none}
+}
+@media(max-width:420px){
+ .notebook .memfilters .toggles .option{padding:8px 7px}
+ .soulCompare .mbody,.soulbook .mbody{padding:14px}
+ .mindScale{gap:11px 15px;font-size:13px}.mindCell b{font-size:14px}
+ .chooseMode{gap:11px;padding:14px}
+}
+@media(max-width:365px){
+ .notebook .memfilters .toggles .option{padding:8px 5px;font-size:13px}
+ .twoFaces span svg{display:none}
+ .worldtools33{gap:11px}
+ .watchNote .link{font-size:13px}
+}

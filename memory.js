@@ -12,7 +12,7 @@ const isOriginal=m=>['direct','witness','public','owner'].includes(m?.mode);
 const readableTime=time=>'第 '+getDay(time)+' 天 '+String(time%24).padStart(2,'0')+':00';
 const endMark=s=>/[。！？”」?!…]$/.test(s)?s:s+'。';
 function material(l){
- if(l.motive||l.manual||l.kind||!Object.hasOwn(returnScenes,l.title))return;
+ if(l.impulse||l.motive||l.manual||l.kind||!Object.hasOwn(returnScenes,l.title))return;
  const set=returnScenes[l.title],key=l.outcome||((l.delta>0||(!l.delta&&l.trust===100))?'warm':'cold');
  return set?.[key]
 }
@@ -20,7 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
- if(l.arc||l.motive)return l.fact;
+ if(l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;
  const text=material(l)?.memory;
  if(text)return fillNames(text,l);
@@ -155,11 +155,11 @@ function nextMemory(r){
  const groups=[...new Set(shortlist.map(m=>m.kind))];
  const k=weighted(groups,t=>({recur:5,pass:5,distort:r.style==='温馨日常'?1:4,verify:hot?10:7,correct:5,guard:4,reckon:5})[t]);
  return weighted(shortlist.filter(m=>m.kind===k),m=>{
-  const whoActs=who(m.a),social=whoActs.traits[0],impulse=whoActs.traits[2],direct=whoActs.traits[3];
+  const {traits}=psyche(r,m.a),social=traits[0],impulse=traits[2],direct=traits[3];
   let trust=trustOf(r,m.a,m.b),need=1+Math.min(12,r.time-getPerson(r,m.a).last)/4;
-  if(k==='verify')return need*(120-impulse+direct)*(.65+trust/100);
+  if(k==='verify')return need*(120-impulse+direct)*(.65+trust/100)*(1.5-traits[7]/110);
   if(k==='distort')return need*(impulse+25)*(120-trustOf(r,m.b,m.a));
-  return need*(.5+social/100)*(30+trust)
+  return need*(.5+social/100)*(30+trust)*(.65+traits[8]/140)
  })
 }
 function privateEvent(r,owner,listener,note){
@@ -307,6 +307,8 @@ function diaryPage(r,id,day){
    if(selected.size<=2)change=(l.delta>0?close:far)[(selected.size-1)%2]
   }
   const time=String(l.time%24).padStart(2,'0')+':00　';
+  const reflection=l.inner?.find(o=>o.id===id);
+  if(reflection)change=reflection.thought;
   return time+entry.body+(change?'\n'+change:'')
  });
  return [head,...pieces].join('\n\n')

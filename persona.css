@@ -1,0 +1,57 @@
+/* Keep the growth mode visible even when the longer slider group is folded. */
+.personaConfig{container-type:inline-size;border-bottom:1px solid var(--line);padding-bottom:12px}
+.personaConfig summary{line-height:1.65}
+.personaConfig[open] summary{margin-bottom:10px}
+.personaKey{display:inline-block;color:#d6cde8;font-size:13px;margin-left:12px;font-weight:400}
+.personaButtons,.personaItem,.traitTitle,.traitScale,.personaGrowth{display:flex;align-items:center}
+.personaButtons{gap:8px 16px;flex-wrap:wrap}
+.personaButtons button{gap:6px}
+.personaButtons .btn{padding-inline:12px}
+.personaButtons .link:last-child{margin-left:auto;font-size:13px}
+.personaHelp{color:var(--muted);font-size:13px;line-height:1.7;margin:8px 0 0}
+.personaPinNote{margin-top:3px;color:#decaae}
+.personaSection{padding-top:15px}
+.personaSection h4{margin:0 0 10px;color:var(--lilac);font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px}
+.personaSection h4:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#bc9aff33,transparent)}
+.personaSliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 25px}
+.personaItem{min-width:0;gap:7px}
+.personaItem .trait{display:block;min-width:0;flex:1;margin:0}
+.traitTitle,.traitScale{justify-content:space-between;font-size:13px;gap:6px}
+.traitTitle{color:#efeefa;font-weight:500}
+.traitTitle span{font-size:12px;color:#c6b7ec;font-weight:400}
+.traitScale{margin-top:2px;color:#b9bbd3}
+.traitScale input{display:block;flex:1;min-width:0;width:100%;height:26px;margin:0;accent-color:#b097ff}
+.personaPin{color:#aaa9c4;width:32px;min-height:36px;flex:none;border-radius:8px;border:1px solid var(--line)}
+.personaPin:hover{background:#9d84ef20;color:white}
+.personaPin[aria-pressed=true]{color:var(--gold);background:#d1a96e16;border-color:#e7c89755}
+.personaGrowth{align-items:flex-end;gap:16px;margin-top:15px}
+.personaGrowth .field{flex:0 0 156px;margin-bottom:0}
+.personaGrowth select{padding-right:34px}
+.personaGrowth .personaHelp{margin:0 0 1px;flex:1}
+.personaGrowth+.personaHelp{margin-bottom:16px}
+.personaRead .personaSection:first-of-type{padding-top:3px}
+.personaRead .personaItem>svg{color:var(--gold)}
+.personaTrack{position:relative;flex:1;margin:0 6px;height:4px;border-radius:4px;background:#9694c535}
+.personaTrack i{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;background:#c1aaff;box-shadow:0 0 7px #9b7dfb5c;border-radius:50%}
+@container(max-width:425px){
+ .personaSliders{grid-template-columns:1fr;gap:13px}
+ .personaItem{gap:13px}
+ .traitScale{gap:10px}
+ .personaButtons{gap:6px 8px}
+ .personaPin{width:39px;min-height:40px}
+}
+@container(max-width:310px){
+ .personaButtons button{font-size:13px}
+ .personaButtons .btn{padding-inline:8px}
+ .personaButtons button svg{width:16px}
+ .personaKey{margin-left:6px;font-size:12px}
+}
+@media(max-width:460px){
+ .personaGrowth{gap:12px}
+ .personaGrowth .field{flex-basis:138px}
+ .personaGrowth .personaHelp{font-size:12px}
+}
+@media(max-width:355px){
+ .personaGrowth{display:block}
+ .personaGrowth .personaHelp{font-size:13px;margin-top:5px}
+}

@@ -13,11 +13,11 @@ function cards(arr,cls=''){
 const toggles=(labels,chosen,act)=>'<div class="toggles">'+labels.map(s=>btn(s,act,s==='已收藏'?'star':'','option'+(chosen===s?' chosen':''),s)).join('')+'</div>';
 const search=(key,text,val)=>`<label class="search">${I('search')}<input type="search" data-input="${key}" aria-label="${text}" value="${esc(val)}" placeholder="${text}"></label>`;
 function charResults(){
- const filtered=w.chars.filter(c=>(cardMode==='全部'||c.fav)&&[c.name,c.role,c.race,c.personality,c.alias].join(' ').toLowerCase().includes(cardQuery.toLowerCase()));
+ const filtered=w.chars.filter(c=>(cardMode==='全部'||c.fav)&&(isAuthor()?[c.name,c.role,c.race,c.personality,c.alias]:[c.name,c.role,c.race]).join(' ').toLowerCase().includes(cardQuery.toLowerCase()));
  return filtered.length?cards(filtered):empty('users',w.chars.length?'没有符合条件的角色':'还没有角色，试着创建一位吧。')
 }
 function castPage(){
- return castHeader()+innerTitle('角色档案',btn('创建角色','editChar','plus','btn primary'))+`<div class="filterbar">${toggles(['全部','已收藏'],cardMode,'cardMode')}${search('charQuery','搜索姓名、身份或性格',cardQuery)}</div><div id="cardResults">${charResults()}</div>`;
+ return castHeader()+innerTitle('角色档案',btn('创建角色','editChar','plus','btn primary'))+`<div class="filterbar">${toggles(['全部','已收藏'],cardMode,'cardMode')}${search('charQuery',isAuthor()?'搜索姓名、身份或性格':'搜索姓名、身份或种族',cardQuery)}</div><div id="cardResults">${charResults()}</div>`;
 }
 inputs.charQuery=el=>{cardQuery=el.value;$('#cardResults').innerHTML=charResults()};
 actions.cardMode=mode=>{cardMode=mode;render()};
@@ -75,7 +75,7 @@ function render(){
  `<div class="top wrap workspace">
  <div class="breadcrumb"><button data-act="go" data-id="home" aria-label="我的世界">${I('back',19)}我的世界</button><i>/</i><b>${esc(w.name)}</b></div>
  <nav>${Object.entries(tabs).map(([id,[icon,label]])=>btn(label,'go',icon,'navitem'+(page===id?' active':''),id,page===id?'aria-current="page"':'')).join('')}</nav>
- <button class="setworld" aria-label="世界设定" title="世界设定" data-act="editWorld" data-id="${w.id}">${I('sliders')}<span>世界设定</span></button></div>`;
+ <div class="worldtools33">${viewSwitch()}<button class="setworld"  aria-label="世界设定" title="世界设定" data-act="editWorld" data-id="${w.id}">${I('sliders')}<span>世界设定</span></button></div></div>`;
  $app.className=hub?'wrap gallery':'wrap inner';
  $app.innerHTML=({home,cast:castPage,net:network,space:spacePage,studio:studio,books:books})[page]();
  document.title=hub?'造梦纪 · 我的世界':'造梦纪 · '+tabs[page][1]+' | '+w.name;
@@ -133,8 +133,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.2 · 羁绊</h3>
- <p class="sub">进入「关系图谱」切换到「实时关系」，点连线查看两人的感受与转折。你可以在角色档案中锁定感情，在图谱里隐藏数值，或调整每个空间的关系演变速度。</p>
+ <h3 class="labelhead">造梦纪 V3.3 · 心声</h3>
+ <p class="sub">在「自由空间」点头像读心声、回看每次感受与性格变化。世界右上角可切换到观察视角，只看言行。性格倾向与成长方式在「角色档案」里编辑。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));
 actions.font=k=>{state.font=({'标准':18,'大字':20,'特大':22})[k];applyPrefs();savePrefs();actions.prefs()};
 changes.reduce=e=>{state.reduce=e.checked;applyPrefs();savePrefs()};

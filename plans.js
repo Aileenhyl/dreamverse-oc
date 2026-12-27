@@ -109,7 +109,8 @@ function duePledges(r,at){
 }
 function settlePledge(r,line,concurrent=false){
  const o=line.origin,x=who(o.a),p=getPerson(r,o.a);
- const odds=maxMin(32+trustOf(r,o.a,o.b)*.36+(100-x.traits[2])*.20+p.energy*.15+(/承诺|守信|负责|重诺/.test(x.personality+' '+x.locks)?18:0)-(['戒备','不悦','紧张'].includes(p.mood)?10:0),15,96);
+ const {traits,mind}=psyche(r,o.a);
+ const odds=maxMin(32+trustOf(r,o.a,o.b)*.36+(100-traits[2])*.20+mind[5]*.17-(mind[1]-20)*.20+(traits[10]-50)*.12+p.energy*.15+(/承诺|守信|负责|重诺/.test(x.personality+' '+x.locks)?18:0)-(['戒备','不悦','紧张'].includes(p.mood)?10:0),15,96);
  const kept=r.time+(concurrent?0:1)<=o.deadline&&(o.plan==='keep'||(o.plan==='auto'&&Math.random()*100<odds));
  return advanceArc(r,o.id,kept?'kept':'missed','',false,concurrent)
 }
@@ -156,7 +157,7 @@ function scheduledPlan(r){
   // Authored private wishes stay private unless the author explicitly asks for help.
   if(stageOf(line)==='blocked'&&!o.manual){
    const candidates=r.cast.filter(cid=>cid!==o.a&&here(r,cid)&&trustOf(r,o.a,cid)>=55);
-   if(candidates.length&&Math.random()<.4+who(o.a).traits[0]/200){
+   if(candidates.length&&Math.random()<.30+psyche(r,o.a).traits[0]/200+psyche(r,o.a).mind[3]/250){
     id=weighted(candidates,cid=>trustOf(r,o.a,cid)*encounterWeight(r,o.a,cid));next='aid'
    }
   }

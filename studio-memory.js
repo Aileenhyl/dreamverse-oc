@@ -6,6 +6,7 @@ function draftRoom(d){
 // Each draft can deliberately follow an older incident. Auto follows the
 // most recently experienced incident among the actual cast.
 function studioRecall(d){
+ if(!authorStudio())return;
  const r=draftRoom(d);
  if(!r||!d.cast.length)return;
  let line;
@@ -21,6 +22,7 @@ function studioRecall(d){
  return {r,line,actors,know,out}
 }
 function studioChoice(d){
+ if(!authorStudio())return '';
  const rooms=w.spaces?.filter(r=>r.log.length);
  if(!rooms?.length)return '';
  const r=draftRoom(d),recall=studioRecall(d);
@@ -46,6 +48,7 @@ function refreshRecall(){
 changes.memorySpace=e=>editDraft(d=>{d.memorySpace=e.value;d.memoryRef='';refreshRecall()});
 changes.memoryRef=e=>editDraft(d=>{d.memoryRef=e.value;refreshRecall()});
 function canUseStory(d,s){
+ if(!authorStudio())return false;
  if(!s||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
  if(!s.spaceId)return s.engine!=='自由空间'||!draftRoom(d);
  if(s.spaceId!==draftRoom(d)?.id)return false;
@@ -69,7 +72,7 @@ function draftStamp(d){
  return {generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
 }
 function memoryPassage(mem){
- if(!mem)return '';
+ if(!authorStudio()||!mem)return '';
  const {r,line,know,out}=mem,o=line.origin;
  if(o.arc)return arcPassage(mem);
  const from=id=>know.find(p=>p.c.id===id);
@@ -96,7 +99,7 @@ function memoryPassage(mem){
    const other=know.find(k=>k!==rumor);
    return thought+'\n\n'+other.c.name+(other.k.statement===k.statement?'也听过同样的话。两个人对了半天，才发现谁都没亲眼见过。“先问清楚再走吧。”':'却听到了另一种说法。两人停住脚步，决定各自回去找传话的人弄清楚。')
   }
-  return thought+'\n\n'+(rumor.c.traits[2]>65?'越想越坐不住，索性起身往外走。无论如何，总得亲自看一眼。':'这句话究竟有几分可信？'+p+'决定暂时按兵不动，等有了凭据再做打算。')
+  return thought+'\n\n'+(stageState(r,rumor.c).traits[2]>65?'越想越坐不住，索性起身往外走。无论如何，总得亲自看一眼。':'这句话究竟有几分可信？'+p+'决定暂时按兵不动，等有了凭据再做打算。')
  }
  if(checked&&know.length===1&&!out.length){
   const p=checked.c.name;
@@ -151,7 +154,8 @@ function stageBond(room,a,b){
    trust:room?trustOf(room,a.id,b.id):rel?.trust??50,
    love:/暗恋|爱慕|心动/.test(rel?.label)?50:0
  };
- const barred=blocked.has('love'),quiet=a.traits[0]<40||a.traits[3]<30||/内向|寡言|腼腆|含蓄/.test(a.personality);
+ const {traits:t,masked}=stageState(room,a);
+ const barred=blocked.has('love'),quiet=masked||t[0]<40||t[3]<30||t[8]<31||/内向|寡言|腼腆|含蓄/.test(a.personality);
  const cool=f.trust<38||f.hate>=40;
  const drawn=!barred&&f.love>=24;
  const tone=f.hate>=40&&f.respect>=50?'rival':cool?(f.hate>=40?'hate':'doubt'):f.envy>=14?'envy':drawn?'love':
@@ -160,7 +164,7 @@ function stageBond(room,a,b){
  return {a,b,f,rel,blocked,barred,quiet,cool,drawn,tone}
 }
 function stageGesture(s,reply=false){
- if(!s?.tone)return '';
+ if(!s?.tone||!authorStudio())return '';
  const {a:{name:n},b:{name:m},quiet,tone}=s;
  const lines={
   rival:[n+'还是不愿和'+m+'站在同一边，却把对方的每一步都看得极仔细。',n+'本想挑个错处。看了半晌，终于朝'+m+'点了点头。'],
@@ -179,13 +183,16 @@ function stageGesture(s,reply=false){
  return lines[tone]?.[reply?1:0]||''
 }
 function stageHint(d,room){
+ if(!authorStudio())return '';
  const cast=castOf(d);
- if(!room||cast.length<2||typeof feelings!=='function')return '';
+ if(!room||!cast.length||typeof feelings!=='function')return '';
+ if(cast.length===1)return '<div class="castknowledge">角色会沿用这个空间里的心境和性格变化。</div>';
  const [a,b]=cast;
- if(cast.length>2||hideFeelings())return '<div class="castknowledge">已带入此刻的羁绊，角色只会按自己的感受行动。</div>';
+ if(cast.length>2||hideFeelings())return '<div class="castknowledge">已带入这个空间里的心境、性格变化和羁绊。</div>';
  return '<div class="castknowledge">'+[stageBond(room,a,b),stageBond(room,b,a)].map(s=>'<span>'+esc(trim(s.a.name,7))+' → '+esc(trim(s.b.name,7))+' · '+esc(bondLabel(s.f))+'</span>').join('')+'</div>'
 }
 function stagePrompt(d,room){
+ if(!authorStudio())return '';
  const cast=castOf(d);
  if(cast.length<2)return '';
  const hints={rival:'仍有敌意，但敬重对方的本领',hate:'保持距离，先防备',doubt:'保留意见，先核实',envy:'在意对方的注意力，用停顿或酸涩的语气表现',love:'想单独相处，不确定对方的心意',need:'遇事下意识向对方求助',respect:'认真听取意见',close:'相处自在，有熟悉的小动作',like:'愿意主动帮忙',trust:'愿意把事情托付给对方'};
@@ -205,4 +212,137 @@ function stagePrompt(d,room){
  }
  text.push('除已注明彼此有意的组合外，均不可擅自写成两情相悦。');
  return text.join('\n')
+}
+
+// Express psychological changes as an action someone could actually see.
+// Neither the diary nor the text of a private encounter enters these lines.
+const authorStudio=()=>typeof isAuthor!=='function'||isAuthor();
+const stageManners={
+ masked:['用动作藏好情绪，神态与停顿之间留一点反差','把袖口捋得平平整整，手放下了，指尖还在重复那两下','照常点头，等身旁安静下来，才慢慢吐出一口气','应了一声，声音很稳，手指却把衣角拧出了一道褶'],
+ guilt:['试图补救，别擅自说出缘由','先把自己的那一份往前推了推，又多留出一个位置','伸手接下了最麻烦的那一件，没等谁来道谢就动了手','站到一旁，弯下腰，从头到尾又仔细检查了一遍'],
+ strain:['动作急促，回应比平时短','把一句话说得又快又轻，到最后半个字声音忽然断了','刚迈出一步就停下来，双手用力握了握，又很快分开','接连抬了两回头，手在半空停了片刻，又收回身侧'],
+ guard:['先确认四周，给自己留退路','退到能看清来路的位置，开口前又朝左右看了一眼','没有马上往前走，只把脚尖转向了来时的方向','把随身的东西一件件收好，这才抬起眼'],
+ lonely:['主动找个理由多留一会儿','向远处走了几步，又沿着原路慢慢折回来','在原地多站了一小会儿，把刚扣好的衣扣又解开一颗','向旁边让出一人的位置，抬起头四下张望'],
+ doubt:['欲言又止，确认后再决定','刚抬起手，便又放下了，半晌才比出一个小小的手势','开口的头两个字轻得几乎听不见，又从头说了一遍','把脚边的小石子往前拨了半寸，迟迟没有迈过那条线'],
+ bright:['动作轻快，愿意主动尝试','脚步一下子轻快起来，转身时衣角带起一阵风','一路小跑，到了近前才匆匆收住步子','指尖在掌心敲了个明快的拍子，抬头笑了起来'],
+ bold:['先行动，愿意主动担责','往前跨了一步，伸手把挡在面前的东西移到一旁','把袖口挽了两层，站稳之后伸手指向前方','点了一下头，率先走到了最前面'],
+ low:['行动迟缓，神情收敛','垂着肩膀，过了一会儿才缓缓抬起头','在原地站了好一阵，一言不发，抬手揉了揉眼角','低下头，指尖沿着掌纹慢慢划到腕间'],
+ gentle:['给旁人留余地，不替别人做主','将脚边碍事的东西轻轻挪开，给身旁空出一条路','放慢脚步，走到一半便回头看了一眼','伸手挡住迎面的风，往旁边让了让'],
+ lead:['倾向主动安排顺序','抬手比出一个清晰的手势，随即走到前面带路','目光从左移到右，抬起手，利落地划了两道','拍了两下手，把散开的东西一一归到原位'],
+ firm:['不轻易改变决定，语气笃定','摇了摇头，再次指向刚才那个位置','在原地站稳，仍然保持着先前的姿势','伸手比了个圈，把前面做过的动作原样又做了一遍'],
+ careful:['习惯核对细节，保留意见','抬手遮住光，换了个角度再看一遍','俯下身，沿着来路一寸一寸看了过去','停在一步之外，挪开视线，又回头重新看了一遍'],
+ open:['坦率热情，主动接话','先笑了起来，开口时连尾音都轻快地扬了一下','抬起手晃了两下，远远便打了个招呼','嘴角一扬，干脆张开手臂比画起来'],
+ quiet:['语气含蓄，把回应留在小动作里','垂下眼，用指甲一点点抚平袖口的折痕','看了看脚边，又抬起头，幅度很小地点了点下巴','手指在身侧轻轻一动，半晌才抿着唇笑了一下'],
+ calm:['语速平稳，先观察再回应','用指节轻叩掌心，一下，又一下','略微侧过头，听了好一会儿才站直身体','把手放回身侧，慢慢调整了一下呼吸']
+};
+function stageState(room,c){
+ const p=room&&typeof psyche==='function'&&getPerson(room,c.id)?psyche(room,c.id):null;
+ const t=p?.traits||(typeof baseTraits==='function'?baseTraits(c):[...c.traits,...Array(8).fill(50)].slice(0,12));
+ const last=p?.history?.at(-1);
+ const [joy,stress,safe,alone,confidence,guilt]=p?.mind||[50,20,60,20,t[4],0];
+ const masked=!!last?.masked&&room.time-last.l.time<=12;
+ const burden=guilt>=17||stress>=43||safe<34||alone>=34||confidence<32||joy<33;
+ let key=masked||burden&&t[8]<32?'masked':guilt>=17?'guilt':stress>=43?'strain':safe<34?'guard':alone>=34?'lonely':confidence<32?'doubt':joy<33?'low':
+  joy>73&&t[0]>=55&&t[8]>40?'bright':confidence>74&&t[2]>=53?'bold':t[9]>71?'lead':t[11]>73?'firm':t[10]>70?'gentle':t[7]<28?'careful':
+  t[8]<33||t[0]<30?'quiet':t[8]>74&&t[6]>=55||t[0]>77?'open':t[2]>73?'bold':t[2]<31?'careful':t[6]>65?'gentle':'calm';
+ return {traits:t,key,masked,burden,confidence,growth:p?.growth?.at(-1)}
+}
+function stageMove(room,c,used){
+ const {key}=stageState(room,c),moves=stageManners[key].slice(1);
+ let unique=moves.filter(m=>!used?.has(m));
+ if(!unique.length){
+  const {traits:t}=stageState(room,c);
+  const fallback=[t[0]<50?'quiet':'open',t[2]<50?'careful':'bold',t[10]>60?'gentle':'calm'];
+  unique=fallback.flatMap(k=>stageManners[k].slice(1)).filter(m=>!used?.has(m))
+ }
+ const move=pick(unique.length?unique:moves);
+ used?.add(move);
+ return c.name+move+'。'
+}
+function stageDirection(room,c){
+ const {traits,key,growth}=stageState(room,c);
+ // When prompt space is limited, retain the most distinctive traits.
+ const accents=profiles.map((v,i)=>({i,label:v.split('|')[traits[i]>=50?1:0],weight:Math.abs(traits[i]-50)}))
+  .filter(x=>x.weight>=12).sort((a,b)=>b.weight-a.weight).slice(0,6).map(x=>x.label);
+ const trend=growth?'。近来比从前更'+profiles[growth.index].split('|')[growth.step>0?1:0]:'';
+ return (accents.length?'。当前倾向为'+accents.join('、'):'')+trend+'。本场'+stageManners[key][0]+'。'
+}
+const silentRole=c=>/从不说话|不能说话|无法说话|不会说话|不许开口|绝不开口|失语|禁言/.test(c.locks);
+function stageLine(room,c,other,topic='',used,first=false){
+ if(silentRole(c))return '';
+ const {traits:t,key,confidence}=stageState(room,c);
+ const close=other&&stageBond(room,c,other);
+ const caution=close?.cool||t[7]<27;
+ const say={
+  masked:['“刚才说到哪儿了？接着说吧。”','“风有点大。你再说一遍。”'],
+  guilt:['“这一步，让我再来一次吧。”','“还有什么可以补上的？我来。”'],
+  strain:['“慢一点。先让我缓口气。”','“一件一件来，行吗？”'],
+  guard:['“先等等，回去的路得留出来。”','“别急，得先看清楚。”'],
+  lonely:['“你要走了吗？还有一点时间吧？”','“再多留一会儿，行吗？”'],
+  doubt:['“我……能先试一小步吗？”','“等一下。让我再想一下。”'],
+  low:['“先停一会儿吧。就一会儿。”','“再给我一点时间。”'],
+  bold:['“我去试。出了岔子，算我的。”','“那就让我先走这一步。”'],
+  bright:['“好啊！再来一次也行。”','“还有时间，再试试看吧。”'],
+  gentle:['“不急。你按自己的步子来。”','“我等你开口。”'],
+  lead:['“先听我说，咱们分头来。”','“第一步交给我，下一步你来定。”'],
+  firm:['“我说过的话，还算数。”','“我还是原来那个答案。”'],
+  careful:['“先把刚才那一段再看一遍。”','“顺序对得上吗？从头再来一遍。”'],
+  open:['“我先来！你可要看仔细了。”','“好，那我先说说我的办法。”'],
+  quiet:['“嗯。我在听。”','“慢慢说。”'],
+  calm:['“好，先把眼前的事做完。”','“说下去，我听着。”']
+ };
+ const tone=caution?'careful':key==='calm'&&confidence>65?'bold':key;
+ const shy=['masked','quiet','guard','doubt','careful','low','strain'].includes(tone);
+ const options=[
+  [/一把伞|同一把伞|共伞/,['“这把伞……你先用？”','“往这边站站，别淋湿了。”','“你先走，我等一等。”','“我来撑，你看着脚下。”']],
+  [/重逢|久别|再见面|多年未见/,['“好久不见。路上还顺利吗？”','“真的是你！我还怕认错了人。”','“嗯。好久不见。”','“要不要找个地方坐坐？”']],
+  [/道歉|误会|争执|吵架|和好/,['“刚才那句话，我想再说一遍。”','“等一下，我们把话说清楚吧。”','“给我一点时间。”','“好，这回我听完。”']],
+  [/来信|信封|字条|纸条|照片|礼物/,['“这东西……能让我看一眼吗？”','“这个从哪儿来的？”','“先别动，看看背面。”','“都在这儿了，你看看。”']],
+  [/走散|失踪|不见了|消失|找不到/,['“等等，最后一次见到，是什么时候？”','“我们回去再找一遍！”','“先回到原来的地方，别再走散了。”','“我从这边开始找。”']],
+  [/庆祝|庆典|节日|生日|聚会/,['“人都到齐了吗？”','“来吧，今天一起热闹一下！”','“等一等，我也来。”','“好啊，算我一个！”']],
+  [/告白|表白|喜欢你/,['“我有句话想和你单独说。”','“能借我几分钟吗？”','“我听着，你慢慢说。”','“好，去那边说吧。”']]
+ ].find(([re])=>re.test(topic))?.[1];
+ const line=options?.[(first?0:2)+(shy?0:1)];
+ const unused=say[tone].filter(x=>!used?.has(x));
+ const words=line&&!used?.has(line)?line:unused.length?pick(unused):'';
+ if(!words)return '';
+ used?.add(words);
+ return words+c.name+(t[3]>66?'说得干脆。':t[8]<34?'隔了一会儿才开口。':t[0]<38?'的声音很轻。':'说。')
+}
+
+function stageEnding(room,a,b){
+ const n=a.name,m=b.name,first=stageState(room,a),other=stageState(room,b);
+ const x=other.burden?b:a,y=x===a?b:a,p=x===a?first:other;
+ const pair=stageBond(room,x,y);
+ if(pair.cool||stageBond(room,y,x).cool)return n+'朝'+m+'点了一下头。两人谁也没有追上去，脚步声一前一后，渐渐分开了。';
+ if(p.key==='masked')return y.name+'走出几步，停下来。'+x.name+'低头整理着衣摆，再抬起脸时，旁边的人还在原地。';
+ if(['strain','guard','doubt','low'].includes(p.key))return y.name+'往前走了半步，又把脚收了回来。过了好一会儿，'+x.name+'才伸手向前指了指。';
+ if(p.key==='guilt')return x.name+'弯下腰去。'+y.name+'起初站在一边看着，末了，也把袖口挽了起来。';
+ if(p.key==='lonely')return y.name+'在前面停了一下。'+x.name+'小跑几步跟上，两个人并排走出了好一段路。';
+ if(['bold','lead','firm'].includes(other.key))return m+'当先迈出一步，回过头朝'+n+'招了招手。脚步声从一串变成了两串。';
+ return pick([n+'走到一半，转身等了等。'+m+'赶上来时，正好和那声迟来的招呼撞到了一起。',m+'回头看了一眼。'+n+'举起手，又朝身边的空位指了指。这次，两个人一同起了步。'])
+}
+
+
+// An author's narrative may show a reaction, but it is never pasted from
+// a private thought. The reader still has to infer the original incident.
+function stageReflection(room,c){
+ const {key,traits}=stageState(room,c),n=c.name;
+ const lines={
+  masked:['已经把话说得够轻快了吧？'+n+'直到这时才松开掌心。',n+'在心里默数了三下，才敢把脸转回去。'],
+  guilt:['要是当时肯早一点开口呢？这个念头又绕了回来。',n+'把那几句解释咽了回去。这一次，得先做点什么。'],
+  strain:['细碎的响动一下子全涌了过来。'+n+'闭了闭眼，只想把最要紧的一件事先理清。',n+'把呼吸放得很慢，数到第四下，才终于听清身旁的声音。'],
+  guard:[n+'又看了一眼来路。至少这一次，得给自己留个能回头的地方。','一切似乎都很寻常。'+n+'还是想亲自确认一回。'],
+  lonely:[n+'在心里把回去的路走了一遍。想起那段过于安静的路，脚下便慢了。','要是还能多留一会儿就好了。'+n+'把刚才解开的结又系了一遍。'],
+  doubt:['要是弄错了呢？'+n+'来回想了两遍，才把那个小小的念头留了下来。',n+'的目光落在自己的手上。能不能做到，总得先试一下才知道。'],
+  low:[n+'的肩膀慢慢垂了下去。今天能走到这里，已经比预想的远了一点。',n+'又在原地站了一会儿。今天哪怕只做一件小事也好。'],
+  bright:[n+'还想再试一次。这个念头冒出来时，嘴角早已不自觉地扬了起来。','连脚步声听起来都有了拍子。'+n+'跟着多走了两步。'],
+  lead:[n+'已经想好了开头两步，到了第三步，却头一次停下来，想听一听别人的办法。'],
+  firm:[n+'把那个决定又从头想了一遍。还是原来的答案。'],
+  gentle:['在动手之前，'+n+'先看了一眼身后的路。得给晚来的人留个位置。']
+ };
+ const fallback=traits[1]>65?['把事情倒过来想了一遍，'+n+'终于摸到了先前忽略的一点头绪。',n+'默默理了一遍先后，决定从最有把握的那一步开始。']:
+  traits[2]>65?[n+'忽然有些想笑。明明出门时还在犹豫，这会儿脚步已经赶在念头前面了。','等到'+n+'回过神时，手已经伸了出去。']:
+  [n+'想起出门时的那点迟疑，忽然觉得，今天来这一趟也好。','要是换个时候，自己会怎么选？'+n+'把这个问题暂时留了下来。'];
+ return pick(lines[key]||fallback)
 }

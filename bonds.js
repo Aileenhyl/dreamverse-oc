@@ -121,6 +121,7 @@ function feelings(r,a,b){
 function recordEncounter(r,l){
  l.shifts=eventShifts(r,bondBook(r),l,false);
  r.log.unshift(l);
+ l.inner=innerIndex(r).events.get(l.id);
  return l
 }
 const bondCauses={

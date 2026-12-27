@@ -1,6 +1,7 @@
 'use strict';
 let graphFocus='',graphPage=0;
 function network(){
+ if(!isAuthor())return publicRelations();
  if(!who(graphFocus))graphFocus='';
  const all=w.rels.filter(r=>!graphFocus||r.a===graphFocus||r.b===graphFocus);
  const live=(graphMode||'初始关系')==='实时关系';

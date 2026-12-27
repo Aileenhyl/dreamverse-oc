@@ -12,11 +12,13 @@ function sharedChapter(mem){
  return line.events.slice().reverse().find(e=>actors.every(({c})=>c.id===e.a||c.id===e.b))
 }
 function planPrompt(mem){
+ if(!authorStudio())return '';
  const {know,line,out}=mem,o=line.origin,common=sharedChapter(mem);
  if(!common)return know.map(p=>p.c.name).join('、')+'各有牵挂，不能透露细节。'+out.map(p=>p.c.name).join('、')+'不知情。只写可见的举止，避免猜中隐情。';
  return '仅以下经历为本场角色共同记得的内容。严格遵守当前进度，不预知结果。'+trim(common.body,295)+'\n'+(o.arc==='pledge'?'请描写约定对等待者信任的影响。':'写出这份心愿怎样改变了眼前的选择，勿擅自写成心愿已达成。')
 }
 function arcPassage(mem){
+ if(!authorStudio())return '';
  const {line,know,out}=mem,o=line.origin,g='「'+o.subject+'」';
  const a=know.find(p=>p.c.id===o.a),b=know.find(p=>p.c.id!==o.a);
  const active=a||b,p=active.c.name;
@@ -54,16 +56,17 @@ function playChapter(mem,event,intro,mood,len,cast){
  const core=arcPassage(mem);
  const other=know.find(p=>p.c!==first)?.c||out[0]?.c;
  const one=stageBond(mem.r,first,other),two=stageBond(mem.r,other,first);
- const parts=[intro,event,mood,core,stageGesture(one),len>0||!one?.tone?stageGesture(two,true):''];
- if(len>0&&!one?.tone)parts.push(first.traits[0]<37?first.name+'垂下眼睛，等那些纷乱的念头一点点沉下去，才重新开口。':first.name+'把袖口又往上挽了一点，想说的话这才有了头绪。');
- if(len>1)parts.push(first.traits[2]>65?'从前总觉得，拿定主意就该立刻去做。现在才知道，有些事多等一会儿，反倒看得更清。':'那段短短的沉默里，有好几句话在舌尖转了一圈，最后只留下最想说的那句。');
- for(const c of cast.filter(c=>!parts.join('').includes(c.name)))parts.push(stageGesture(stageBond(mem.r,c,first))||nameTurn(c)+'。“我先去前面等你们。”');
+ const used=new Set();
+ const parts=[intro,event,mood,stageMove(mem.r,first,used),core,stageGesture(one),len>0||!one?.tone?stageGesture(two,true):''];
+ if(len>0&&other)parts.push(stageMove(mem.r,other,used));
+ if(len>1)parts.push(stageReflection(mem.r,first));
+ for(const c of cast.filter(c=>!parts.join('').includes(c.name)))parts.push(stageGesture(stageBond(mem.r,c,first))||stageMove(mem.r,c,used));
  if(out.length)parts.push('“路上慢一点。”'+out[0].c.name+'只当是寻常的告别，挥了挥手。');
  else if(cast.length===1)parts.push(first.name+'合上本子，又觉得不妥，重新翻开那一页，在空白处添了一行明天要做的事。');
  else if(stage==='missed')parts.push(getLabel(o.a,o.na)+'到底没把那句保证说完。这一次，得先拿出个办法来。');
  else if(one?.cool||two?.cool)parts.push('“先到这里吧。”'+(one.cool?first.name:other.name)+'把话停在这里，没急着定下次见面的日子。');
  else if(stage==='step')parts.push('“走慢些吧。”'+getLabel(o.a,o.na)+'说。“我有件事，想找个安静的地方告诉你。”');
- else parts.push('“还有时间。”'+first.name+'放慢了脚步。这回身旁的人也没有走快。');
+ else parts.push(stageEnding(mem.r,first,other));
  const title=out.length?'没说完的后半句':trim(o.subject,15)+' · '+stageNames[stage];
  return {title,body:parts.filter(Boolean).join('\n\n')}
 }

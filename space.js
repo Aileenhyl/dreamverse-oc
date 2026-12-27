@@ -51,7 +51,7 @@ function setTrust(r,a,b,n){
  e.trust=maxMin(n)
 }
 function stepRoom(r,manual=null){
- const cast=r.cast.map(who).filter(Boolean);
+ const cast=r.cast.map(who).filter(Boolean).map(c=>({...c,traits:psyche(r,c.id).traits}));
  if(cast.length<2)return;
  if(!manual){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
  r.time++;
@@ -59,11 +59,11 @@ function stepRoom(r,manual=null){
  for(let p of r.people)p.energy=maxMin(p.energy+(night?12:4));
  const actorWeight=c=>{
    let p=getPerson(r,c.id),wait=maxMin(r.time-p.last,1,12);
-   return (p.energy+15)*(65+c.traits[0])*wait*(wait===1?.25:1)
+   return mindWillingness(psyche(r,c.id))*(p.energy+15)*(65+c.traits[0])*wait*(wait===1?.25:1)
  };
  const a=cast.find(c=>c.id===manual?.a)||weighted(cast.filter(c=>c.id!==manual?.b),actorWeight);
  const others=cast.filter(c=>c!==a);
- const b=others.find(c=>c.id===manual?.b)||weighted(others,c=>actorWeight(c)*encounterWeight(r,a.id,c.id));
+ const b=others.find(c=>c.id===manual?.b)||weighted(others,c=>actorWeight(c)*encounterWeight(r,a.id,c.id)*(seekRepair(psyche(r,a.id),c.id)?2.5:1));
  const pa=getPerson(r,a.id),pb=getPerson(r,b.id);
  let theme=venues[r.venue].theme||w.theme,prev=r.log.slice(0,27);
  const pool=scenarios.filter(x=>(x.place==='any'||x.place===theme)&&!prev.some(e=>e.title===x.title));
@@ -72,9 +72,14 @@ function stepRoom(r,manual=null){
  const tense=['大风','雷暴','浓雾'].includes(r.weather);
  const base=trustOf(r,a.id,b.id),otherTrust=trustOf(r,b.id,a.id);
  const fa=feelings(r,a.id,b.id),fb=feelings(r,b.id,a.id);
- const scenario=(!manual&&heartScene(r,a,b,prev))||weighted(pool,s=>{
+ const mindA=psyche(r,a.id),mindB=psyche(r,b.id);
+ const scenario=(!manual&&(impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)))||weighted(pool,s=>{
   let n=styles[r.style][tagList.indexOf(s.tag)];
   if(s.place===theme)n*=4;
+  if(s.tag==='care')n*=.5+(a.traits[6]+a.traits[10])/170;
+  if(s.tag==='risk')n*=.5+mindA.mind[4]/92;
+  if(s.tag==='bond')n*=.5+mindA.mind[3]/52+a.traits[8]/180;
+  if(s.tag==='conflict')n*=.52+mindA.mind[1]/80+(a.traits[9]+a.traits[11])/320;
   if(s.tag==='risk'&&(adventure||tense))n*=2;
   if(s.tag==='conflict'&&(base<40||fa.hate>=35||fa.envy>=15))n*=2;
   if(s.tag==='care'&&fa.need>35)n*=1.5;
@@ -87,7 +92,7 @@ function stepRoom(r,manual=null){
  });
  const tag=manual?.tag||scenario.tag;
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
- let chance=maxMin((base+otherTrust)/2+8+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
+ let chance=maxMin((base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
  const spot=scenario.title==='午夜配送单'?r.name:pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);
@@ -108,7 +113,7 @@ function stepRoom(r,manual=null){
    pick(['“等你把瞒着我的事也说出来，再谈吧。”两人间又隔开了半步。','“你是早就知道了，还是刚刚才发现？”'+a.name+'的迟疑让气氛有些尴尬。']))
  }
  let bystander;
- if(!manual&&!scenario.motive&&cast.length>=3&&Math.random()<.32){
+ if(!manual&&!scenario.motive&&!scenario.impulse&&cast.length>=3&&Math.random()<.32){
   bystander=weighted(cast.filter(c=>c!==a&&c!==b),actorWeight);
   const pc=getPerson(r,bystander.id);
   pc.mood=warm?'愉快':'疑惑';pc.last=r.time;pc.energy=maxMin(pc.energy-3);
@@ -129,6 +134,7 @@ function stepRoom(r,manual=null){
  pa.mood=mood[tagList.indexOf(tag)];pb.mood=warm?pick(['愉快','安心','好奇']):pick(['疑惑','失落','戒备']);
  pa.energy=maxMin(pa.energy-(tag==='risk'?16:9));pb.energy=maxMin(pb.energy-7);
  const l={id:uid(),time:r.time,title,summary,body:summary+'\n\n'+ending,tag,weather:r.weather,a:a.id,b:b.id,na:a.name,nb:b.name,delta,trust,manual:!!manual,place:r.name,outcome:warm?'warm':'cold',moodA:pa.mood,moodB:pb.mood};
+ if(scenario.impulse){l.impulse=scenario.impulse;l.fact=endMark(summary)}
  if(scenario.motive){l.motive=scenario.motive;l.fact=sub(warm?scenario.warmFact:scenario.coldFact)}
  if(manual?.visibility==='all')l.crowd=r.cast.join(',');
  if(manual?.visibility==='sealed')l.sealed=true;
@@ -187,6 +193,7 @@ function controlButtons(r){
  </div>${btn('投放事件','intervene','wand','btn soft','',off)}`
 }
 function roomLog(r){
+ if(!isAuthor())return streetLog(r);
  const days=[...new Set(r.log.map(e=>Math.floor(e.time/24)+1))];
  const entries=r.log.filter(l=>selectedDay==='all'||Math.floor(l.time/24)+1===Number(selectedDay));
  return `<section class="panel logpanel"><div class="formbar"><h3>空间纪事 <span class="count">${entries.length}</span></h3>
@@ -196,7 +203,7 @@ function roomLog(r){
  return `<article class="entry" id="evt-${l.id}">
  <div class="logmeta"><time>${simTime(l.time)}</time><span>${esc(l.weather)}</span><span class="tag ${l.manual?'canon':''}">${l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)]}</span></div>
  <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>
- ${impactRow(l)}
+ ${impactRow(l)}${listenStrip(r,l,i===0)}
  <details class="entrybody" ${i===0?'open':''} data-id="${l.id}"><summary>事件后续</summary>
  <p>${esc(l.body.slice(l.summary.length).trim())}</p>
  <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
@@ -212,12 +219,13 @@ function spacePage(){
  <h2>${simTime(r.time)}</h2><p>${clockTimer?'自动运行中 · 每 '+(6/speed)+' 秒推进 1 小时':'时间已暂停'}　·　${r.cast.length} 人在场</p></div></div>
  <div class="panel simcontrols" id="simControls">${controlButtons(r)}</div>
  ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}
- ${planBar(r)}
+ ${isAuthor()?planBar(r):observeNotice()}
  <div class="simlayout">${roomLog(r)}
- <div class="panel roster"><div class="rosterhead"><h3>角色记忆</h3>${btn("实时关系","roomNetwork","net","link")}</div>${r.cast.map(who).filter(Boolean).map(c=>{
- let p=getPerson(r,c.id),mind=mindOf(r,c.id);
- return `<button class="rosterperson" data-act="participant" data-id="${c.id}">${ava(c)}<div><b>${esc(c.name)}</b><span>${mind.known.size} 件往事 · ${mind.history.length} 条记忆</span></div><em>${esc(p.mood)}</em></button>`
- }).join('')}<p class="sub">点头像读记忆和日记，查看情绪与羁绊。离开空间或运行 24 小时后自动暂停。</p></div></div>`
+ <div class="panel roster"><div class="rosterhead"><h3>${isAuthor()?'角色心声':'此刻在场'}</h3>${isAuthor()?btn("实时关系","roomNetwork","net","link"):btn("观察中","viewMode","eye","link")}</div>${r.cast.map(who).filter(Boolean).map(c=>{
+ let p=psyche(r,c.id),mind=mindOf(r,c.id);
+ const expr=currentExpression(r,p),desc=isAuthor()?mind.known.size+' 件往事 · '+p.history.length+' 则心声':'查看公开互动';
+ return `<button class="rosterperson" data-act="participant" data-id="${c.id}">${ava(c)}<div><b>${esc(c.name)}</b><span>${desc}</span></div><em>${esc(expr)}</em></button>`
+ }).join('')}<p class="sub">${isAuthor()?'点头像读心声、日记和成长记录。':'这里只看得见角色的言行。'}离开空间或运行 24 小时后自动暂停。</p></div></div>`
 }
 actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.name)f.name=k==='own'?'':venues[k].name;f.venue=k;render()};
 inputs.roomName=el=>spaceSetup.name=el.value;
@@ -248,10 +256,11 @@ actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的�
 });
 actions.run=()=>{if(clockTimer)pauseClock();else runClock();render()};
 actions.simSpeed=()=>{speed=speed===1?2:speed===2?3:1;if(clockTimer)runClock();render()};
-actions.tick=n=>{pauseClock(false);const r=activeRoom(),count=r.log.length;moveTime(Number(n));if(n==='24')toast('已推进一天，生成 '+(r.log.length-count)+' 条纪事')};
+actions.tick=n=>{pauseClock(false);const r=activeRoom(),count=r.log.length;moveTime(Number(n));if(n==='24')toast(isAuthor()?'已推进一天，生成 '+(r.log.length-count)+' 条纪事':'已推进一天')};
 changes.logDay=el=>{pauseClock(false);selectedDay=el.value;eventLimit=8;render()};
 actions.moreEvents=()=>{pauseClock(false);eventLimit+=12;render()};
 actions.intervene=()=>{
+ if(!isAuthor())return publicIntervention();
  const r=activeRoom(),options='<option value="">随机</option>'+r.cast.map(id=>'<option value="'+id+'">'+esc(who(id).name)+'</option>').join('');
  show('投放事件',`<form id="editor">
  <div class="formbar eventType"><b>普通事件</b>${btn('托付秘密','confide','lock','link')}</div>
