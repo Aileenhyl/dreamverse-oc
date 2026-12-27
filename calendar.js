@@ -459,7 +459,7 @@ actions.calendar=id=>{
  const r=activeRoom();if(!r)return;
  const day=id!==''&&id!=null&&Number.isSafeInteger(+id)?+id:roomDay(r);
  calSelection={room:r,day};calEditing=null;
- const options=fullChronicle()?btn('节日管理','festivals','spark','link')+btn('流年回顾','yearsReview','book','link')+btn('时间节点','checkpoints','bookmark','link'):'';
+ const options=fullChronicle()?btn('节日管理','festivals','spark','link')+btn('流年回顾','yearsReview','book','link')+btn('时间存档','checkpoints','bookmark','link'):'';
  show('世界日历',`<div class="calBookLayout">${calMonth(r,day)}<section id="calDetail" aria-live="polite">${calDetail(r,day,calendarMarks(r,day))}</section></div>`,
  `<div class="calTools">${options}</div><div id="calJump">${calJump(day,r)}</div>`,'calBook')
 };

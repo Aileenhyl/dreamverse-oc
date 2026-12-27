@@ -41,7 +41,7 @@ actions.checkpoints=()=>{
  if(!fullChronicle())return;
  const r=activeRoom(),nodes=r.nodes||[];
  show('时间存档',`<div class="yearMeta">${esc(r.name)}　·　${esc(dateLabel(roomDay(r)))}　${atMinute(worldMinutes(r)).slice(-5)}</div>
- <div class="yearName"><input id="yearName" placeholder="给此刻起个名字，例如「出发前夜」" aria-label="节点名称" maxlength="36">${btn('保存此刻','yearSave','bookmark','btn primary')}</div>
+ <div class="yearName"><input class="textin" id="yearName" placeholder="节点名称，例如「出发前夜」" aria-label="节点名称" maxlength="36">${btn('保存此刻','yearSave','bookmark','btn primary')}</div>
  <p class="sub">从任意节点另开空间，原空间照常保留。分支继承当时的地图、在场角色、记忆、羁绊、约定与最近 100 条行踪。角色档案、世界历法和故事集仍与原空间共用。</p>
  <details class="yearNote"><summary>自动保存规则</summary><p class="sub">保留最近的 12 个月初、5 个年初、8 次重要转折（每天首次）和 4 次跳跃前的节点。手动保存的节点会一直保留，直至删除。删除角色后，节点不会恢复该角色的档案。</p></details>
  <div class="yearNodes">${nodes.map(n=>`<article><div><small>${nodeTypes[n.kind]}　·　${atMinute(worldMinutes(n.body))}</small><b>${esc(n.name)}</b><small>${n.count} 条纪事</small></div>${btn('从这里分支','yearRestore','flow','btn soft',n.id)}${ib('删除节点','yearDelete','trash',n.id)}</article>`).join('')||'<p class="sub">这里还没有节点。保存此刻后，可以试着走向另一种结局。</p>'}</div>`,btn('返回日历','calendar','calendar'),'medium')
@@ -87,7 +87,7 @@ actions.timeJump=(id='')=>{
  const fields=[['Year','年',d.year],['Month','月',d.month],['Day','日',d.day]];
  show('时间跳跃',`<div class="yearMeta">${I('calendar',17)}${esc(yearScene(r))}</div>
  <div class="jumpChoices">${presets.map(([key,title])=>btn(title,'jumpChoice','','btn',key)).join('')}</div>
- <div class="jumpInputs"><span>${esc(c.name)}</span>${fields.map(([key,label,v])=>`<label><input type="number" inputmode="numeric" id="jump${key}" value="${v}" data-input="jumpEstimate" aria-label="目标${label}">${label}</label>`).join('')}</div>
+ <div class="jumpInputs"><span>${esc(c.name)}</span>${fields.map(([key,label,v])=>`<label><input class="textin" type="number" inputmode="numeric" id="jump${key}" value="${v}" data-input="jumpEstimate" aria-label="目标${label}">${label}</label>`).join('')}</div>
  <p id="jumpEstimate" aria-live="polite"></p>
  <div class="jumpModes"><label><input type="radio" name="yearMode" value="fast" checked><span><b>快速模拟</b><small>每天挑两个时段尝试日常互动。途中抵达、约定和节日仍会结算。</small></span></label>
  <label><input type="radio" name="yearMode" value="full"><span><b>细致模拟</b><small>每 10 分钟推进一步。会留下更密集的纪事，适合短途跳跃。</small></span></label></div>

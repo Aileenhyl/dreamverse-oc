@@ -33,6 +33,8 @@
 .jumpInputs span{color:var(--lilac);overflow-wrap:anywhere;max-width:9em}
 .jumpInputs label{gap:6px;flex:1;min-width:62px}
 .jumpInputs label:first-of-type{flex:1.5;min-width:87px}
+.yearName input.textin,.jumpInputs input.textin{margin:0;background:#0c0d2299;border-color:#bcaafa45}
+.yearName input.textin:focus,.jumpInputs input.textin:focus{border-color:#ba9efb}
 .jumpInputs input{min-width:0;text-align:center;appearance:textfield;font-variant-numeric:tabular-nums;padding-inline:4px;font-size:18px}
 .jumpInputs input::-webkit-inner-spin-button,.jumpInputs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #jumpEstimate{margin:12px 0 19px;color:#f0d5aa;font-size:14px;overflow-wrap:anywhere}
@@ -85,7 +87,7 @@
  .jumpInputs span{max-width:100%;flex:1 0 100%}
  .yearName{gap:6px}
  .yearName input{font-size:14px}
- .yearName .btn,.yearNodes .btn{padding-inline:9px;font-size:13px}
+ .yearName .btn,.yearNodes .btn{white-space:nowrap;flex:none;padding-inline:9px;font-size:13px}
  .yearNodes article{gap:6px}
  .yearRev select{width:100%}
  .yearNodes .btn svg,.yearName .btn svg,.yearRev .btn svg{display:none}
