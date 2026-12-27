@@ -211,7 +211,7 @@ actions.arcSave=()=>{
  const o=line.origin,cast=[...line.holders.keys()].filter(who);
  const title=trim(o.subject,45)+' · '+planType(o);
  const body=line.events.map(e=>atMinute(worldMinutes(e))+'　'+e.title+'\n\n'+e.body).join('\n\n');
- const s={id:uid(),title,cast,names:cast.map(id=>getLabel(id)),body,spaceId:r.id,originId:o.id,arcEnd:last.id,event:o.subject,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+ const s={id:uid(),storyDay:roomDay(last),title,cast,names:cast.map(id=>getLabel(id)),body,spaceId:r.id,originId:o.id,arcEnd:last.id,event:o.subject,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  w.stories.unshift(s);save();render();actions.planInfo(o.id);toast('已把截至此刻的经过存进故事集')
 };
 

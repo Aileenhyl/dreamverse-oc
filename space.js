@@ -39,6 +39,7 @@ function startRoom(form){
  w.spaceId=r.id;
  if(form.template&&!r.map)r.map=makeAtlas(form.template,r.name);
  if(r.map)ensureLife(r);
+ seasonDawn(r);
  if(!r.log.length){
   if(r.map){clocking.add(r);try{stepRoom(r)}finally{clocking.delete(r)}}
   else stepRoom(r)
@@ -63,7 +64,7 @@ function stepRoom(r,manual=null,group=null){
  const members=r.map?(group||availableCast(r,manual)):r.cast;
  const cast=members.map(who).filter(Boolean).map(c=>({...c,traits:psyche(r,c.id).traits}));
  if(cast.length<2)return;
- if(!manual&&!r.map){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
+ if(!manual&&!r.map&&!clocking.has(r)){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
  if(!clocking.has(r))spendEncounter(r,[...members,manual?.hearer]);
  const night=r.time%24<6||r.time%24>=22;
  for(let p of r.people)p.energy=maxMin(p.energy+(night?12:4));
@@ -265,6 +266,6 @@ actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · 
 actions.saveEvent=id=>{
  pauseClock(false);const l=eventById(id);
  if(!l||w.stories.some(s=>s.id===l.storyId))return;
- const story={id:uid(),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+ const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  l.storyId=story.id;w.stories.unshift(story);save();render();toast('已存入故事集 · 番外')
 };

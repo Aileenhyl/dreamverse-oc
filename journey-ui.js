@@ -69,6 +69,7 @@ function journeyControls(r){
  ${btn(clockTimer?'暂停':'自动运行','run',clockTimer?'pause':'run','btn primary','',off)}
  ${btn(speed+'×','simSpeed','','clockRate','','aria-label="切换运行速度，当前 '+speed+' 倍"')}
  ${btn('下一件大事','nextBeat','next','clockNext','',off+' title="推进至下一件重要事件，最多 3 天"')}
+ ${btn('时间跳跃','timeJump','calendar','clockNext jumpYear','',off)}
  ${ib('时间与暂停','clockOptions','sliders','','iconbtn'+(stopChoices(r).length?' stopsSet':''))}</div>
  <div class="walkTicks">${[[10,'10 分钟'],[30,'30 分钟'],[60,'1 小时'],[720,'半天'],[1440,'1 天']].map(([n,text])=>btn(text,'walkTime','','walkTick',n,off)).join('')}</div>
  ${footView==='follow'?'':btn('投放事件','intervene','wand','btn soft','',off)}`
@@ -79,8 +80,7 @@ function journeyHeader(r,view){
  const latest=view==='map'&&r.log.find(l=>isAuthor()||visibleScene(l));
  const selector=[['map','地图','roam'],['log','纪事','book'],['follow','跟随','trail']];
  return `<div class="pagehead journeyHead ${view==='map'?'onMap':''}"><div class="spacetitle"><h1>自由空间</h1><button class="spacepicker" data-act="rooms">${I('layers',17)}${esc(trim(r.name,14))}${I('down',14)}</button></div>${btn('调整空间','setupRoom','sliders','btn soft',r.id)}</div>
- <div class="spacebanner walkBanner"><img src="${picture}" alt=""><div class="roomclock"><span>${I(night?'moon':'sun',17)}${esc(r.weather)}　·　${esc(r.style)}</span>
- <h2>${atMinute(worldMinutes(r))}</h2><p>${clockTimer?'自动运行中 · 每 '+(6/speed)+' 秒推进 1 小时':'时间已暂停'}　·　${r.cast.length} 人在场</p></div>
+ <div class="spacebanner walkBanner"><img src="${picture}" alt="">${yearBanner(r,night)}
  <div id="walkViews">${selector.map(([key,name,icon])=>btn(name,'journeyTab',icon,'walkView'+(view===key?' selected':''),key,'aria-pressed="'+(view===key)+'"')).join('')}</div></div>
  <div class="panel simcontrols walkControls" id="simControls">${controlButtons(r)}</div>
  ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}

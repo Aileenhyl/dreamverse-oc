@@ -38,7 +38,7 @@ function studioChoice(d){
  const title=recall?trim(eventName(recall.line.origin),16):'最近相关事件';
  const option=`<select aria-label="回忆哪件事" data-change="memoryRef">${opt('','自动 · '+(!d.memoryRef?title:'最近相关事件'),d.memoryRef||'')}${choices.join('')}</select>`;
  const status=recall?recall.actors.map(({c,k})=>`<span class="${!k?'unaware':k.incorrect?'mistake':''}">${esc(c.name)} · ${recall.line.origin.arc?arcKnowledge(recall.line,c,k):k?fullLabels[k.mode]:'不知情'}</span>`).join(''):d.cast.length?'所选角色没有这段记忆。':'选择角色后查看各自的记忆。';
- return picker+option+'<div class="castknowledge">'+status+'</div>'+stageHint(d,r)
+ return picker+'<p class="yearCue">'+esc(yearScene(r))+'</p>'+option+'<div class="castknowledge">'+status+'</div>'+stageHint(d,r)
 }
 function refreshRecall(){
  const d=getDraft();
@@ -69,7 +69,7 @@ function parentNotice(d){
  return canUseStory(d,parentStory(d))?'续写《'+parentStory(d).title+'》':'续写《'+parentStory(d).title+'》 · 当前视角隐藏前文'
 }
 function draftStamp(d){
- return {generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
+ return {...(draftRoom(d)?{generatedDay:roomDay(draftRoom(d))}:{generatedDay:''}),generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
 }
 function memoryPassage(mem){
  if(!authorStudio()||!mem)return '';
@@ -81,6 +81,12 @@ function memoryPassage(mem){
  const checked=know.find(p=>p.k.mode==='checked');
  const stranger=out[0]?.c.name;
  const witness=from(o.a),partner=from(o.b);
+ if(o.yearKind&&line.secret){
+  if(out.length)return speaker+'似乎想起了什么，轻轻笑了一下。'+stranger+'问起时，'+speaker+'只说：“是从前的一件小事。”';
+  if(o.yearKind==='early')return speaker+'忘不了上回那张写错的贺卡。'+first.k.statement+(witness&&partner?'这一次，'+witness.c.name+'把日期在心里又念了一遍，才开口。':'');
+  if(o.yearKind==='birthday')return '又说起那天的事，'+speaker+'还记得当时的情形。'+first.k.statement;
+  return speaker+'的思绪又回到了'+o.place+'。'+first.k.statement
+ }
  if(line.secret){
   const recipient=from(o.b);
   if(out.length)return (recipient?.c.name||speaker)+'把快要出口的话咽了回去。'+stranger+'看过来时，只听见一句“今天风真大”。'+(recipient&&witness?witness.c.name+'会意地垂下眼睛，接过了话头。':'那句约定，还好好地藏在心里。');
@@ -136,6 +142,7 @@ function promptMemory(d){
  const {line,know,out,actors}=mem;
  if(line.origin.arc)return planPrompt(mem);
  let text='角色所知各不相同。按各自经历行动，不替任何人补全记忆，不提及未提供的往事。';
+ if(line.secret&&line.origin.yearKind)return text+(out.length?'有些往事只有当事人知道，不能提及内容或让其他人猜出。':'所选人物都亲历了这一幕。'+trim(know[0].k.statement,220));
  if(line.secret)return text+know.map(p=>p.c.name).join('、')+'记得一项保密约定，只用动作体现守约。'+(out.length?out.map(p=>p.c.name).join('、')+'毫不知情。':'');
  text+=actors.map(({c,k})=>c.name+(k?'：'+personalLabels[k.mode]:'：完全不知情')).join('，')+'。';
  if(!out.length&&know.every(p=>p.k.statement===know[0].k.statement)){

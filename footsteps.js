@@ -30,7 +30,7 @@ const footDay=n=>String(Math.floor(n/1440)+1);
 function footDates(days){
  const opts=[...new Set(days)].sort((a,b)=>Number(b)-Number(a));
  if(!opts.includes(selectedDay))selectedDay='all';
- return `<select aria-label="按天查看" data-change="logDay">${opt('all','全部日期',selectedDay)}${opts.map(d=>opt(d,'第 '+d+' 天',selectedDay)).join('')}</select>`
+ return `<select aria-label="按天查看" data-change="logDay">${opt('all','全部日期',selectedDay)}${opts.map(d=>opt(d,dateLabel(+d-1),selectedDay)).join('')}</select>`
 }
 const footPlaceKey=(site,name)=>site||(name?'@'+name:'');
 const footActors=(l,author)=>[l.a,l.b,l.c,...(l.crowd||'').split(','),author?l.ear:''].filter(Boolean);
@@ -67,7 +67,7 @@ function footPublicEntry(r,l){
 }
 function footAuthorEntry(r,l,first){
  const saved=w.stories.find(s=>s.id===l.storyId);
- const tag=l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  return `<article class="entry" id="evt-${esc(l.id)}">
@@ -76,7 +76,7 @@ function footAuthorEntry(r,l,first){
  ${impactRow(l)}${listenStrip(r,l,first)}
  <details class="entrybody" ${first?'open':''} data-id="${esc(l.id)}"><summary>事件后续</summary>
  <p>${esc(l.body.slice(l.summary.length).trim())}</p>
- <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
+ <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
 }
 function footLog(r){
  const author=isAuthor(),all=author?r.log:r.log.filter(visibleScene);

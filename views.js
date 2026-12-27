@@ -23,7 +23,7 @@ actions.memoryTab=t=>{journal.tab=t;showNotebook()};
 actions.memoryMore=()=>{const y=$('.mbody',modal).scrollTop;journal.limit+=12;showNotebook();$('.mbody',modal).scrollTop=y};
 actions.copyPage=()=>{
  const {id,r,day}=journal;
- copyText(getLabel(id)+' · '+r.name+' · 第 '+day+' 天\n\n'+diaryPage(r,id,day))
+ copyText(getLabel(id)+' · '+r.name+' · '+dateLabel(+day-1)+'\n\n'+diaryPage(r,id,day))
 };
 function personStatus(r,id){
  const c=who(id);
@@ -45,7 +45,7 @@ function showNotebook(){
  const rooms=memoryRooms(id),available=page==='space'?r.cast:r.people.map(p=>p.id).filter(who);
  const days=[...new Set(mind.history.map(row=>getDay(row.event.time)))].reverse();
  const day=journal.day=days.includes(journal.day)?journal.day:days[0];
- const head=`<div class="membanner">${ava(c)}<div><h3>${esc(c.name)}</h3><p>${esc(r.name)} · ${esc(currentExpression(r,pMind))} · 精力 ${p.energy}</p></div></div>
+ const head=`<div class="membanner">${ava(c)}<div><h3>${esc(c.name)}　<small>${esc(ageText(c,r))}</small></h3><p>${esc(r.name)} · ${esc(currentExpression(r,pMind))} · 精力 ${p.energy}</p></div>${btn('人生大事记','lifetime','book','link',id,'data-room="'+esc(r.id)+'"')}</div>
  <div class="memfilters">${toggles(notebookTabs,tab,'memoryTab')}<select aria-label="角色视角" data-change="memoryPerson">${personOpts(available,id)}</select></div>
  ${rooms.length>1&&page!=='space'?`<label class="field">所在空间<select data-change="memoryRoom">${rooms.map(x=>opt(x.id,x.name,r.id)).join('')}</select></label>`:''}`;
  const emptyNote=`<div class="noteempty">${I('feather',29)}<p>这里还没有我的故事。</p><small>亲历、目击或听到的事，才会留下记忆。</small></div>`;
@@ -53,7 +53,7 @@ function showNotebook(){
  if(tab==='心声')body=insidePage(r,id,pMind);
  else if(tab==='状态')body=personStatus(r,id);
  else if(!days.length)body=emptyNote;
- else if(tab==='日记')body=`<div class="memfilters"><select aria-label="日记日期" data-change="diaryDay">${days.map(n=>opt(n,'第 '+n+' 天',day)).join('')}</select>${btn('复制本页','copyPage','copy','link')}</div>
+ else if(tab==='日记')body=`<div class="memfilters"><select aria-label="日记日期" data-change="diaryDay">${days.map(n=>opt(n,dateLabel(+n-1),day)).join('')}</select>${btn('复制本页','copyPage','copy','link')}</div>
  <div class="journalpage prose">${esc(diaryPage(r,id,day))}</div>`;
  else body=personalEntries(mind,id,limit);
  show(tab==='心声'?'角色心声':'角色记忆',head+body,journal.source?btn('返回对照','hearEvent','back','btn soft',journal.source):'','medium notebook'+(tab==='心声'?' soulbook':''))
@@ -62,7 +62,7 @@ function originLink(r,l){
  if(!l.ref)return '';
  const line=incident(r,l.id);
  if(!line||line.origin.id===l.id)return '';
- return `<div class="memoryref">${I('flow',15)}源自第 ${getDay(line.origin.time)} 天 · ${esc(trim(line.origin.title,28))}</div>`
+ return `<div class="memoryref">${I('flow',15)}源自 ${esc(dateLabel(roomDay(line.origin)))} · ${esc(trim(line.origin.title,28))}</div>`
 }
 function knowledgeButton(r,l){
  if(l.arc)return arcButton(r,l);
@@ -111,7 +111,7 @@ actions.trace=id=>{
  const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
  const all=[...new Set([root.a,root.b,...line.holders.keys()])].filter(who);
- show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
+ show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret&&root.yearKind?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
  ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}

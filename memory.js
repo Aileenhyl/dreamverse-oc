@@ -20,7 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
- if(l.arc||l.motive||l.impulse)return l.fact;
+ if(l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;
  const text=material(l)?.memory;
  if(text)return fillNames(text,l);
@@ -61,8 +61,8 @@ function indexEvent(data,l){
   if(l.b)add(l.b,'direct',l.fact)
  }else if(!thread){
   const fact=knownFact(root);
-  add(l.a,line.secret?'owner':'direct',fact);
-  add(l.b,line.secret?'secret':'direct',fact,l.kind==='confide'?l.a:'');
+  add(l.a,line.secret&&!l.yearKind?'owner':'direct',fact);
+  add(l.b,line.secret&&!l.yearKind?'secret':'direct',fact,l.kind==='confide'?l.a:'');
   if(!line.secret){
    if(l.ear)add(l.ear,'fragment',l.fragment,l.a);
    if(l.c)add(l.c,'witness',fact);
@@ -95,7 +95,7 @@ const mindOf=(r,id)=>indexRoom(r).byPerson.get(id)||{known:new Map(),history:[]}
 const incident=(r,id)=>indexRoom(r).events.get(id);
 const wasThere=(r,id,root)=>mindOf(r,id).known.get(root);
 function memoryOptions(r,line){
- if(line.origin.arc)return [];
+ if(line.origin.arc||line.origin.yearKind&&line.secret)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
  const present=id=>members.includes(id);
  const pair=(kind,a,b)=>{if(a!==b&&present(a)&&present(b)&&canMeet(r,a,b))pairs.push({kind,a,b,ref:o.id})};
@@ -271,6 +271,7 @@ function personalVersion(row,id){
  if(l.ear===id&&k.mode==='fragment')return {title:'只听清了半句',body:k.statement,mode:'听见片段',mood:'疑惑',time:l.time};
  const own=role==='a',other=own?l.nb:l.na;
  let title=l.title,body='',mode=personalLabels[k.mode],mood=own?l.moodA:role==='b'?l.moodB:l.moodC;
+ if(l.yearKind)return {title,body:personWords(k.statement,l,id),mode,mood:mood||'',time:l.time};
  switch(l.kind){
   case 'distort':
    title=own?'没说完的话':'半句话';

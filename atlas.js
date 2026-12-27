@@ -133,7 +133,7 @@ function validAtlas(map,id){
  const ids=new Set(),links=new Set(),range=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
  const plain=obj=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>!['__proto__','constructor','prototype'].includes(k)&&['string','number'].includes(typeof v));
  if(!map.places.every((p,i)=>{
-  if(!plain(p)||!id(p.id)||ids.has(p.id)||!atlasTypes.includes(p.type))return false;
+  if(!plain(p)||!id(p.id)||ids.has(p.id)||!atlasTypes.includes(p.type)||p.season!==undefined&&(typeof p.season!=='string'||p.season.length>80||!i&&p.season))return false;
   ids.add(p.id);
   return ['name','desc','mood','rule','allowed'].every(k=>typeof p[k]==='string')&&!!p.name.trim()&&[p.x,p.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&range(p.open,1439)&&range(p.close,1439)&&range(p.cap,9999)&&(!p.allowed||p.allowed==='-'||p.allowed.split(',').every(id))&&(i!==0||(p.open===p.close&&!p.cap&&!p.allowed))
  }))return false;
@@ -204,7 +204,7 @@ function atlasGraph(r,active,trace){
  }
  const n=r.map.places.length;
  const nodes=r.map.places.map(p=>{
-  const visitors=players.filter(u=>u.at===p.id),closed=p.allowed==='-'||!lifeOpen(p,worldMinutes(r));
+  const visitors=players.filter(u=>u.at===p.id),closed=p.allowed==='-'||!lifeOpen(p,worldMinutes(r),r);
   const busy=visitors.length>0,chosen=p.id===active;
   const members=visitors.slice(0,3).map(u=>ava(who(u.id))).join('');
   const status=(closed?' · 未开放':'')+' · '+visitors.length+' 人';
@@ -233,7 +233,7 @@ function atlasView(r){
  <aside class="atAside panel">${atlasDetails(r,p)}</aside></section>`
 }
 function atlasDetails(r,p){
- const people=atlasHere(r,p.id),sealed=p.allowed==='-',open=!sealed&&lifeOpen(p,worldMinutes(r)),editor=isAuthor();
+ const people=atlasHere(r,p.id),sealed=p.allowed==='-',open=!sealed&&lifeOpen(p,worldMinutes(r),r),editor=isAuthor();
  const actors=people.map(u=>{
   const c=who(u.id);
   return `<button type="button" class="atPerson" data-act="atlasFollow" data-id="${c.id}">${ava(c)}<span><b>${esc(c.name)}</b><small>${esc(editor?u.activity||'在此停留':'查看公开行踪')}</small></span><em>跟随</em>${I('next',12)}</button>`
@@ -241,13 +241,13 @@ function atlasDetails(r,p){
  const roads=atlasNeighbors(r,p.id);
  return `<div class="atPlace"><div class="atKicker">${I(atlasIcon(p),17)} ${p.type}${p.id===r.map.places[0].id?' · 起点':''}${p.mood?' · '+esc(p.mood):''}</div>
  <div class="atName"><h3>${esc(p.name)}</h3>${editor?ib('编辑地点','atlasEdit','edit',p.id):''}</div>
- <div class="atMeta"><span class="${open?'':'shut'}">${I('clock',15)} ${sealed?'暂时封闭':esc(atlasHours(p))+(open?'':' · 未开放')}</span>${p.allowed&&!sealed?' <span>'+I('lock',14)+' 限定进入</span>':''}</div>
+ <div class="atMeta"><span class="${open?'':'shut'}">${I('clock',15)} ${sealed?'暂时封闭':esc(atlasHours(p))+(open?'':' · 未开放')}</span>${p.season?'<span>'+esc(p.season)+'开放'+(r.seasonal===false?' · 限制已关闭':'')+'</span>':''}${p.allowed&&!sealed?' <span>'+I('lock',14)+' 限定进入</span>':''}</div>
  ${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.rule&&editor?`<p class="atRule">${I('spark',15)}${esc(p.rule)}</p>`:''}
  <div class="atButtons">${editor?btn('安排前往','atlasOrder','atlasGo','btn soft',p.id,sealed?'disabled':''):''}${btn('查看纪事','atlasLog','book','link',p.id)}</div>
  <div class="atSubtitle"><b>此刻在场</b><small>${people.length}${p.cap?' / '+p.cap:''} 人</small></div>
  ${actors||'<p class="atQuiet">这里暂时没有人。</p>'}
- <div class="atSubtitle"><b>相邻地点</b><small>步行时间</small></div>
- <div class="atNeighbors">${roads.map(({p:q,n})=>`<button data-act="atlasSelect" data-id="${q.id}" type="button">${I(atlasIcon(q),15)}<span>${esc(q.name)}</span><small>${n} 分钟</small></button>`).join('')||(editor?'<p class="sub">添加地点，连接第一条路线。</p>':'<p class="sub">还没有相邻地点。</p>')}</div></div>`
+ <div class="atSubtitle"><b>相邻地点</b><small>${seasonWalk(r,10)>10?'雪天慢行 · 已计入耗时':'步行时间'}</small></div>
+ <div class="atNeighbors">${roads.map(({p:q,n})=>`<button data-act="atlasSelect" data-id="${q.id}" type="button">${I(atlasIcon(q),15)}<span>${esc(q.name)}</span><small>${seasonWalk(r,n)} 分钟</small></button>`).join('')||(editor?'<p class="sub">添加地点，连接第一条路线。</p>':'<p class="sub">还没有相邻地点。</p>')}</div></div>`
 }
 function atlasPaint(r){
  const wrap=$('.atAtlas');
@@ -329,6 +329,8 @@ actions.atlasEdit=id=>{
  const mode=!p.allowed?'全部角色':p.allowed==='-'?'暂时封闭':'指定角色';
  const rule=hub?'<p class="atGuide">起点供所有人集合，始终开放，不限制人数。</p>':`<div class="two">${atlasTimeField('开放时间','open',p.open)}${atlasTimeField('关闭时间','close',p.close)}</div>
  <p class="atGuide">两个时间相同表示全天开放。关闭时间早于开放时间时，次日关闭。</p>
+ <label class="field">开放季节<select name="season">${opt('','全年开放',p.season||'')}${[...new Set([...worldCal().seasons,p.season])].filter(Boolean).map(v=>opt(v,v,p.season)).join('')}</select></label>
+ ${r.seasonal===false?'<p class="atGuide">本空间已关闭季节影响，重新开启后将按季节限制进入。</p>':''}
  <div class="two"><label class="field">可进入的角色<select name="access" data-change="atlasAccess">${opts(['全部角色','指定角色','暂时封闭'],mode)}</select></label>
  <label class="field">人数上限<input type="number" min="1" max="9999" name="cap" value="${p.cap||''}" placeholder="不限"></label></div>
  <div id="atPass" ${mode==='指定角色'?'':'hidden'}><div class="atPass">${w.chars.map(c=>`<label><input type="checkbox" name="pass" value="${c.id}" ${allowed.includes(c.id)?'checked':''}>${ava(c)}${esc(c.name)}</label>`).join('')}</div></div>`;
@@ -363,10 +365,10 @@ actions.atlasSave=id=>{
  const allowed=hub===id?'':f.access==='指定角色'?pass.join(','):f.access==='暂时封闭'?'-':'';
  const p=id?map.places.find(q=>q.id===id):{id:uid(),x:100,y:100};
  if(!p)return;
- Object.assign(p,{name:f.name,type:f.type,desc:f.desc,open:hub===id?0:Number(f.open),close:hub===id?0:Number(f.close),mood:f.mood,rule:f.rule,allowed,cap:hub===id?0:(Number(f.cap)||0)});
+ Object.assign(p,{name:f.name,type:f.type,desc:f.desc,open:hub===id?0:Number(f.open),close:hub===id?0:Number(f.close),mood:f.mood,rule:f.rule,allowed,season:hub===id?'':f.season||'',cap:hub===id?0:(Number(f.cap)||0)});
  if(id){
   const users=atlasPersonList(r).filter(u=>u.at===id||u.to===id);
-  if(users.some(u=>!lifePermitted(p,u.id)||!lifeOpen(p,u.at?worldMinutes(r):u.eta))||p.cap&&users.length>p.cap)return toast('请先让在场或在途的角色离开，再限制进入');
+  if(users.some(u=>!lifePermitted(p,u.id)||!lifeOpen(p,u.at?worldMinutes(r):u.eta,r))||p.cap&&users.length>p.cap)return toast('请先让在场或在途的角色离开，再限制进入');
   const swap=map.places.find(q=>q.id===f.swap);
   if(swap){[p.x,swap.x]=[swap.x,p.x];[p.y,swap.y]=[swap.y,p.y]}
  }else{

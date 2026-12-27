@@ -105,7 +105,10 @@ function forgetLife(id){
 
 // A decision uses time-of-day minutes. Trips and appointments use absolute minutes.
 function lifeBetween(t,from,to){return from<to?t>=from&&t<to:t>=from||t<to}
-function lifeOpen(place,absoluteMinutes){return !!place&&lifeBetween(absoluteMinutes%1440,place.open,place.close)}
+function lifeOpen(place,absoluteMinutes,r=activeRoom()){
+ return !!place&&lifeBetween(absoluteMinutes%1440,place.open,place.close)&&
+  (!place.season||r?.seasonal===false||dateAt(Math.floor(absoluteMinutes/1440)).season===place.season)
+}
 function lifePermitted(place,id){return !place.allowed||place.allowed!=='-'&&place.allowed.split(',').includes(id)}
 function lifePosition(r,id){return r.map.places.find(x=>x.id===id)}
 function lifeFull(r,dest,id){
@@ -113,7 +116,7 @@ function lifeFull(r,dest,id){
 }
 function lifeAt(r,p){
  const place=lifePosition(r,p.at);
- return place&&lifeOpen(place,worldMinutes(r))&&lifePermitted(place,p.id)&&!lifeFull(r,place,p.id)
+ return place&&lifeOpen(place,worldMinutes(r),r)&&lifePermitted(place,p.id)&&!lifeFull(r,place,p.id)
 }
 function lifeLog(r,p,place){
  const row={id:p.id,t:worldMinutes(r),place:place.id,name:place.name,activity:p.activity,why:p.why};
@@ -171,8 +174,8 @@ function lifePaths(r,p){
   for(const edge of r.map.edges){
    const next=edge.a===at?edge.b:edge.b===at?edge.a:'';
    if(!next)continue;
-   const site=sites.get(next),eta=path.eta+edge.minutes;
-   if(!site||best.get(next)?.eta<=eta||!lifeOpen(site,eta)||!lifePermitted(site,p.id)||lifeFull(r,site,p.id))continue;
+   const site=sites.get(next),eta=path.eta+seasonWalk(r,edge.minutes);
+   if(!site||best.get(next)?.eta<=eta||!lifeOpen(site,eta,r)||!lifePermitted(site,p.id)||lifeFull(r,site,p.id))continue;
    best.set(next,{road:[...path.road,next],eta});pending.add(next)
   }
  }
@@ -186,7 +189,7 @@ function lifeRoute(r,cid,placeId){
  if(p.at===place.id)return {error:'已经在这里了'};
  if(!lifePermitted(place,cid))return {error:'这位角色没有进入许可'};
  if(lifeFull(r,place,cid))return {error:'这里已经满员，含在途预留的名额'};
- return lifePaths(r,p).get(placeId)||{error:'没有可通行的路线，请检查抵达时间、沿途开放时段和进入条件'}
+ return lifePaths(r,p).get(placeId)||{error:'没有可通行的路线，请检查抵达时间、沿途开放时段、季节和进入条件'}
 }
 function lifeGo(r,p,place,path,intent,why,stay=60,manual=false){
  const from=lifePosition(r,p.at);
@@ -203,9 +206,9 @@ function travelOrder(r,cid,placeId){
 }
 function lifeArrive(r,p){
  const site=lifePosition(r,p.to),now=worldMinutes(r),manual=p.lifeOrder;
- if(!lifeOpen(site,now)||!lifePermitted(site,p.id)||lifeFull(r,site,p.id)){
+ if(!lifeOpen(site,now,r)||!lifePermitted(site,p.id)||lifeFull(r,site,p.id)){
   const prev=lifePosition(r,p.from);
-  const home=prev&&lifeOpen(prev,now)&&lifePermitted(prev,p.id)&&!lifeFull(r,prev,p.id)?prev:r.map.places[0];
+  const home=prev&&lifeOpen(prev,now,r)&&lifePermitted(prev,p.id)&&!lifeFull(r,prev,p.id)?prev:r.map.places[0];
   lifeRest(r,p,home,'重新安排行程','抵达时已无法进入，另作打算。',10);
   return
  }
@@ -255,13 +258,16 @@ function lifeFree(r,p,c,options){
  const choices=options.filter(x=>!lifeMatch(x,c.lifeShun)&&(!avoid||x.id!==p.at));
  const pool=choices.length?choices:options;
  const interest=/书|读|写|学习/.test(hobby)?'阅读':/散步|运动|花草|跑步|观星|星星/.test(hobby)?'户外':/茶|餐|美食|食谱/.test(hobby)?'餐饮':'休闲';
+ const habit=seasonHabit(r,c);
  const dest=weighted(pool,x=>{
   const quiet=['居住','阅读','秘密','户外'].includes(x.type)||/静|清幽|隐秘/.test(x.mood);
-  return (x===home?(alone ? .1 : 4):1)+(x.type===interest?4:0)+(alone&&quiet?8:0)+(lifeMatch(x,c.lifeLike)?16:0)+(rest&&x.type==='居住'?15:0)
+  const score=(x===home?(alone ? .1 : 4):1)+(x.type===interest?4:0)+(alone&&quiet?8:0)+(lifeMatch(x,c.lifeLike)?16:0)+(rest&&x.type==='居住'?15:0);
+  return habit&&x.type==='户外'?score*habit.outdoor:score
  });
  const mood=stress>=44?'刚刚有些心烦，想喘口气。':p.energy<23?'今天有点累了，想先歇一歇。':safe<33?'想去熟悉的地方放松一下。':'想给自己留一段安静的时间。';
  const activity=rest?'歇脚':alone?'独处':hobby?trim(hobby,24):dest.type==='阅读'?'翻阅书页':dest.type==='户外'?'散步':dest.type==='商业'?'逛街':dest.type==='秘密'?'四处查看':'自由活动';
- const why=avoid&&dest.id!==p.at?'暂时不想和'+getLabel(c.lifeAvoid)+'待在一起。':alone?mood:lifeMatch(dest,c.lifeLike)?'喜欢这里的气氛，想多待一会儿。':hobby?'趁着有空，做点喜欢的事。':joy>65?'今天心情不错，想四处走走。':'计划里正好有一段空闲。';
+ const weatherMove=habit&&(habit.outdoor>1?dest.type==='户外':!['公共','户外'].includes(dest.type));
+ const why=avoid&&dest.id!==p.at?'暂时不想和'+getLabel(c.lifeAvoid)+'待在一起。':weatherMove&&!rest?habit.why:alone?mood:lifeMatch(dest,c.lifeLike)?'喜欢这里的气氛，想多待一会儿。':hobby?'趁着有空，做点喜欢的事。':joy>65?'今天心情不错，想四处走走。':'计划里正好有一段空闲。';
  return {place:dest,activity,why,stay:pick([40,60,80])}
 }
 function lifeRoutine(r,p,c,phase,options){
@@ -297,7 +303,7 @@ function lifePlan(r,p,now,pledge){
  let paths;
  if(pledge&&active&&pledge.due-now<=Math.max(120,r.map.places.length*180)){
   const target=lifePosition(r,pledge.site),left=pledge.due-now;
-  if(target&&lifeOpen(target,pledge.due)){
+  if(target&&lifeOpen(target,pledge.due,r)){
    paths=lifePaths(r,p);
    const route=paths.get(target.id);
    if(route&&left<=route.eta-now+40&&route.eta<=pledge.due){
@@ -312,6 +318,9 @@ function lifePlan(r,p,now,pledge){
  const phase=lifePhase(now%1440,profile);
  if(active){
   if(phase==='sleep'&&p.asleep)return;
+  // Leave a short good-bye at the end of a shared meal, before everyone
+  // disperses. The routine never has to know about a surprise greeting.
+  if(!p.asleep&&phase!=='sleep'&&p.activity==='用餐'&&[780,1140].includes(now%1440))return;
   if(!p.asleep&&phase!=='sleep'&&p.stay>now&&p.lifePhase===phase)return
  }
  paths??=lifePaths(r,p);
@@ -321,7 +330,8 @@ function lifePlan(r,p,now,pledge){
  }
  const free=profile.mode==='随性型' ? .53 : profile.mode==='弹性型' ? .12 : 0;
  const decision=phase==='work'&&Math.random()<free?'free':phase;
- const {place,activity,why,stay}=lifeRoutine(r,p,c,decision,options);
+ const visit=!pledge||pledge.due-now>180?feastRoutine(r,p,c,phase,options):null;
+ const {place,activity,why,stay}=visit||lifeRoutine(r,p,c,decision,options);
  p.lifePhase=phase;
  if(place.id===p.at)lifeRest(r,p,place,activity,why,stay,phase==='sleep');
  else lifeGo(r,p,place,paths.get(place.id),activity,why,stay)

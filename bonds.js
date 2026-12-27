@@ -8,7 +8,7 @@ const hideFeelings=()=>w?.hideFeelings===true;
 const heartRate=r=>Object.hasOwn(bondRates,r?.bondPace)?bondRates[r.bondPace]:1;
 const initialEdge=(a,b)=>w.rels.find(e=>e.a===a&&e.b===b);
 const limitsOf=o=>String(o?.noFeel||'').split(',').filter(k=>heartKeys.includes(k));
-const isOfAge=c=>/^\d+\s*(岁|周岁)?$/.test(String(c?.age||'').trim())&&parseInt(c.age,10)>=18;
+const isOfAge=c=>/^\d+\s*(岁|周岁)?$/.test(String(c?.age||'').trim())&&parseInt(c.age,10)>=18&&(!c.birthYear||ageNumbers(c,null).actual>=18);
 function familyBond(e){
  return e?.boundary==='kin'||/亲属|亲人|家人|亲情|家族血亲|血缘|父|母|兄|弟|姐|妹|祖|奶奶|爷爷|叔|舅|姑妈|姑侄|姨|表亲|收养|养子|养女|子女|儿子|女儿|孙子|孙女|堂亲|双胞胎|双生|爸爸|妈妈|爹|娘亲/.test(e?.label||'')
 }
@@ -123,6 +123,7 @@ function recordEncounter(r,l){
  l.shifts=eventShifts(r,bondBook(r),l,false);
  r.log.unshift(l);
  l.inner=innerIndex(r).events.get(l.id);
+ noteTurningPoint(r,l);
  return l
 }
 const bondCauses={

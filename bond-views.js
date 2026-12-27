@@ -207,6 +207,7 @@ function showPair(){
  const right=solo?'':btn('带入演绎','actPair','feather','btn primary');
  show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${esc(r.name)} · ${atMinute(worldMinutes(r))}${solo?'':' · 作者视角'}</div>
  <div class="heartcolumns ${solo?'solo':''}">${panels}</div>
+ ${!solo?pairYears(r,a,b):''}
  <h3 class="labelhead">关系变化 <span class="count">${events.length}</span></h3>
  ${events.length?`<div class="thread heartTrail">${events.slice(0,limit).map(turnInHeart).join('')}</div>`:'<p class="sub">还没有改变这段关系的经历。</p>'}
  ${events.length>limit?btn('更早的变化','moreHearts','down','btn widebtn'):''}`,left+right,solo?'medium heartDetail':'wide heartDetail')

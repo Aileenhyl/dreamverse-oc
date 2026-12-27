@@ -1,0 +1,103 @@
+/* Time lives in the existing world and room headers. */
+.yearStamp,.yearClock h2,.yearSub,.yearMeta,.yearName,.yearNodes article,.yearRev,.yearBooks,.jumpInputs,.jumpInputs label,.jumpModes label,.yearShifts li{display:flex;align-items:center;gap:10px}
+.yearStamp{position:absolute;z-index:1;left:19px;top:59px;max-width:calc(100% - 38px);gap:5px;padding:3px 10px;border-radius:17px;font-size:12px;background:#10102980;backdrop-filter:blur(7px);color:#fff0d6;overflow-wrap:anywhere}
+.yearClock{min-width:0}
+.yearClock h2{flex-wrap:wrap;gap:4px 20px;letter-spacing:0}
+.yearClock .yearDate{gap:9px;font-size:.87em;font-weight:500;color:#faf5ff;line-height:1.4;text-align:left}
+.yearClock .yearDate b{overflow-wrap:anywhere;font-weight:600}
+.yearDate svg,.yearDate:hover{color:var(--gold)}
+.yearDate svg:last-child{margin-left:-4px}
+.yearClock h2 time{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.yearSub{flex-wrap:wrap;gap:4px 16px}
+.yearSub button{font-size:13px;gap:5px;color:var(--gold);overflow-wrap:anywhere;text-align:left}
+.yearSub button:hover{text-decoration:underline;text-underline-offset:4px}
+.walkControls .jumpYear{color:#ddceff;background:#967ae71c}
+.yearMeta,.yearCue{color:var(--gold);font-size:14px;line-height:1.7;overflow-wrap:anywhere;margin:2px 0 13px}
+.yearCue{font-size:13px;margin:0 0 9px}
+.yearBooks{margin:-2px 0 18px;flex-wrap:wrap}
+.yearBooks select,.yearRev select{width:auto;max-width:100%;font-size:14px}
+.yearVoice,.yearNote{border-top:1px solid var(--line);padding:13px 0;color:var(--lilac)}
+.yearVoice .soulWords,.yearNote p{margin-top:12px}
+.yearVoice summary,.yearNote summary{cursor:pointer}
+.yearName,.yearNodes article{margin:16px 0}
+.yearName input,.yearNodes article>div,.yearRev b{min-width:0;flex:1}
+.yearNodes article{margin:0;padding:13px 0;border-top:1px solid var(--line)}
+.yearNodes b,.yearNodes small,.yearStats strong,.jumpModes small{display:block}
+.yearNodes b{overflow-wrap:anywhere;font-size:16px;margin:3px 0}
+.yearNodes small,.jumpModes small{color:var(--muted);font-size:13px}
+.yearNodes .btn,.yearRev .btn{font-size:14px;white-space:nowrap;padding:9px 12px}
+.jumpChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0 20px}
+.jumpChoices .btn{background:#a397fd0e;padding:11px 4px}
+.jumpChoices .btn:hover{background:#aa90ff26}
+.jumpInputs{font-size:15px;gap:8px;flex-wrap:wrap;justify-content:center}
+.jumpInputs span{color:var(--lilac);overflow-wrap:anywhere;max-width:9em}
+.jumpInputs label{gap:6px;flex:1;min-width:62px}
+.jumpInputs label:first-of-type{flex:1.5;min-width:87px}
+.jumpInputs input{min-width:0;text-align:center;appearance:textfield;font-variant-numeric:tabular-nums;padding-inline:4px;font-size:18px}
+.jumpInputs input::-webkit-inner-spin-button,.jumpInputs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#jumpEstimate{margin:12px 0 19px;color:#f0d5aa;font-size:14px;overflow-wrap:anywhere}
+.jumpModes{display:grid;gap:10px;margin-bottom:14px}
+.jumpModes label{border:1px solid var(--line);border-radius:13px;cursor:pointer;padding:13px 14px;gap:13px}
+.jumpModes input{width:17px;height:17px;margin:0;flex:none;accent-color:#b49afb}
+.jumpModes label:has(:checked){background:linear-gradient(120deg,#9c82f61f,#7165a50d);border-color:#baa5ff8c}
+.jumpModes small{margin-top:3px}
+.yearPassing{text-align:center;padding:26px 0}
+.yearPassing p:first-child{font:600 22px/1.6 var(--serif);color:#fae7c7}
+.yearPassing progress{accent-color:#c6b2ff;width:90%;height:12px;margin:20px auto}
+.yearRev{margin:0 0 15px;flex-wrap:wrap}
+.yearRev b{font:600 19px/1.5 var(--serif);text-align:center;overflow-wrap:anywhere}
+.yearStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0;background:linear-gradient(118deg,#ad9bfc22,#f5b98b0e);border-radius:14px;padding:18px 0;border:1px solid var(--line)}
+.yearStats div{font-size:13px;text-align:center;color:var(--muted);align-self:center}
+.yearStats div+div{border-left:1px solid var(--line)}
+.yearStats strong{font:600 25px/1.25 var(--serif);color:var(--gold);margin-bottom:4px}
+.yearProse{color:#ded8f5;font-size:15px;line-height:1.95;overflow-wrap:anywhere}
+.yearShifts{margin:0;padding:0;list-style:none}
+.yearShifts li{justify-content:space-between;font-size:14px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.yearShifts b{color:#97dfcc;flex:none}
+.yearShifts .down{color:#fcb5c4}
+.membanner>.link{margin-left:auto;white-space:nowrap}
+.membanner h3 small{color:var(--gold);font-size:14px}
+@media(max-width:1200px){
+ .walkControls .timeMain{gap:5px}
+ .walkControls .clockNext{padding-inline:7px}
+ .walkControls .walkTick{padding-inline:6px}
+}
+@media(max-width:1040px){
+ .walkControls .walkTicks{order:3;flex:1 0 100%;max-width:none}
+}
+@media(max-width:760px){
+ .yearStamp{top:52px;left:14px;font-size:11px}
+ .onMap+.walkBanner .roomclock.yearClock{display:block}
+ .walkBanner .roomclock.yearClock h2{font-size:23px;gap:3px 12px;margin:3px 0}
+ .walkBanner .roomclock.yearClock>span,.walkBanner .roomclock.yearClock p,.yearSub button{font-size:12px;gap:4px}
+ .walkBanner .roomclock.yearClock p{flex-basis:auto}
+ .yearClock .yearDate{gap:6px}
+ .yearSub{gap:2px 10px}
+ .membanner{flex-wrap:wrap}
+ .yearBooks{gap:6px}
+ .yearBooks select{flex:1;min-width:93px;padding-inline:8px;font-size:13px}
+}
+@media(max-width:640px){
+ .walkControls .timeMain{flex:1 0 100%;justify-content:space-between;gap:2px}
+ .walkControls>.btn{order:4;flex:1;min-height:37px}
+ .walkControls .clockNext{padding-inline:5px;font-size:13px}
+ .jumpChoices .btn{font-size:14px}
+ .jumpInputs span{max-width:100%;flex:1 0 100%}
+ .yearName{gap:6px}
+ .yearName input{font-size:14px}
+ .yearName .btn,.yearNodes .btn{padding-inline:9px;font-size:13px}
+ .yearNodes article{gap:6px}
+ .yearRev select{width:100%}
+ .yearNodes .btn svg,.yearName .btn svg,.yearRev .btn svg{display:none}
+ .yearRev .btn{font-size:13px}
+ .yearStats div{font-size:12px}
+ .membanner>.link{font-size:13px}
+}
+@media(max-width:380px){
+ .walkControls .clockNext{padding-inline:3px;font-size:12px}
+ .walkBanner .roomclock.yearClock h2{font-size:20px}
+ .yearClock .yearDate svg:first-child{width:16px}
+ .yearSub button{font-size:11px}
+ .yearStats{grid-template-columns:repeat(2,1fr);row-gap:11px}
+ .yearStats div:nth-child(3){border:0}
+}

@@ -2,7 +2,7 @@
 // Keep the whole-hour field used by old archives, adding a 10-minute remainder.
 // All scheduled events, personal memories and journeys share the same clock.
 const worldMinutes=r=>r.time*60+(r.minute||0);
-const atMinute=m=>'第 '+(Math.floor(m/1440)+1)+' 天 '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const atMinute=m=>shortDate(Math.floor(m/1440))+' '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const whenDue=o=>o.deadline*60+(o.minute||0);
 const spanMinutes=m=>[m>=60?Math.floor(m/60)+' 小时':'',m%60?m%60+' 分钟':''].filter(Boolean).join(' ')||'0 分钟';
 const clocking=new WeakSet();
@@ -24,12 +24,12 @@ function availableCast(r,manual){
 }
 function mapClock(r,skip=new Set()){
  r.minute=(r.minute||0)+10;
- if(r.minute>=60){r.minute=0;r.time++}
+ if(r.minute>=60){r.minute=0;r.time++;if(r.time%24===0)onNewDay(r)}
  tickLife(r,skip);
 }
 function spendEncounter(r,participants){
  if(clocking.has(r))return;
- if(!r.map){r.time++;return}
+ if(!r.map){r.time++;if(r.time%24===0)onNewDay(r);return}
  const still=new Set(participants.filter(Boolean));
  for(let i=0;i<6;i++){
   mapClock(r,still);
@@ -44,7 +44,7 @@ function assignSite(r,l){
  if(l.stage==='missed'&&!canMeet(r,l.a,l.b)){
   l.awaySite=siteFor(r,l.a)?.id||'';l.awayPlace=siteFor(r,l.a)?.name||'途中'
  }
- if(l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
+ if(l.yearKind||l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
  // Only a raised voice within one short connecting path can carry. Never
  // copy the source fact, outcome, private subtext or full line into memory.
  if(!l.spill&&(!['conflict','risk'].includes(l.tag)||Math.random()>.58))return;
@@ -61,6 +61,7 @@ function nearbyListeners(r,site){
  return r.cast.filter(id=>canJoin(r,id)&&next.includes(getPerson(r,id).at))
 }
 function interruptKind(l){
+ if(l.yearKind)return '节日与纪念';
  if(l.sealed||l.kind==='confide')return '秘密托付';
  if(l.stage&&['kept','missed','mended','share','step'].includes(l.stage))return '心愿与约定';
  if(l.wrong||l.wasWrong||l.ear)return '误会与线索';
@@ -69,11 +70,11 @@ function interruptKind(l){
  return ''
 }
 const importantBeat=l=>!!interruptKind(l);
-const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付'];
+const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付','节日与纪念'];
 const stopChoices=r=>(r.stopAt||'').split(',').filter(s=>stopLabels.includes(s));
 function visibleToView(r,l){
  if(!isAuthor()&&!visibleScene(l))return false;
- if(footView!=='follow')return true;
+ if(page!=='space'||footView!=='follow')return true;
  const id=followingActor(r);
  return [l.a,l.b,l.c,...(l.crowd||'').split(','),isAuthor()?l.ear:''].includes(id)
 }
@@ -83,6 +84,7 @@ function moveMapTick(r){
  clocking.add(r);
  try{
   settleTogether(r);
+  if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r);
   if(r.log.length!==before)return;
   if(!r.minute){
    const continued=scheduledPlan(r)||scheduleMemory(r);
@@ -121,7 +123,8 @@ function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
   else{
    r.minute=(r.minute||0)+10;
    if(r.minute===60){r.minute=0;stepRoom(r)}
-   settleTogether(r)
+   settleTogether(r);
+   if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r)
   }
   if(r.log.length===before||exact)continue;
   if(jump||(stops.length&&(auto||n>60))){
@@ -153,11 +156,13 @@ actions.clockOptions=()=>{
  const r=activeRoom(),chosen=stopChoices(r);
  show('时间与暂停',`<p class="sub">自动运行或一次推进半天、一天时，遇到勾选的事件会暂停。跟随与观察视角只响应当前能看见的事件。</p>
  <div class="walkStops">${stopLabels.map(label=>`<label class="checkline"><input type="checkbox" name="walkStop" value="${label}" ${chosen.includes(label)?'checked':''}>${label}</label>`).join('')}</div>
+ ${climateOptions(r)}
  <p class="sub">「下一件大事」会寻找任意重要事件，最多推进 3 天。自动运行满 24 小时或离开页面时也会暂停。</p>`,btn('取消','close')+btn('保存设置','saveStops','check','btn primary'),'medium')
 };
 actions.saveStops=()=>{
  const r=activeRoom();r.stopAt=$$('[name=walkStop]:checked',modal).map(el=>el.value).join(',');
- save();modal.close();render();toast('已保存这个空间的暂停设置')
+ r.autoWeather=$('#yearWeather',modal).checked;r.seasonal=$('#yearSeason',modal).checked;
+ save();modal.close();render();toast('已保存这个空间的时间设置')
 };
 
 function validClock(r){
@@ -171,6 +176,7 @@ function validFootEvent(l,id){
  return id(l.ear)&&!!l.fragment&&!l.kind&&!l.sealed&&!!l.earSite&&l.earSite!==l.site&&!l.crowd&&![l.a,l.b,l.c].includes(l.ear)
 }
 function viewBeatKind(l){
+ if(l.yearKind)return isAuthor()||visibleScene(l)?'节日与纪念':'';
  if(!isAuthor())return ['risk','conflict'].includes(l.tag)?'争执与险情':'';
  if(footView==='follow'){
   const id=followingActor(activeRoom());

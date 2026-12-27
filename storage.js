@@ -2,10 +2,10 @@
 const dbKey='v2.world.',prefKey='v2.settings';
 let syncChannel;
 function newLibrary(old){
- const worlds=old?.worlds?.length?old.worlds:[structuredClone(seedWorld)];
+ const worlds=old?.worlds?.length?old.worlds:[seedBirthdays(structuredClone(seedWorld))];
  if(!old||(worlds.length===1&&worlds[0].id==='sky'&&worlds[0].name==='星落群岛'&&worlds[0].chars.length===5&&worlds[0].stories.length===2)){
   for(const o of structuredClone(extraSeeds)){
-   o.id='demo-'+o.theme;o.stories.forEach(s=>s.time=Date.now()-86400000);worlds.push(o)
+   seedBirthdays(o);o.id='demo-'+o.theme;o.stories.forEach(s=>s.time=Date.now()-86400000);worlds.push(o)
   }
  }
  worlds.forEach((o,i)=>{o.order=worlds.length-i;o.rev=1});
@@ -95,39 +95,43 @@ async function init(){
  w=whichWorld(state.current)||state.worlds[0];applyPrefs();navigate('home')
 }
 document.addEventListener('DOMContentLoaded',init);
-function backupFor(worlds){return {format:'dreamverse-3.4',...dbPrefs(),worlds,current:worlds[0].id}}
+function backupFor(worlds){return {format:'dreamverse-3.5',...dbPrefs(),worlds,current:worlds[0].id}}
 actions.exportWorld=id=>{
  const o=whichWorld(id);dl('造梦纪-'+o.name+'.json',JSON.stringify(backupFor([o])),'application/json');modal.close();toast('已导出「'+o.name+'」')
 };
 actions.export=()=>{if(state.worlds.length)dl('造梦纪-全部世界-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backupFor(state.worlds)),'application/json')};
 actions.archive=()=>show('存档管理',`
  <div class="saveinfo">${I('save',26)}<div><b>${saveState} · 当前浏览器</b><p>${state.worlds.length} 个世界　${state.worlds.reduce((s,o)=>s+o.chars.length,0)} 位角色　${state.worlds.reduce((s,o)=>s+o.stories.length,0)} 篇故事</p></div></div>
- <p class="sub">支持 V1.0 至 V3.4 的 JSON 存档。地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
+ <p class="sub">支持 V1.0 至 V3.5 的 JSON 存档。历法、生日、时间节点、地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
  <div class="archbtns">${btn('导入存档','import','upload','btn primary')}${state.worlds.length?btn('导出全部','export','download'):''}</div>
  ${state.worlds.length?'<h3 class="labelhead">单独导出</h3>':''}
  ${state.worlds.map(o=>`<button class="worldpick single" data-act="exportWorld" data-id="${o.id}">${img(o.cover)}<div><b>${esc(o.name)}</b><small>${o.chars.length} 位角色 · ${o.stories.length} 篇故事</small></div>${I('download')}</button>`).join('')}
  <details><summary>恢复示例世界</summary>${[seedWorld,...extraSeeds].map((o,i)=>btn(o.name,'restoreDemo','plus','btn soft demo',i)).join('')}</details>`);
-actions.restoreDemo=i=>{const o=structuredClone([seedWorld,...extraSeeds][i]);o.id=uid();if(state.worlds.some(m=>m.name===o.name))o.name=copyName(o.name,'副本');o.stories.forEach(s=>s.time=Date.now());addWorld(o);navigate('home');toast('已恢复 '+o.name)};
+actions.restoreDemo=i=>{const o=seedBirthdays(structuredClone([seedWorld,...extraSeeds][i]));o.id=uid();if(state.worlds.some(m=>m.name===o.name))o.name=copyName(o.name,'副本');o.stories.forEach(s=>s.time=Date.now());addWorld(o);navigate('home');toast('已恢复 '+o.name)};
 actions.import=()=>$('#restore').click();
 function validBackup(data){
- if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
+ if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4','dreamverse-3.5'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
  const str=v=>typeof v==='string',id=v=>str(v)&&/^[a-zA-Z0-9_-]{1,60}$/.test(v)&&!['constructor','prototype','__proto__'].includes(v);
  const list=(arr,f)=>Array.isArray(arr)&&arr.every(o=>o&&id(o.id)&&f(o))&&new Set(arr.map(o=>o.id)).size===arr.length;
  const plain=o=>Object.entries(o).every(([k,v])=>!['__proto__','constructor','prototype'].includes(k)&&['string','number','boolean'].includes(typeof v));
  const named=o=>str(o.name)&&o.name.trim();
  const ids=arr=>Array.isArray(arr)&&arr.every(id);
  return list(data.worlds,o=>{
- const {chars,rels,stories,draft,spaces,...fields}=o;
- if(!plain(fields)||!named(o)||!str(o.cover)||!list(chars,c=>{const {traits,...rest}=c;return named(c)&&plain(rest)&&validHabits(c,id)&&Array.isArray(traits)&&[4,12].includes(traits.length)&&traits.every(n=>Number.isInteger(n)&&n>=0&&n<=100)}))return false;
+ const {chars,rels,stories,draft,spaces,calendar,...fields}=o;
+ if(calendar!==undefined&&!validCalendar(calendar,id))return false;
+ if(!plain(fields)||!named(o)||!str(o.cover)||!list(chars,c=>{const {traits,...rest}=c;return named(c)&&plain(rest)&&validHabits(c,id)&&validAge(c,id,o)&&Array.isArray(traits)&&[4,12].includes(traits.length)&&traits.every(n=>Number.isInteger(n)&&n>=0&&n<=100)}))return false;
  const has=x=>chars.some(c=>c.id===x);
  if(!list(rels,r=>plain(r)&&str(r.label)&&has(r.a)&&has(r.b)&&Number.isFinite(r.trust)))return false;
  if(!list(stories,s=>{let {names,cast,...rest}=s;return plain(rest)&&Array.isArray(names)&&names.every(str)&&ids(cast)&&str(s.body)&&str(s.title)&&Number.isFinite(s.time)}))return false;
  if(draft){let {cast,...rest}=draft;if(!plain(rest)||!ids(cast)||!str(draft.body)||!str(draft.event)||!str(draft.title)||!str(draft.mood)||!str(draft.mode))return false}
- if(spaces&&!list(spaces,r=>{
-  const {cast,log,people,bonds,map,trail,...meta}=r;
+ const validRoom=(r,nested=false)=>{
+  const {cast,log,people,bonds,map,trail,nodes,...meta}=r;
+  if(!validFeastRoom(r,id))return false;
+  if(nodes!==undefined&&(nested||!list(nodes,n=>validNode(n,r,id)&&validRoom({...n.body,log:[]},true))))return false;
   if((map!==undefined&&!validAtlas(map,id))||!validClock(r)||!validTrail(r,id)||('stopAt' in r&&!str(r.stopAt)))return false;
-  return named(r)&&plain(meta)&&ids(cast)&&cast.every(has)&&Number.isInteger(r.time)&&Object.hasOwn(venues,r.venue)&&Object.hasOwn(styles,r.style)&&weatherTypes.includes(r.weather)&&Array.isArray(people)&&people.every(p=>plain(p)&&id(p.id)&&str(p.mood)&&Number.isFinite(p.energy))&&Array.isArray(bonds)&&bonds.every(b=>plain(b)&&id(b.a)&&id(b.b)&&Number.isFinite(b.trust))&&list(log,l=>{const {shifts,inner,...record}=l;return validFootEvent(l,id)&&plain(record)&&validInnerRows(l,id)&&validShifts(l,id)&&id(l.a)&&(id(l.b)||(l.b===''&&l.arc==='wish'))&&validPlanEvent(l,id)&&str(l.title)&&str(l.body)&&str(l.summary)&&Number.isInteger(l.time)&&Number.isFinite(l.delta)&&Number.isFinite(l.trust)&&str(l.na)&&str(l.nb)&&(!l.c||id(l.c))&&(!l.ref||id(l.ref))&&(!l.impulse||(Object.hasOwn(impulseStories,l.impulse)&&str(l.impulse)))&&(!l.kind||Object.hasOwn(memoryKinds,l.kind))&&(!l.crowd||(str(l.crowd)&&ids(l.crowd.split(','))))&&['claim','alternative','fact','outcome','place'].every(k=>!(k in l)||str(l[k]))&&(l.kind!=='confide'||!!l.fact)&&(!['pass','distort'].includes(l.kind)||!!l.claim)})
- }))return false;
+  return named(r)&&plain(meta)&&ids(cast)&&(nested||cast.every(has))&&Number.isSafeInteger(r.time)&&r.time>=0&&Object.hasOwn(venues,r.venue)&&Object.hasOwn(styles,r.style)&&weatherTypes.includes(r.weather)&&Array.isArray(people)&&people.every(p=>plain(p)&&id(p.id)&&str(p.mood)&&Number.isFinite(p.energy))&&Array.isArray(bonds)&&bonds.every(b=>plain(b)&&id(b.a)&&id(b.b)&&Number.isFinite(b.trust))&&list(log,l=>{const {shifts,inner,...record}=l;return validFootEvent(l,id)&&(!('yearPin' in l)||typeof l.yearPin==='boolean')&&plain(record)&&validInnerRows(l,id)&&validShifts(l,id)&&id(l.a)&&(id(l.b)||(l.b===''&&l.arc==='wish'))&&validPlanEvent(l,id)&&str(l.title)&&str(l.body)&&str(l.summary)&&Number.isInteger(l.time)&&Number.isFinite(l.delta)&&Number.isFinite(l.trust)&&str(l.na)&&str(l.nb)&&(!l.c||id(l.c))&&(!l.ref||id(l.ref))&&(!l.impulse||(Object.hasOwn(impulseStories,l.impulse)&&str(l.impulse)))&&(!l.kind||Object.hasOwn(memoryKinds,l.kind))&&(!l.crowd||(str(l.crowd)&&ids(l.crowd.split(','))))&&['claim','alternative','fact','outcome','place'].every(k=>!(k in l)||str(l[k]))&&(l.kind!=='confide'||!!l.fact)&&(!['pass','distort'].includes(l.kind)||!!l.claim)})
+ };
+ if(spaces&&!list(spaces,r=>validRoom(r)))return false;
  return true
  })
 }

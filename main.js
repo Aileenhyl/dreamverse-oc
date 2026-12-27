@@ -48,7 +48,7 @@ function navigate(target,viaBack=false){
  if(page==='space'&&target!=='space')pauseClock(false);
  if(page==='home'&&target!=='home')homeTop=window.scrollY;
  const entering=page==='home'&&target!=='home';if(target==='home'&&state.worlds.length<=5)worldQuery='';
- page=target;cardQuery='';cardMode='全部';bookMode='全部';bookQuery='';
+ page=target;cardQuery='';cardMode='全部';bookMode='全部';bookQuery='';resetBookDates();
  if(target!=='home'){
   state.current=w.id;
   if(w.openPage!==page){w.openPage=page;save()}
@@ -95,7 +95,7 @@ function galleryCards(){
  let icon=({modern:'petals',eastern:'mountain',cyber:'box',sky:'spark'})[o.theme]||'planet';
  return `<article class="worldcard ${Object.hasOwn(themes,o.theme)?o.theme:'other'}">
  <button class="enter" data-act="pickWorld" data-id="${o.id}" aria-label="进入世界「${esc(o.name)}」">
- <div class="worldart">${img(o.cover)}<span class="genre">${I(icon,17)}${esc(trim(o.kind||'自定义',10))}</span></div>
+ <div class="worldart">${img(o.cover)}<span class="genre">${I(icon,17)}${esc(trim(o.kind||'自定义',10))}</span>${worldStamp(o)}</div>
  <div class="worldcopy"><h2>${esc(o.name)}</h2>
  <p>${esc(o.desc||o.back||o.era||'这个世界的第一篇故事，等你写下。')}</p>
  <div class="worldstats"><span>${I('users',16)}${o.chars.length} 角色</span><i></i><span>${I('book',16)}${o.stories.length} 故事</span>${o.spaces?.length?'<i></i><span>'+I('planet',16)+o.spaces.length+' 空间</span>':''}</div>
@@ -133,8 +133,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.4 · 足迹</h3>
- <p class="sub">在「自由空间」选择地图、查看纪事或跟随一位角色。旧空间可直接启用地图。角色会根据「角色档案」里的生活习惯出行，只有相遇才能交谈。</p>
+ <h3 class="labelhead">造梦纪 V3.5 · 岁月</h3>
+ <p class="sub">在「世界设定」选择历法，在「角色档案」填写生日。「自由空间」里点日期打开日历，也可以跳到下一个节日、保存时间节点、回顾这一年。每个空间的时间独立流逝。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));
 actions.font=k=>{state.font=({'标准':18,'大字':20,'特大':22})[k];applyPrefs();savePrefs();actions.prefs()};
 changes.reduce=e=>{state.reduce=e.checked;applyPrefs();savePrefs()};

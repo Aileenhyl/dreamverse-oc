@@ -1,0 +1,131 @@
+/* Shared calendar settings in the world editor and the festival dialog. */
+.calConfig{border:1px solid var(--line);background:#10102959;border-radius:13px;padding:0 16px;margin:18px 0 6px;min-width:0}
+.calConfig>summary{padding:13px 0;display:flex;align-items:center;gap:8px;cursor:pointer;color:#e6e1fc;font-size:15px;flex-wrap:wrap}
+.calConfig>summary::-webkit-details-marker{display:none}
+.calConfig>summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;margin:-4px 4px 0 3px}
+.calConfig[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.calConfig[open]>summary{border-bottom:1px solid var(--line)}
+.calConfig>summary svg{color:var(--lilac)}
+#calSummary{margin-left:auto;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.calSubhead,.calFestivalActions,.calFestItem{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.calSubhead{margin:12px 0;color:var(--muted);font-size:13px}
+.calSubhead h3{color:var(--light);font-size:16px}
+.calSubhead h3 .count{color:var(--muted);font-size:14px}
+.calSubhead .link{white-space:nowrap}
+.calSubhead>.btn{flex:none}
+.calHint{font-size:13px;line-height:1.65;color:var(--muted);margin:2px 0 14px;overflow-wrap:anywhere}
+#calFields .field{margin-bottom:11px;min-width:0}
+.calConfig #calFestivals{border-top:1px solid var(--line);margin-top:16px;padding-bottom:16px}
+.calLibrary,.calSeasons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;align-items:end;gap:10px;margin-bottom:10px}
+.calSeasons{grid-template-columns:minmax(0,1fr) 110px;margin-bottom:0}
+.calLibrary .field{margin:0;min-width:0}
+.calLibrary .btn{min-height:42px}
+.calFestList{display:grid;gap:6px}
+.calFestItem{padding:0 8px 0 0;border-radius:9px;border:1px solid var(--line);background:#ffffff04;min-width:0}
+.calFestItem button:first-child{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;text-align:left;padding:10px 12px;min-width:0;border-radius:8px;overflow-wrap:anywhere}
+.calFestItem button:first-child:hover{background:#baa3ff14}
+.calFestItem strong{font-size:14px;font-weight:500;color:var(--light)}
+.calFestItem small{display:block;color:var(--muted);font-size:13px}
+.calFestItem button:first-child svg{grid-area:1 / 2 / 3 / 3;color:var(--lilac)}
+.calFestItem .iconbtn:hover{color:#ffb5ba;background:#bc5d6d27}
+.calFestivalEdit{background:#b6a4ff08;border:1px solid var(--line);padding:16px;border-radius:12px}
+.calFestivalEdit .field{margin-bottom:12px;min-width:0}
+.calFestivalActions{justify-content:flex-end;margin-top:16px}
+/* Monthly view. The week can have anywhere from one to twelve days. */
+dialog.calBook{width:min(940px,95vw)}
+.calBookLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:25px}
+.calPanel,#calDetail{min-width:0}
+.calNav,.calNav>div,.calLegend,.calLegend span,.calTools{display:flex;align-items:center}
+.calNav{margin:0 0 15px;gap:10px;flex-wrap:wrap}
+.calNav>div{border-radius:10px;border:1px solid var(--line);background:#12122b59;gap:6px}
+.calNav b{font-size:16px;text-align:center;padding:0 3px;min-width:48px;white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+.calNav .iconbtn{height:36px;width:34px;color:var(--lilac)}
+.calBack svg{transform:rotate(180deg)}
+.calNav .btn{margin-left:auto}
+.calSheet{max-height:clamp(300px,49vh,550px);overflow:auto;scrollbar-width:thin;scrollbar-color:#77709a transparent;padding:2px}
+.calDates{display:grid;grid-template-columns:repeat(var(--cal-week),minmax(30px,1fr));gap:5px}
+.calDates small{text-align:center;color:var(--muted);font-size:13px;padding:3px 0 8px}
+.calDates button{display:flex;flex-direction:column;gap:3px;min-height:50px;border-radius:10px;border:1px solid transparent;background:#c3b3ff08;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.35}
+.calDates button:hover{border-color:#a991f67a;background:#c3b3ff16}
+.calDates button[aria-current]{color:var(--gold);border-color:#f9daa987}
+.calDates button[aria-pressed=true]{background:linear-gradient(155deg,#7657c5ad,#574299b0);color:white;border-color:#c0a0ff;box-shadow:inset 0 1px 5px #e4d3ff15}
+.calDates button[aria-current][aria-pressed=true]{color:#ffedc8;border-color:#f9daad}
+.calDates button span{display:flex;gap:2px;min-height:5px}
+.cal-festival{--cal-color:#fcd299}
+.cal-birthday{--cal-color:#ffabc6}
+.cal-anniversary{--cal-color:#b2a2ff}
+.cal-event{--cal-color:#79dccc}
+.calDates button i,.calLegend i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--cal-color)}
+.calLegend{gap:6px 18px;color:var(--muted);font-size:13px;flex-wrap:wrap;margin:14px 0 0 6px}
+.calLegend span{gap:7px}
+.calLegend i{width:7px;height:7px}
+.calCover{position:relative;isolation:isolate;overflow:hidden;border-radius:13px;background:#242448;border:1px solid var(--line)}
+.calCover img,.calCover:after{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-2}
+.calCover:after{content:"";background:linear-gradient(100deg,#0c0c21ed,#17142d9c 62%,#12122938);z-index:-1}
+.calCover div{display:grid;padding:18px 20px;color:#f6f0ff;gap:2px;font-size:13px;text-shadow:0 1px 8px #15142f;overflow-wrap:anywhere}
+.calCover div span:first-child{color:var(--gold);letter-spacing:.08em}
+.calCover strong{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.05em}
+.calRows{display:grid;gap:8px;margin:12px 0 0}
+.calRows p{margin-top:6px}
+.calRow{display:grid;gap:3px;min-width:0;text-align:left;padding:12px 15px;overflow-wrap:anywhere;background:#ffffff04;border:1px solid var(--line);border-radius:11px}
+.calRow span{display:flex;align-items:center;gap:6px;color:var(--cal-color);font-size:13px}
+.calRow strong{font-size:15px;font-weight:500;line-height:1.65}
+.calRow small{display:block;color:var(--muted);font-size:13px;line-height:1.65;white-space:pre-wrap}
+button.calRow{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}
+button.calRow:hover{background:#bba0ff13;border-color:#c8c3ff70}
+button.calRow>svg{grid-area:1 / 2 / 3 / 3;color:var(--lilac)}
+.calBook .mfoot{justify-content:space-between;flex-wrap:wrap}
+.calTools{flex-wrap:wrap;gap:6px 18px}
+.calTools button{gap:6px}
+#calJump{margin-left:auto}
+@media(max-width:850px){
+ .calBookLayout{gap:17px;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr)}
+ .calNav{gap:7px}
+ .calNav>div{gap:0}
+ .calNav .iconbtn{width:30px}
+ .calDates button{min-height:45px}
+}
+@media(max-width:720px){
+ .calBookLayout{display:block}
+ .calSheet{max-height:41dvh}
+ .calNav{margin-bottom:7px}
+ .calDates{gap:3px}
+ .calDates button{min-height:41px;border-radius:8px;font-size:15px}
+ .calDates small{padding:1px 0 4px}
+ .calLegend{justify-content:center;margin:10px 0 17px;gap:5px 14px}
+ .calCover div{padding:12px 15px}
+ .calCover strong{font-size:22px}
+ .calTools{gap:4px 13px}
+ .calTools button{font-size:13px}
+ .calBook .mfoot{padding:10px 15px;gap:6px}
+}
+@media(max-width:560px){
+ .calConfig{padding:0 12px}
+ .calConfig>summary{gap:5px}
+ #calSummary{flex-basis:100%;order:3;margin-left:23px}
+ .calConfig>summary:after,.calConfig[open]>summary:after{margin-left:auto}
+ .calFestivalEdit{padding:10px}
+ .calLibrary{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+ .calLibrary>.btn{grid-column:1 / -1;min-height:35px}
+ .calSeasons{grid-template-columns:minmax(0,1fr) 96px}
+ .calConfig .three,.calFestivalEdit .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .calConfig .field,.calFestivalEdit .field{font-size:13px}
+ .calConfig .field input,.calFestivalEdit .field input,.calLibrary .field select{padding-left:8px;padding-right:8px}
+ .calBook .mbody{padding:14px}
+ .calTools{flex:1 0 100%;justify-content:space-evenly}
+ .calTools:empty{display:none}
+ #calJump,#calJump button{width:100%}
+}
+@media(max-width:390px){
+ .calBook .mbody{padding:11px}
+ .calNav .iconbtn{width:26px}
+ .calNav b{min-width:38px;font-size:14px}
+ .calNav{gap:4px}
+ .calNav .btn{padding:7px 9px}
+ .calDates button i{width:4px;height:4px}
+ .calTools{gap:4px}
+ .calTools .link{font-size:13px}
+ .calSubhead{flex-wrap:wrap}
+ .calSeasons{grid-template-columns:minmax(0,1fr)}
+}
+
