@@ -65,6 +65,7 @@ actions.editChar=id=>{
  ${field('性格','personality',c,'性格、行为习惯、待人方式…',2,600,'data-input="personaText"')}
  ${personaSettings(c)}
  ${field('特殊设定','special',c,'天赋、能力、约束或其他自定义属性…',3,1600)}
+ ${lifeSettings(c)}
  <details ${id?'open':''}><summary>经历与内心</summary>
  ${field('别名与称呼','alias',c,'昵称、称号、他人如何称呼',0,80)}
  ${field('外貌与标志','look',c,'外貌、生日、身高、穿着、标志物…',2,500)}
@@ -86,6 +87,7 @@ actions.submitChar=id=>{
  toast(id?'角色档案已保存':'已创建 '+c.name)
 };
 actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系也将删除，已收入故事集的文字会保留。',()=>{
+ forgetLife(id);
  w.chars=w.chars.filter(c=>c.id!==id);w.rels=w.rels.filter(r=>r.a!==id&&r.b!==id);
  if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);
  for(const r of w.spaces||[]){r.cast=r.cast.filter(cid=>cid!==id);r.people=r.people.filter(p=>p.id!==id);r.bonds=r.bonds.filter(b=>b.a!==id&&b.b!==id)} invalidateHearts();invalidateMinds();graphFocus='';save();modal.close();render();toast('角色已删除')
@@ -102,6 +104,7 @@ actions.char=id=>{
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['目标与执念','goal'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}
+ ${lifeSummary(c)}
  ${infoPair("情感锁定",limitsOf(c).map(k=>heartNames[k]).join("、"))}
  ${rels.length?'<div class="infopair"><small>人物关系</small>'+rels.map(r=>'<p>'+esc(who(r.a).name)+' 对 '+esc(who(r.b).name)+' · '+esc(r.label)+'</p>').join('')+'</div>':''}
  `:`${infoPair('外貌与标志',c.look)}<p class="sub">观察中只能查看公开资料。切换到作者视角后，可以查看角色的内心和经历，或编辑档案。</p>`}

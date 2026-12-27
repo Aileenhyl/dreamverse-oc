@@ -34,7 +34,7 @@ function personalEntries(mind,id,limit){
   const e=personalVersion(row,id);
   const heard=isRumor(row.seen);
   const source=heard&&row.seen.source&&row.role==='b'?' · 来自'+getLabel(row.seen.source,row.event.na):'';
-  return `<article class="entry"><div class="logmeta"><time>${readableTime(e.time)}</time><span class="tag ${heard?'canon':''}">${esc(e.mode+source)}</span>${esc(e.mood)}</div>
+  return `<article class="entry"><div class="logmeta"><time>${atMinute(worldMinutes(row.event))}</time><span class="tag ${heard?'canon':''}">${esc(e.mode+source)}</span>${esc(e.mood)}</div>
   <h4>${esc(e.title)}</h4><p>${esc(e.body)}</p></article>`
  }).join('')}</div>${mind.history.length>limit?btn('更早的记忆','memoryMore','down','btn widebtn'):''}`
 }
@@ -85,7 +85,7 @@ const pairText=q=>getLabel(q.a)+(q.kind==='distort'?' 说话，'+getLabel(q.b)+'
 let directing;
 function branchForm(){
  const {choices,kind}=directing,kinds=[...new Set(choices.map(q=>q.kind))];
- if(!choices.length)return '<p class="sub">在场角色已经走完这件事目前能触发的后续。</p>';
+ if(!choices.length)return '<p class="sub">暂时没有可触发的后续。地图中需要让相关角色在同一地点碰面。</p>';
  return `<div class="two"><label class="field">发展方向<select data-change="branchKind">${kinds.map(k=>opt(k,memoryKinds[k],kind)).join('')}</select></label>
  <label class="field">相关角色<select id="branchPair" aria-label="相关角色">${choices.map((q,i)=>q.kind===kind?opt(i,pairText(q)):'').join('')}</select></label></div>
  <p class="sub">${actionHelp[kind]}</p>`
@@ -95,8 +95,8 @@ function personKnowledge(line,id){
  const c=who(id),k=line.holders.get(id),event=k&&line.events.find(e=>e.id===k.evidence);
  const source=k?.source?getLabel(k.source,event?.a===id?event.nb:event?.na):'';
  const value=k?fullLabels[k.mode]:'不知情';
- const detail=!k?'没有接触过这件事':isRumor(k)?'来自'+source+' · '+k.statement:k.mode==='checked'?'已向'+source+'核实':source?'由'+source+'亲口托付':'知道事情原委';
- return `<div class="knownrow ${!k?'unknown':''}">${ava(c)}<div><b>${esc(c.name)}</b><span class="tag ${k?.incorrect?'canon':''}">${value}</span>${k?'<small>'+readableTime(k.acquired)+'</small>':''}<p>${esc(detail)}</p></div></div>`
+ const detail=k?.mode==='fragment'?k.statement:!k?'没有接触过这件事':isRumor(k)?'来自'+source+' · '+k.statement:k.mode==='checked'?'已向'+source+'核实':source?'由'+source+'亲口托付':'知道事情原委';
+ return `<div class="knownrow ${!k?'unknown':''}">${ava(c)}<div><b>${esc(c.name)}</b><span class="tag ${k?.incorrect?'canon':''}">${value}</span>${k?'<small>'+readableTime(k.acquired,k.minute)+'</small>':''}<p>${esc(detail)}</p></div></div>`
 }
 actions.trace=id=>{
  const r=activeRoom(),line=incident(r,id);if(!line)return;
@@ -108,10 +108,10 @@ actions.trace=id=>{
  const listeners=r.cast.filter(cid=>line.holders.has(cid));
  const wrong=listeners.filter(cid=>line.holders.get(cid).incorrect);
  const history=line.events.slice(1);
- const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${readableTime(e.time)} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
+ const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
  const all=[...new Set([root.a,root.b,...line.holders.keys()])].filter(who);
- show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${readableTime(root.time)}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
+ show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
  ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}
@@ -120,9 +120,9 @@ actions.trace=id=>{
  ${trail}`,(all.length?btn('带入演绎','writeThread','feather','btn soft'):'')+next,'medium tracebox')
 };
 function completedMemory(l){
- if(!l)return toast('这条后续已无法触发');
+ if(!l)return toast(activeRoom()?.map?'请让相关角色先在同一地点碰面，确认他们都醒着。':'这条后续已无法触发');
  settleTogether(activeRoom());
- pauseClock(false);selectedDay='all';eventLimit=8;save();modal.close();render();
+ pauseClock(false);selectedDay='all';eventLimit=8;save();modal.close();if(activeRoom().map)setFootView('log');else render();
  $('.logpanel')?.scrollIntoView?.({block:'nearest',behavior:state.reduce?'auto':'smooth'});
  toast('已推进 1 小时 · '+l.title)
 }
@@ -140,22 +140,22 @@ changes.visibility=e=>{$('#falseVersion').hidden=e.value!=='pair'};
 actions.confide=()=>{
  const raw=new FormData($('#editor'));
  const draft=Object.fromEntries(raw.entries());
- const r=activeRoom(),first=$('[name=a]',modal)?.value||r.cast.find(id=>who(id).secret)||r.cast[0];
- const others=r.cast.filter(id=>id!==first),second=$('[name=b]',modal)?.value;
+ const r=activeRoom(),members=r.map?onSite(r,draft.site):r.cast,first=draft.a||members.find(id=>who(id).secret)||members[0];
+ const others=r.cast.filter(id=>id!==first&&canMeet(r,first,id)),second=$('[name=b]',modal)?.value;
  actions.backToEvent=()=>{
   actions.intervene();
   for(const [name,value] of Object.entries(draft))$('#editor').elements.namedItem(name).value=value;
-  changes.visibility($('#editor').elements.namedItem('visibility'))
+  if(r.map)restoreMapForm(draft);else changes.visibility($('#editor').elements.namedItem('visibility'))
  };
  show('托付秘密',`<form id="editor"><div class="two">
- <label class="field">倾诉者<select name="owner" data-change="owner">${personOpts(r.cast,first)}</select></label>
+ <label class="field">倾诉者<select name="owner" data-change="owner">${personOpts(members,first)}</select></label>
  <label class="field">只告诉<select name="listener">${personOpts(others,second)}</select></label></div>
  ${field('想告诉对方的话','note',{note:who(first).secret||''},'写下只有两人知道的事。',5,600,'required')}
  <p class="sub">默认带入倾诉者档案中的秘密。这里的修改只影响本次谈话。受托人会保密，其他角色无法听到或转述。</p></form>`,btn('返回','backToEvent')+btn('托付并推进 1 小时','tell','lock','btn primary'))
 };
 changes.owner=e=>{
  const listener=$('[name=listener]',modal);
- listener.innerHTML=personOpts(activeRoom().cast.filter(id=>id!==e.value),listener.value);
+ listener.innerHTML=personOpts(activeRoom().cast.filter(id=>id!==e.value&&canMeet(activeRoom(),e.value,id)),listener.value);
  $('[name=note]',modal).value=who(e.value).secret||''
 };
 actions.tell=()=>{

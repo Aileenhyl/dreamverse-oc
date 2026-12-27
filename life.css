@@ -1,0 +1,21 @@
+.lifeConfig{container-type:inline-size}
+.lifeConfig summary{line-height:1.65}
+.lifeTag{display:inline-block;font-size:13px;font-weight:400;padding-left:12px;color:#d6cde8}
+.lifeTop,.lifeTop>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lifeTop{margin:0 0 16px;justify-content:space-between}
+.lifeTop .link{font-size:14px}
+.lifeTop .link:last-child{font-size:13px;color:var(--muted)}
+.lifeInfo{font-size:13px;line-height:1.65;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.lifeGuide{color:#d9caeb;margin:-6px 0 16px}
+.lifeConfig select{text-overflow:ellipsis}
+.lifeRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:6px 0 15px}
+.lifeRows .infopair{overflow-wrap:anywhere;margin:0}
+.lifeRows p{font-size:14px}
+@container(max-width:380px){
+ .lifeTop{gap:5px}
+ .lifeConfig .two .field{font-size:13px}
+ .lifeConfig .two .field input,.lifeConfig .two .field select{padding-left:8px;font-size:14px}
+ .lifeConfig .two .field select{background-position:right 6px center;padding-right:24px}
+ .lifeConfig .two .field input::placeholder{font-size:13px}
+ .lifeTag{font-size:12px;padding-left:6px}
+}

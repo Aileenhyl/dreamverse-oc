@@ -1,0 +1,110 @@
+/* Space journal and the selected character's own account */
+.footHead,.footOptions,.footPin,.footNotable,.footFragment,.footAbsent,.footThought>div,
+.footLead,.footHere,.footPrivacy,.footWalk .logmeta span{display:flex;align-items:center;gap:7px}
+.footHead{justify-content:space-between;flex-wrap:wrap}
+.footOptions{flex-wrap:wrap;gap:10px}
+.footLog,.footFollow>*,.footFilters>*,.footLead>div{min-width:0}
+.footLog{container-type:inline-size}
+.footFilters{display:grid;grid-template-columns:minmax(99px,.8fr) repeat(2,minmax(0,1fr)) max-content;gap:9px;margin-top:15px}
+.footFilters select,.footOptions select{width:100%;white-space:nowrap;text-overflow:ellipsis;padding:8px 27px 8px 10px;background-position:right 8px center;min-height:39px}
+.footFilters select{min-width:0}
+.footOptions select{width:120px}
+.footFlag{font-size:14px;color:#c9c5de;border-radius:9px;background:#8886ba0a;border:1px solid var(--line);padding:7px 11px;gap:6px;min-height:39px;white-space:nowrap}
+.footFlag:hover,.footFlag:focus-visible{color:white;border-color:#b6a8ea88}
+.footFlag svg{width:16px}
+.footFlag[aria-pressed=true]{color:var(--gold);background:#ffc47716;border-color:#ffcc7a60}
+.footFlag[aria-pressed=true] svg{fill:#edb46b3b}
+.footPin{color:#bfbad4;gap:4px}
+.footNotable{font-size:13px;color:var(--gold);gap:4px}
+.footFragment,.footAbsent{margin-top:9px;align-items:baseline}
+.footFragment svg,.footAbsent svg{align-self:flex-start;margin-top:4px}
+.footLog .entry .footFragment,.footLog .entry .footAbsent{font-size:14px;color:#ccc4e6;line-height:1.75}
+.footLog .entry .footFragment{padding:9px 12px;border-radius:9px;background:#8d88ce12}
+.footLog .logactions{flex-wrap:wrap;row-gap:6px}
+.footLog .logactions button{white-space:normal;text-align:left}
+.footLog .entry,.footFollow .entry{scroll-margin-top:96px}
+.footLog .thread,.footTimeline .thread{margin-top:21px}
+.footFollow{display:grid;grid-template-columns:minmax(315px,1fr) minmax(0,2fr);gap:20px;align-items:start}
+.footProfile{overflow:hidden;overflow-wrap:anywhere}
+.footLead{padding:22px;gap:16px;background:linear-gradient(105deg,#141431 5%,#201e3bce 60%,#36295378),url(art/diary.webp) 78% 50%/cover;border-bottom:1px solid var(--line)}
+.footLead .avatar{width:70px;height:70px;border:2px solid #f6dba6b3;box-shadow:0 4px 18px #0c0b254c}
+.footLead>button{border-radius:50%;flex:none}
+.footLead>button:hover .avatar{border-color:#fff9ef}
+.footLead>div{flex:1}
+.footLead label{font-size:13px;color:#e3d7fa;text-shadow:0 1px 5px #14122d}
+.footLead select{font-size:18px;font-weight:600;letter-spacing:.04em;padding:3px 27px 5px 0;margin:0;border:0;border-radius:0;background-color:transparent;background-position:right 3px center;color:#fffdf6;text-shadow:0 1px 4px #110f28;text-overflow:ellipsis}
+.footLead option{font-size:15px;background:#1b1b33;color:#f0effe}
+.footHere{font-size:14px;gap:5px;color:var(--gold);text-shadow:0 1px 5px #110e2c}
+.footLead button.footHere{text-align:left;border-bottom:1px dotted #edc89066}
+.footLead button.footHere:hover{color:#fff7df;border-color:currentColor}
+.footLead button.footHere svg:last-child{transform:rotate(-90deg)}
+.footDoing,.footMind{margin:0 21px;padding:18px 0;border-bottom:1px solid var(--line)}
+.footDoing b{font-weight:500}
+.footDoing small{display:block;margin-top:4px;color:var(--gold);font-size:13px}
+.footDoing p{font-size:14px;color:#cdc7e6;line-height:1.7;margin-top:5px}
+.footMind h3{font-size:16px}
+.footMind .mindScale{margin-top:13px;column-gap:17px}
+.footMind .mindCell>div:first-child{font-size:13px;gap:5px}
+.footMind .mindCell b{font-size:14px}
+.footPrivacy{margin:16px 21px;color:var(--muted);align-items:flex-start;font-size:13px;line-height:1.75}
+.footPrivacy svg{color:var(--lilac);margin-top:4px}
+.footThought{margin-top:12px;padding:11px 15px;background:linear-gradient(120deg,#9e82ed18,#a8a1e20b);border-radius:11px}
+.footThought>div{font-size:13px;color:var(--lilac);flex-wrap:wrap}
+.footThought small{color:var(--muted);font-size:12px}
+.footThought blockquote{font:17px/1.85 var(--serif);border:none;background:none;margin:4px 0 0;padding:0;color:#fae4c9}
+.footThought blockquote::before{content:'“'}
+.footThought blockquote::after{content:'”'}
+.footWalk.entry{padding-bottom:19px}
+.footWalk.entry:before{background:#212239;box-shadow:none;border-radius:50%;width:7px;height:7px;left:-5px;top:7px;border:1px solid #a197c9}
+.footWalk .logmeta{font-size:13px}
+.footWalk .logmeta span{color:#b7cfdb}
+.footTimeline .footWalk p{font-size:14px;color:#c2c3d7;line-height:1.7;margin-top:3px}
+@container(max-width:485px){
+ .footFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .footFilters select{font-size:14px}
+}
+@media(min-width:961px) and (min-height:720px){
+ .footProfile{position:sticky;top:96px}
+}
+@media(max-width:960px){
+ .footFollow{grid-template-columns:minmax(270px,1fr) minmax(0,1.75fr);gap:14px}
+ .footLead{padding:16px;gap:12px}
+ .footLead .avatar{width:60px;height:60px}
+ .footDoing,.footMind,.footPrivacy{margin-inline:16px}
+}
+@media(max-width:760px){
+ .footFollow{display:flex;flex-direction:column}
+ .footProfile{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .footLead{grid-column:1/-1;padding:13px 17px;gap:14px}
+ .footLead>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px}
+ .footLead label{flex:1;min-width:min(115px,100%);font-size:12px}
+ .footLead select{font-size:17px}
+ .footHere{max-width:100%}
+ .footPrivacy{grid-column:1/-1;margin-block:11px}
+ .footMind,.footDoing{padding:13px 0}
+ .footMind{grid-column:1/-1}
+ .footMind .mindScale{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:9px;row-gap:9px}
+ .footMind .mindCell>div:first-child{font-size:12px}
+ .footMind .mindCell b{font-size:13px}
+ .footDoing{display:flex;gap:3px 10px;align-items:baseline;grid-column:1/-1;flex-wrap:wrap}
+ .footDoing small,.footDoing p{margin:0}
+ .footOptions{gap:6px}
+ .footOptions select{width:109px}
+ .footFlag{font-size:13px;padding-inline:9px}
+ .footThought{padding:9px 11px}
+ .footThought blockquote{font-size:16px}
+}
+@media(max-width:420px){
+ .footMind .mindScale{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .footTimeline .footHead h3{font-size:16px}
+ .footOptions select{width:100px;font-size:13px}
+ .footFlag svg{width:14px}
+ .footOptions .footFlag{padding-inline:6px;gap:4px}
+ .footProfile .footHere{font-size:13px}
+}
+@media(max-width:360px){
+ .footOptions{width:100%}
+ .footOptions>*{flex:1}
+ .footLead .avatar{width:49px;height:49px}
+ .footMind .mindScale{column-gap:12px}
+}

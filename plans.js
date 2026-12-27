@@ -13,12 +13,13 @@ const unopened=(r,id,subject)=>!indexRoom(r).arcs.some(line=>line.origin.arc==='
 const arcLines=r=>indexRoom(r).arcs.slice().sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
 function recordPlan(r,meta,subject,heading,opening,closing,change,mood,otherMood,concurrent=false){
  const {a,b,stage,arc}=meta;
+ if(stage!=='missed'&&!canMeet(r,a,b))return;
  const reverse=arc==='pledge';
  const [from,to]=reverse?[b,a]:[a,b];
  const before=b?trustOf(r,from,to):0;
  const trust=b?trustAfter(r,from,to,change,true):0;
  if(change&&b)setTrust(r,from,to,trust);
- if(!concurrent)r.time++;
+ if(!concurrent)spendEncounter(r,[a,b]);
  for(const p of r.people){
   if(!r.cast.includes(p.id))continue;
   if(p.id===a||p.id===b){p.mood=p.id===a?mood:otherMood;p.last=r.time;p.energy=maxMin(p.energy-4)}
@@ -36,12 +37,12 @@ function openPledge(r,a,b,subject,hours,plan='auto',from='',automatic=false){
  const db=indexRoom(r),related=from?incident(r,from):null;
  if(from&&(!related||!related.holders.has(a)||!related.holders.has(b)||related.secret||related.origin.arc))return;
  if(db.arcs.some(line=>line.origin.a===a&&line.origin.b===b&&line.origin.subject===subject&&stageOf(line)==='vow'))return;
- const n=who(a).name,m=who(b).name,deadline=r.time+1+hours;
+ const n=who(a).name,m=who(b).name,deadline=eventHour(r)+hours;
  const aside=related?'想起先前的那段插曲，':'';
  const opening=aside+n+'答应了'+m+'一件事。'+endMark(subject);
  const voice=who(a).traits[3]>55?'“我答应你。到时候，你来找我兑现。”':'“我怕自己说得太轻，你听不见。”'+n+'又认真地说了一遍。';
- return recordPlan(r,{a,b,arc:'pledge',stage:'vow',deadline,plan,related:related?.origin.id||'',manual:!automatic},subject,'约好在'+readableTime(deadline),opening,
-  voice+'\n\n'+m+'把时间写在掌心。'+readableTime(deadline)+'，还剩 '+hours+' 小时。',0,'郑重','期待')
+ return recordPlan(r,{a,b,arc:'pledge',stage:'vow',deadline,plan,related:related?.origin.id||'',manual:!automatic},subject,'约好在'+readableTime(deadline,r.minute),opening,
+  voice+'\n\n'+m+'把时间写在掌心。'+readableTime(deadline,r.minute)+'，还剩 '+hours+' 小时。',0,'郑重','期待')
 }
 function wishProse(o,stage,person,other){
  const rec=Object.hasOwn(wishScenes,o.subject)?wishScenes[o.subject]:null;
@@ -74,18 +75,18 @@ function advanceArc(r,rootId,stage,helperId='',directed=true,concurrent=false){
  const meta={a,arc:o.arc,stage,ref:o.id,cause:lastBeat(line).id,manual:directed};
  if(o.arc==='pledge'){
   const b=o.b,m=who(b).name;
-  const target=r.time+(concurrent?0:1);
+  const target=concurrent?r.time:eventHour(r);
   if(!((prev==='vow'&&target>=o.deadline&&['kept','missed'].includes(stage))||(prev==='missed'&&stage==='mended')))return;
   if(stage==='kept'&&(o.plan==='miss'||target>o.deadline))return;
-  if(stage==='missed'&&o.plan==='keep'&&target===o.deadline)return;
+  if(stage==='missed'&&o.plan==='keep'&&target===o.deadline&&(r.minute||0)===(o.minute||0)&&(!r.map||(canMeet(r,a,b)&&(!o.site||getPerson(r,a).at===o.site))))return;
   const promise='「'+subject+'」';
   const extra=fulfilment(o,n,m);
   const about='说好的'+promise+'，这一次没有落空。'+extra;
   const tense=trustOf(r,b,a)<45;
   if(stage==='kept')return recordPlan(r,{...meta,b},subject,'说到做到',n+'按时兑现了对'+m+'的承诺。'+about,
     m+'隔着好几步就认出了来人。'+(tense?'原本想好的那句质问没能说出口。沉默了好一会儿，才轻声说了句“谢谢”。':'“我就知道。”话虽如此，直到这时，'+m+'才慢慢松开了攥在手里的纸条。'),6,'踏实','安心',concurrent);
-  if(stage==='missed')return recordPlan(r,{...meta,b},subject,'等过了约定的时间',readableTime(o.deadline)+' 已经过去，'+n+'没能兑现对'+m+'的承诺。'+promise+'，还没有办到。',
-    m+'把掌心里写着的时间一点点擦掉。'+(tense?'“早该想到的。”这四个字轻得连自己都快听不清。':'“是不是有什么事耽搁了？”这个理由已经想了好几遍，连自己都觉得牵强。')+'\n\n等两人终于碰面，'+n+'低下了头。“对不起，我没做到。”',-9,'愧疚','失望',concurrent);
+  if(stage==='missed')return recordPlan(r,{...meta,b},subject,'等过了约定的时间',atMinute(whenDue(o))+' 已经过去，'+n+'没能兑现对'+m+'的承诺。'+promise+'，还没有办到。',
+    m+'把掌心里写着的时间一点点擦掉。'+(tense?'“早该想到的。”这四个字轻得连自己都快听不清。':'“是不是有什么事耽搁了？”这个理由已经想了好几遍，连自己都觉得牵强。')+(r.map&&!canMeet(r,a,b)?'\n\n两人没能碰上面。那句道歉，得等到下次相见时再说了。':'\n\n等两人终于碰面，'+n+'低下了头。“对不起，我没做到。”'),-9,'愧疚','失望',concurrent);
   return recordPlan(r,{...meta,b},subject,'迟来的兑现',n+'终于补上了那次失约。'+promise+'，这次真的做到了。',
     '“迟到的那段时间，还得算在我头上。”'+n+'没再找借口。\n\n'+m+'点了点头。“我记住了。下次来不了，早点告诉我。”',4,'释然','迟疑',concurrent)
  }
@@ -105,13 +106,13 @@ function advanceArc(r,rootId,stage,helperId='',directed=true,concurrent=false){
  return recordPlan(r,{...meta,b},subject,title,summary,closing,b?3:0,mood,b?'欣慰':'',concurrent)
 }
 function duePledges(r,at){
- return indexRoom(r).arcs.filter(l=>stageOf(l)==='vow'&&l.origin.deadline<=at&&!onHold(r,l)).sort((s,t)=>s.origin.deadline-t.origin.deadline)
+ return indexRoom(r).arcs.filter(l=>stageOf(l)==='vow'&&whenDue(l.origin)<=at*60+(r.minute||0)&&!onHold(r,l)).sort((s,t)=>s.origin.deadline-t.origin.deadline)
 }
 function settlePledge(r,line,concurrent=false){
  const o=line.origin,x=who(o.a),p=getPerson(r,o.a);
  const {traits,mind}=psyche(r,o.a);
  const odds=maxMin(32+trustOf(r,o.a,o.b)*.36+(100-traits[2])*.20+mind[5]*.17-(mind[1]-20)*.20+(traits[10]-50)*.12+p.energy*.15+(/承诺|守信|负责|重诺/.test(x.personality+' '+x.locks)?18:0)-(['戒备','不悦','紧张'].includes(p.mood)?10:0),15,96);
- const kept=r.time+(concurrent?0:1)<=o.deadline&&(o.plan==='keep'||(o.plan==='auto'&&Math.random()*100<odds));
+ const kept=(!r.map||(canMeet(r,o.a,o.b)&&(!o.site||o.site===p.at)))&&(concurrent?r.time:eventHour(r))*60+(r.minute||0)<=whenDue(o)&&(o.plan==='keep'||(o.plan==='auto'&&Math.random()*100<odds));
  return advanceArc(r,o.id,kept?'kept':'missed','',false,concurrent)
 }
 // If a manually chosen event or another promise occupies the same hour, keep
@@ -132,15 +133,15 @@ function planImpulse(r,a,b){
  return 0
 }
 function futureLead(r){
- const members=r.cast.filter(id=>here(r,id)&&who(id).goal?.trim()&&unopened(r,id,who(id).goal.trim()));
+ const members=r.cast.filter(id=>here(r,id)&&canJoin(r,id)&&who(id).goal?.trim()&&unopened(r,id,who(id).goal.trim()));
  return members.sort((a,b)=>getPerson(r,a).last-getPerson(r,b).last)[0]
 }
 function scheduledPlan(r){
- const due=duePledges(r,r.time+1);
+ const due=duePledges(r,eventHour(r));
  if(due.length)return settlePledge(r,due[0]);
  const prev=r.log[0];
  if(!prev||r.log.length<2||(!prev.ref&&prev.manual&&!prev.arc)||prev.kind==='confide')return;
- const now=r.time+1,lines=indexRoom(r).arcs;
+ const now=eventHour(r),lines=indexRoom(r).arcs;
  // Someone who passed on a rumor may feel responsible for correcting it.
  if((prev.kind==='verify'||prev.kind==='correct')&&prev.wasWrong){
   const line=incident(r,prev.id),id=prev.kind==='verify'?prev.a:prev.b;
@@ -149,6 +150,7 @@ function scheduledPlan(r){
  }
  for(const line of lines){
   if(finished(line)||onHold(r,line))continue;
+  if(!canMeet(r,line.origin.a,line.origin.arc==='pledge'?line.origin.b:stageOf(line)==='step'?allyOf(line):''))continue;
   const o=line.origin,elapsed=now-lastBeat(line).time;
   if(stageOf(line)==='missed'&&elapsed>=7&&(elapsed>=28||Math.random()<.12))return advanceArc(r,o.id,'mended','',false);
   if(o.arc!=='wish'||elapsed<5||prev.arc==='wish')continue;
@@ -156,7 +158,7 @@ function scheduledPlan(r){
   let next=({set:'blocked',blocked:'step',aid:'step',step:'share'})[stageOf(line)],id='';
   // Authored private wishes stay private unless the author explicitly asks for help.
   if(stageOf(line)==='blocked'&&!o.manual){
-   const candidates=r.cast.filter(cid=>cid!==o.a&&here(r,cid)&&trustOf(r,o.a,cid)>=55);
+   const candidates=r.cast.filter(cid=>cid!==o.a&&here(r,cid)&&canMeet(r,o.a,cid)&&trustOf(r,o.a,cid)>=55);
    if(candidates.length&&Math.random()<.30+psyche(r,o.a).traits[0]/200+psyche(r,o.a).mind[3]/250){
     id=weighted(candidates,cid=>trustOf(r,o.a,cid)*encounterWeight(r,o.a,cid));next='aid'
    }
@@ -181,7 +183,7 @@ function spontaneousPledge(r,prev){
  if(Math.random()>(prev.wasWrong ? .46 : .14)+trustOf(r,a,b)/1000)return;
  const repair=prev.kind!=='recur';
  const subject=repair?'把核实过的经过写成一封信，亲手带来':'再留一个傍晚，把上次没聊完的话说完';
- const hours=repair?12:((18-(r.time+1)%24+24)%24||24);
+ const hours=repair?12:((18-eventHour(r)%24+24)%24||24);
  return openPledge(r,a,b,subject,hours,'auto',o.id,true)
 }
 function fulfilment(o,n,m){
@@ -194,7 +196,7 @@ function fulfilment(o,n,m){
 function planPersonal(l,id){
  const own=l.a===id,n=l.na,m=l.nb,g='「'+l.subject+'」';
  const v={
-  vow:own?'我答应了'+m+'，要做到'+g+'。约定的时间是'+readableTime(l.deadline)+'。':n+'答应我'+g+'。我记下了时间，'+readableTime(l.deadline)+'。',
+  vow:own?'我答应了'+m+'，要做到'+g+'。约定的时间是'+atMinute(whenDue(l))+'。':n+'答应我'+g+'。我记下了时间，'+atMinute(whenDue(l))+'。',
   kept:own?'答应'+m+'的事，我按时做到了。'+g+'。':n+'按约做到了'+g+'。原来等到一个人说话算话，会让人这么安心。',
   missed:own?'我让'+m+'白等了。那句关于'+g+'的承诺，我没能守住。':'等到最后，'+n+'也没能做到'+g+'。下次再听到承诺，我大概会先犹豫一下。',
   mended:own?'之前失约的事，我今天终于补上了。'+g+'。':n+'补上了那次失约。'+g+'。我愿意再试着相信一次，但那段等待我还记得。',

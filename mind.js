@@ -4,7 +4,7 @@
 const psycheKeys=['幸福感','压力','安全感','孤独感','自信心','愧疚感'];
 const psycheColors=['#f9c592','#eb93ae','#83dacb','#9eaef1','#cfacf9','#bbbad7'];
 const mindCache=new WeakMap();
-const innerCodes='kept missed mended vow set blocked aid step share confide guard distort pass verify correct reckon recur risk care bond conflict mystery calm envy clarified crisis'.split(' ');
+const innerCodes='fragment kept missed mended vow set blocked aid step share confide guard distort pass verify correct reckon recur risk care bond conflict mystery calm envy clarified crisis'.split(' ');
 const growthMode=c=>['固定型','自由成长型'].includes(c?.growth)?c.growth:'自然成长型';
 const isAuthor=()=>w?.observer!==true;
 function invalidateMinds(){for(const r of w.spaces||[])mindCache.delete(r)}
@@ -35,7 +35,7 @@ function recoverInner(p,time){
 }
 function innerCast(l){
  const ids=[l.a,l.b];
- if(!l.kind&&!l.arc&&!l.sealed)ids.push(l.c,...(l.crowd||'').split(','));
+ if(!l.kind&&!l.arc&&!l.sealed)ids.push(l.c,l.ear,...(l.crowd||'').split(','));
  return [...new Set(ids.filter(Boolean))]
 }
 function eventCode(l,id){
@@ -162,6 +162,10 @@ function advanceNature(p,l,id,code,stored){
  return next-prev
 }
 function noteFrom(p,l,id){
+ if(l.ear===id){
+  const prior=recoverInner(p,l.time),after=[...prior];after[1]=maxMin(after[1]+2);
+  return {id,code:'fragment',feeling:'疑惑',surface:'迟疑',masked:false,gesture:getLabel(id)+'侧了侧头，脚步渐渐放慢。',thought:l.fragment+'还是等有机会问清楚再说吧。',after,delta:after.map((n,i)=>n-prior[i])}
+ }
  const previous=recoverInner(p,l.time),code=eventCode(l,id);
  const ordinal=p.counts.get(code)||0;
  const {after,feeling}=innerResponse(l,id,code,p.traits,previous);

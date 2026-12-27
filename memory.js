@@ -3,13 +3,13 @@
 // on import or reload. The same character in a second room has a separate timeline.
 const remembered=new WeakMap();
 const memoryKinds={pass:'私下转述',distort:'听岔了',verify:'当面求证',recur:'旧事重提',confide:'托付秘密',guard:'守住秘密',correct:'更正传言',reckon:'追问来源'};
-const personalLabels={direct:'亲历',witness:'目击',heard:'听说',mistaken:'听说',checked:'已核实',secret:'受托',owner:'我的秘密',public:'在场'};
+const personalLabels={fragment:'只听见片段',direct:'亲历',witness:'目击',heard:'听说',mistaken:'听说',checked:'已核实',secret:'受托',owner:'我的秘密',public:'在场'};
 const fullLabels={...personalLabels,heard:'转述',mistaken:'误传',owner:'保密人'};
 const getLabel=(id,backup='曾经的同伴')=>who(id)?.name||backup;
 const getDay=time=>Math.floor(time/24)+1;
-const isRumor=m=>['mistaken','heard'].includes(m?.mode);
+const isRumor=m=>['mistaken','heard','fragment'].includes(m?.mode);
 const isOriginal=m=>['direct','witness','public','owner'].includes(m?.mode);
-const readableTime=time=>'第 '+getDay(time)+' 天 '+String(time%24).padStart(2,'0')+':00';
+const readableTime=(time,minute=0)=>atMinute(time*60+minute);
 const endMark=s=>/[。！？”」?!…]$/.test(s)?s:s+'。';
 function material(l){
  if(l.impulse||l.motive||l.manual||l.kind||!Object.hasOwn(returnScenes,l.title))return;
@@ -53,7 +53,7 @@ function indexEvent(data,l){
  data.events.set(l.id,line);line.events.push(l);
  function add(id,mode,statement,source='',incorrect=false){
   if(!id)return;
-  const item={id,mode,statement,source,incorrect,acquired:l.time,origin:root.id,evidence:l.id};
+  const item={id,mode,statement,source,incorrect,acquired:l.time,minute:l.minute||0,origin:root.id,evidence:l.id};
   line.holders.set(id,item)
  }
  if(l.arc){
@@ -64,6 +64,7 @@ function indexEvent(data,l){
   add(l.a,line.secret?'owner':'direct',fact);
   add(l.b,line.secret?'secret':'direct',fact,l.kind==='confide'?l.a:'');
   if(!line.secret){
+   if(l.ear)add(l.ear,'fragment',l.fragment,l.a);
    if(l.c)add(l.c,'witness',fact);
    if(l.crowd)for(const id of l.crowd.split(','))if(!line.holders.has(id))add(id,'public',fact)
   }
@@ -80,7 +81,7 @@ function indexEvent(data,l){
  if(l.wasWrong&&![...line.holders.values()].some(v=>v.incorrect))data.rumors.delete(line);
  // Snapshot each participant's version at this hour. Later corrections never
  // alter past diary entries or give an uninvolved actor someone else's knowledge.
- const ids=new Set([l.a,l.b,l.c,...(l.crowd||'').split(',')]);
+ const ids=new Set([l.a,l.b,l.c,l.ear,...(l.crowd||'').split(',')]);
  for(const id of ids){
   if(!id||!line.holders.has(id))continue;
   const mind=data.byPerson.get(id)||{history:[],known:new Map()};
@@ -97,7 +98,7 @@ function memoryOptions(r,line){
  if(line.origin.arc)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
  const present=id=>members.includes(id);
- const pair=(kind,a,b)=>{if(a!==b&&present(a)&&present(b))pairs.push({kind,a,b,ref:o.id})};
+ const pair=(kind,a,b)=>{if(a!==b&&present(a)&&present(b)&&canMeet(r,a,b))pairs.push({kind,a,b,ref:o.id})};
  const sources=members.filter(id=>h.has(id)),unaware=members.filter(id=>!h.has(id));
  if(line.secret){
   if(!line.events.some(e=>e.kind==='guard'))pair('guard',o.b,o.a);
@@ -164,7 +165,7 @@ function nextMemory(r){
 }
 function privateEvent(r,owner,listener,note){
  const a=who(owner),b=who(listener);
- if(!a||!b||owner===listener||!r.cast.includes(owner)||!r.cast.includes(listener)||!note?.trim())return;
+ if(!canMeet(r,owner,listener)||!a||!b||owner===listener||!r.cast.includes(owner)||!r.cast.includes(listener)||!note?.trim())return;
  const fact=endMark(note.trim());
  const summary=a.name+'等到四周安静下来，才把一直藏在心里的话告诉了'+b.name+'。';
  const closing='“'+fact+'”\n\n'+nameTurn(b)+'。“你愿意亲口告诉我，我就替你收好。哪天你想说了，让我陪你去。”';
@@ -174,7 +175,7 @@ function appendBranch(r,fields,drift,feelingA,feelingB){
  const {a,b,summary,closing,...meta}=fields;
  const [from,to]=meta.kind==='distort'?[b,a]:[a,b];
  const before=trustOf(r,from,to),trust=trustAfter(r,from,to,drift,['confide','guard'].includes(meta.kind));
- r.time++;
+ spendEncounter(r,[a,b]);
  for(const p of r.people){
   if(!r.cast.includes(p.id))continue;
   if(p.id===a||p.id===b){p.energy=maxMin(p.energy-4);p.last=r.time;p.mood=p.id===a?feelingA:feelingB}
@@ -192,14 +193,14 @@ function enactMemory(r,request,directed=false){
  const o=line.origin,k=line.holders.get(a),h=line.holders.get(b),x=who(a),y=who(b),n=x.name,m=y.name;
  const event={a,b,kind,ref:o.id,tag:o.tag||'bond',title:memoryKinds[kind],manual:directed,cause:k.evidence};
  const create=(intro,res,drift,pa,pb)=>appendBranch(r,{...event,summary:intro,closing:res},drift,pa,pb);
- const old=getDay(o.time)===getDay(r.time+1)?'先前':'那天';
+ const old=getDay(o.time)===getDay(eventHour(r))?'先前':'那天';
  const found=material(o);
  const trusting=trustOf(r,a,b)>=50;
  const source=getLabel(k.source,'那个人');
  
  const flavor=trustOf(r,a,b)>65||x.traits[3]>60;
  if(kind==='guard'){
-  if(r.cast.length===2){event.letter=true;return create(n+'写了几行字，忽然把手掌覆在纸上。'+m+'的视线落在那张纸上，又很快移开。',
+  if(r.cast.length===2||(r.map&&onSite(r,getPerson(r,a).at).length===2)){event.letter=true;return create(n+'写了几行字，忽然把手掌覆在纸上。'+m+'的视线落在那张纸上，又很快移开。',
    '“那件事……”\n\n“放心，给旁人的信里，连你的名字都没有。”'+n+'把纸折好，递到'+m+'面前。“只写了今天有人愿意相信我。”',3,'坚定','安心')}
   return create(n+'刚提到'+m+'，近旁就有人好奇地凑了过来。话已到了嘴边，'+n+'忽然换了个话题。',
   '“刚才怎么不说了？”等脚步声远去，'+m+'才问。\n\n“那是你交给我保管的。”'+n+'说，“什么时候打开，你自己决定。”',3,'坚定','安心')
@@ -214,7 +215,7 @@ function enactMemory(r,request,directed=false){
  if(kind==='pass'||kind==='distort'){
   const wrong=kind==='distort'||k.incorrect,claim=kind==='distort'?rumorText(o):k.statement;
   Object.assign(event,{wrong,claim,title:kind==='distort'?'隔着半扇门':isRumor(k)?'辗转的一句话':'说给另一个人听'});
-  let heard=trim(kind==='distort'||o.manual?claim:personWords(claim,o,a,b),220);
+  let heard=trim(kind==='distort'||o.manual||k.mode==='fragment'?claim:personWords(claim,o,a,b),220);
   if(kind==='distort')return create(m+'从门外走过时，听见'+n+'在说话。风把门掩上了，后半句话被挡在门内。',
    m+'把那几个词在心里拼了拼，得出了一个猜想。\n\n“'+heard+'”\n\n'+(y.traits[2]<45?'这还不能当真，得找机会亲口问问。':'越往下想，越觉得只有这样才说得通。'),-1,'平静','疑惑');
   return create(n+'把'+m+'叫到一旁。'+(isRumor(k)?'“这件事我也只是听来的，先别急着下结论。”':'“有件事，我想你应该知道。”'),
@@ -232,7 +233,7 @@ function enactMemory(r,request,directed=false){
    return create(v+'特意绕了段路，在拐角找到了'+u+'。'+call,v+'把核实的经过细细讲了一遍。'+trim(knownFact(o),280)+'\n\n'+respond,past.incorrect?4:2,'郑重','释然')
   }
   const intro=u+'终于拦住了'+v+'。“我听说，'+trim(clean(personWords(past.statement,o,seeker.id,witness.id)),115)+'。真是这样吗？”';
-  const evidence=o.manual?'“'+(past.incorrect?'不是这样。你先听我说完。':'没错，和我记得的一样。')+'”'+v+'把事情从头到尾讲了一遍。'+trim(knownFact(o),280):'“'+(past.incorrect?'有个地方弄反了。':'没错。')+trim(personWords(knownFact(o),o,witness.id,seeker.id),240)+'”';
+  const evidence=past.mode==='fragment'?'“那只是一小段，得从开头讲起。”'+v+'把事情的前因后果讲了一遍。'+trim(knownFact(o),280):o.manual?'“'+(past.incorrect?'不是这样。你先听我说完。':'没错，和我记得的一样。')+'”'+v+'把事情从头到尾讲了一遍。'+trim(knownFact(o),280):'“'+(past.incorrect?'有个地方弄反了。':'没错。')+trim(personWords(knownFact(o),o,witness.id,seeker.id),240)+'”';
   const next=found&&b===o.a?fillNames(found.follow,{...o,na:v,nb:getLabel(o.b,o.nb)},u):
     u+(past.incorrect?'半天没说话，最后把记在纸上的那一行划掉，重新写了一遍。':'长舒了一口气。想了这么久的事，终于有了个准信。');
   return create(intro,evidence+'\n\n'+next,past.incorrect?4:2,'释然','平静')
@@ -267,6 +268,7 @@ function personWords(s,root,speaker,listener=''){
 function personalVersion(row,id){
  const {event:l,seen:k,role,origin}=row;
  if(l.arc)return planPersonal(l,id);
+ if(l.ear===id&&k.mode==='fragment')return {title:'只听清了半句',body:k.statement,mode:'听见片段',mood:'疑惑',time:l.time};
  const own=role==='a',other=own?l.nb:l.na;
  let title=l.title,body='',mode=personalLabels[k.mode],mood=own?l.moodA:role==='b'?l.moodB:l.moodC;
  switch(l.kind){
@@ -306,7 +308,7 @@ function diaryPage(r,id,day){
    const far=quiet?['我没说什么，心里却还是有些不舒服。','明天见到'+l.nb+'，大概还会有些尴尬。']:['下回见到'+l.nb+'，我一定得把话说清楚。','当时我真想追过去问个明白。'];
    if(selected.size<=2)change=(l.delta>0?close:far)[(selected.size-1)%2]
   }
-  const time=String(l.time%24).padStart(2,'0')+':00　';
+  const time=atMinute(worldMinutes(l)).slice(-5)+'　';
   const reflection=l.inner?.find(o=>o.id===id);
   if(reflection)change=reflection.thought;
   return time+entry.body+(change?'\n'+change:'')

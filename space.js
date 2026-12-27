@@ -13,7 +13,7 @@ const tags=['日常','羁绊','冒险','谜团','分歧','关怀'];
 const interventions=['所有灯忽然熄灭，黑暗中传来一声呼救。','一封没有署名的信被塞进门缝，上面写着在场一人的秘密。','门口多了一个系着缎带的盒子，里面放着两张票。','一名陌生访客留下了一把钥匙，随后匆忙离开。','突然响起熟悉的旋律，原本忘记的约定又浮上心头。'];
 let spaceSetup=null,clockTimer=null,speed=1,autoSteps=0,eventLimit=8,selectedDay='all';
 const activeRoom=()=>w?.spaces?.find(r=>r.id===w.spaceId)||w?.spaces?.[0];
-const simTime=time=>'第 '+(Math.floor(time/24)+1)+' 天　'+String(time%24).padStart(2,'0')+':00';
+const simTime=(time,minute=0)=>atMinute(time*60+minute);
 const maxMin=(n,min=0,max=100)=>Math.min(max,Math.max(n,min));
 const getPerson=(r,id)=>r.people.find(p=>p.id===id);
 function weighted(arr,score){
@@ -26,7 +26,7 @@ function buildSetup(r){
  let venue=r?.venue||Object.keys(venues).find(k=>venues[k].theme===w.theme)||'own';
  return {id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
 }
-function resetSpaceView(){spaceSetup=null;eventLimit=8;selectedDay='all';speed=1}
+function resetSpaceView(){spaceSetup=null;eventLimit=8;selectedDay='all';speed=1;footView='';resetFootFilters()}
 function makePerson(id,time){return {id,energy:85,mood:'平静',last:time-4}}
 function startRoom(form){
  let r=w.spaces?.find(room=>room.id===form.id);
@@ -37,7 +37,12 @@ function startRoom(form){
  Object.assign(r,{name:form.name,cast:[...form.cast],venue:form.venue,weather:form.weather,style:form.style,bondPace:form.bondPace||"自然"});
  for(let id of r.cast)if(!getPerson(r,id))r.people.push(makePerson(id,r.time));
  w.spaceId=r.id;
- if(!r.log.length)stepRoom(r);
+ if(form.template&&!r.map)r.map=makeAtlas(form.template,r.name);
+ if(r.map)ensureLife(r);
+ if(!r.log.length){
+  if(r.map){clocking.add(r);try{stepRoom(r)}finally{clocking.delete(r)}}
+  else stepRoom(r)
+ }
  return r
 }
 function trustOf(r,a,b){
@@ -50,11 +55,16 @@ function setTrust(r,a,b,n){
  if(!e){e={a,b};r.bonds.push(e)}
  e.trust=maxMin(n)
 }
-function stepRoom(r,manual=null){
- const cast=r.cast.map(who).filter(Boolean).map(c=>({...c,traits:psyche(r,c.id).traits}));
+function stepRoom(r,manual=null,group=null){
+ if(r.map&&!group&&!clocking.has(r)){
+  const result=runMinutes(r,60,{manual});
+  return result.count?r.log[0]:undefined
+ }
+ const members=r.map?(group||availableCast(r,manual)):r.cast;
+ const cast=members.map(who).filter(Boolean).map(c=>({...c,traits:psyche(r,c.id).traits}));
  if(cast.length<2)return;
- if(!manual){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
- r.time++;
+ if(!manual&&!r.map){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
+ if(!clocking.has(r))spendEncounter(r,[...members,manual?.hearer]);
  const night=r.time%24<6||r.time%24>=22;
  for(let p of r.people)p.energy=maxMin(p.energy+(night?12:4));
  const actorWeight=c=>{
@@ -65,15 +75,17 @@ function stepRoom(r,manual=null){
  const others=cast.filter(c=>c!==a);
  const b=others.find(c=>c.id===manual?.b)||weighted(others,c=>actorWeight(c)*encounterWeight(r,a.id,c.id)*(seekRepair(psyche(r,a.id),c.id)?2.5:1));
  const pa=getPerson(r,a.id),pb=getPerson(r,b.id);
- let theme=venues[r.venue].theme||w.theme,prev=r.log.slice(0,27);
- const pool=scenarios.filter(x=>(x.place==='any'||x.place===theme)&&!prev.some(e=>e.title===x.title));
+ const venueSite=siteFor(r,a.id);
+ let theme=r.map?({fantasy:'sky',east:'eastern',palace:'eastern',island:'modern',campus:'modern',city:'modern',future:'cyber'}[r.map.theme]||'any'):venues[r.venue].theme||w.theme,prev=r.log.slice(0,27);
+ let pool=scenarios.filter(x=>(x.place==='any'||x.place===theme)&&!prev.some(e=>e.title===x.title));
+ if(!pool.length)pool=scenarios.filter(x=>x.place==='any');
  const adventure=/冒险|大胆|冲动|热情/.test(a.personality)||a.traits[2]>70;
  const gentle=/温柔|细腻|耐心|善良|体贴/.test(a.personality)||a.traits[1]<28;
  const tense=['大风','雷暴','浓雾'].includes(r.weather);
  const base=trustOf(r,a.id,b.id),otherTrust=trustOf(r,b.id,a.id);
  const fa=feelings(r,a.id,b.id),fb=feelings(r,b.id,a.id);
  const mindA=psyche(r,a.id),mindB=psyche(r,b.id);
- const scenario=(!manual&&(impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)))||weighted(pool,s=>{
+ const scenario=(!manual&&(impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)||localScene(venueSite,prev,r)))||weighted(pool,s=>{
   let n=styles[r.style][tagList.indexOf(s.tag)];
   if(s.place===theme)n*=4;
   if(s.tag==='care')n*=.5+(a.traits[6]+a.traits[10])/170;
@@ -94,7 +106,7 @@ function stepRoom(r,manual=null){
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
  let chance=maxMin((base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
- const spot=scenario.title==='午夜配送单'?r.name:pick(venues[r.venue].spots);
+ const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?r.name:pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);
  let summary=sub(scenario.start),ending=sub(warm?scenario.warm:scenario.cold),title=scenario.title;
  if(manual){
@@ -136,7 +148,8 @@ function stepRoom(r,manual=null){
  const l={id:uid(),time:r.time,title,summary,body:summary+'\n\n'+ending,tag,weather:r.weather,a:a.id,b:b.id,na:a.name,nb:b.name,delta,trust,manual:!!manual,place:r.name,outcome:warm?'warm':'cold',moodA:pa.mood,moodB:pb.mood};
  if(scenario.impulse){l.impulse=scenario.impulse;l.fact=endMark(summary)}
  if(scenario.motive){l.motive=scenario.motive;l.fact=sub(warm?scenario.warmFact:scenario.coldFact)}
- if(manual?.visibility==='all')l.crowd=r.cast.join(',');
+ if(manual?.visibility==='all')l.crowd=members.join(',');
+ if(manual?.spill&&manual.visibility==='spill'){l.spill=manual.spill;if(manual.hearer)l.ear=manual.hearer;}
  if(manual?.visibility==='sealed')l.sealed=true;
  if(manual?.alternative&&!l.sealed&&!l.crowd)l.alternative=manual.alternative;
  if(bystander){l.c=bystander.id;l.nc=bystander.name;l.moodC=getPerson(r,l.c).mood}
@@ -149,19 +162,14 @@ function pauseClock(update=true){
  if($('.roomclock p'))$('.roomclock p').textContent='时间已暂停　·　'+activeRoom().cast.length+' 人在场'
  }
 }
-function moveTime(n,manual=null){
- const r=activeRoom();if(!r||r.cast.length<2)return pauseClock();
- for(let i=0;i<n;i++)stepRoom(r,manual);
- selectedDay='all';eventLimit=8;save();
- if(page==='space'&&!spaceSetup)render()
-}
+function moveTime(n,manual=null){return advanceClock(n*60,{manual})}
 function runClock(){
  clearInterval(clockTimer);
  const id=activeRoom()?.id;
  if(!id||activeRoom().cast.length<2)return;
  clockTimer=setInterval(()=>{
  if(document.hidden||page!=='space'||modal.open||confirmBox.open||activeRoom()?.id!==id||spaceSetup)return pauseClock();
- moveTime(1);
+ advanceClock(60,{auto:true});if(!clockTimer)return;
  if(++autoSteps>=24){pauseClock();toast('已自动推进 24 小时，暂停等待查看')}
  },6000/speed);
  $('#simControls').innerHTML=controlButtons(activeRoom())
@@ -173,7 +181,7 @@ function roomConfig(){
  const has=w.spaces?.length;
  const available=w.chars;
  return innerTitle(f.id?'调整空间':has?'新建空间':'自由空间',has?btn('取消','cancelSpace','','btn'):'')+`
- <div class="panel setup"><h3>选择场景</h3><div class="venuegrid">${Object.entries(venues).map(([k,v])=>
+ <div class="panel setup">${spaceModeForm(f)}<div class="venuegrid" ${f.template?'hidden':''}>${Object.entries(venues).map(([k,v])=>
  `<button class="venue ${f.venue===k?'chosen':''}" data-act="venue" data-id="${k}" aria-pressed="${f.venue===k}">
  <img src="${k==='own'?artSrc(w.cover):art(k)}" alt=""><span>${v.name}</span>${f.venue===k?I('check',16):''}</button>`).join('')}</div>
  <div class="settinggrid bondgrid">
@@ -185,49 +193,23 @@ function roomConfig(){
  ${available.length?`<div class="roomactors">${available.map(c=>`<button class="member ${f.cast.includes(c.id)?'chosen':''}" data-act="roomActor" data-id="${c.id}" aria-pressed="${f.cast.includes(c.id)}">${ava(c)}<div><b>${esc(c.name)}</b><span>${esc(c.role||'角色')}</span></div>${f.cast.includes(c.id)?I('check',16):''}</button>`).join('')}</div>`:''}
  <div class="setupfooter"><p>至少选择两位角色。每个空间单独保存角色的记忆、情绪与羁绊。</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></div>`
 }
-function controlButtons(r){
- const off=r.cast.length<2?'disabled':'';
- return `<div class="timecontrols">${btn(clockTimer?'暂停':'自动运行','run',clockTimer?'pause':'run','btn primary','',off)}
- ${btn(speed+'×','simSpeed','','btn compactbtn','','aria-label="切换运行速度，当前 '+speed+' 倍" title="切换运行速度"')}
- ${btn('1 小时','tick','plus','btn','1',off)}${btn('1 天','tick','plus','btn','24',off)}
- </div>${btn('投放事件','intervene','wand','btn soft','',off)}`
-}
-function roomLog(r){
- if(!isAuthor())return streetLog(r);
- const days=[...new Set(r.log.map(e=>Math.floor(e.time/24)+1))];
- const entries=r.log.filter(l=>selectedDay==='all'||Math.floor(l.time/24)+1===Number(selectedDay));
- return `<section class="panel logpanel"><div class="formbar"><h3>空间纪事 <span class="count">${entries.length}</span></h3>
- <select aria-label="按天查看" data-change="logDay"><option value="all">全部日期</option>${days.map(d=>'<option value="'+d+'" '+(String(d)===selectedDay?'selected':'')+'>第 '+d+' 天</option>').join('')}</select></div>
- <div class="thread">${entries.slice(0,eventLimit).map((l,i)=>{
- let saved=w.stories.find(s=>s.id===l.storyId);
- return `<article class="entry" id="evt-${l.id}">
- <div class="logmeta"><time>${simTime(l.time)}</time><span>${esc(l.weather)}</span><span class="tag ${l.manual?'canon':''}">${l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)]}</span></div>
- <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>
- ${impactRow(l)}${listenStrip(r,l,i===0)}
- <details class="entrybody" ${i===0?'open':''} data-id="${l.id}"><summary>事件后续</summary>
- <p>${esc(l.body.slice(l.summary.length).trim())}</p>
- <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
- }).join('')}</div>${eventLimit<entries.length?btn('查看更早的事件','moreEvents','down','btn widebtn'):''}</section>`
-}
+function controlButtons(r){return journeyControls(r)}
+function roomLog(r){return footLog(r)}
 function spacePage(){
  const r=activeRoom();
- if(!r||spaceSetup){if(!spaceSetup)spaceSetup=buildSetup();return roomConfig()}
- const hour=r.time%24,night=hour>=19||hour<6;
- let title=`<div class="pagehead"><div class="spacetitle"><h1>自由空间</h1><button class="spacepicker" data-act="rooms">${I('layers',17)}${esc(trim(r.name,14))}${I('down',14)}</button></div>${btn('调整空间','setupRoom','sliders','btn soft',r.id)}</div>`;
- return title+`<div class="spacebanner"><img src="${r.venue==='own'?artSrc(w.cover):art(r.venue)}" alt="">
- <div class="roomclock"><span>${I(night?'moon':'sun',18)}${esc(r.weather)}　·　${esc(r.style)}</span>
- <h2>${simTime(r.time)}</h2><p>${clockTimer?'自动运行中 · 每 '+(6/speed)+' 秒推进 1 小时':'时间已暂停'}　·　${r.cast.length} 人在场</p></div></div>
- <div class="panel simcontrols" id="simControls">${controlButtons(r)}</div>
- ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}
- ${isAuthor()?planBar(r):observeNotice()}
- <div class="simlayout">${roomLog(r)}
+ if(!r||spaceSetup){if(!spaceSetup)spaceSetup=defaultSpace();return roomConfig()}
+ const view=currentFootView(r);
+ const header=journeyHeader(r,view);
+ if(view==='map')return header+atlasView(r);
+ if(view==='follow')return header+footFollow(r);
+ return header+`<div class="simlayout">${roomLog(r)}
  <div class="panel roster"><div class="rosterhead"><h3>${isAuthor()?'角色心声':'此刻在场'}</h3>${isAuthor()?btn("实时关系","roomNetwork","net","link"):btn("观察中","viewMode","eye","link")}</div>${r.cast.map(who).filter(Boolean).map(c=>{
  let p=psyche(r,c.id),mind=mindOf(r,c.id);
  const expr=currentExpression(r,p),desc=isAuthor()?mind.known.size+' 件往事 · '+p.history.length+' 则心声':'查看公开互动';
  return `<button class="rosterperson" data-act="participant" data-id="${c.id}">${ava(c)}<div><b>${esc(c.name)}</b><span>${desc}</span></div><em>${esc(expr)}</em></button>`
  }).join('')}<p class="sub">${isAuthor()?'点头像读心声、日记和成长记录。':'这里只看得见角色的言行。'}离开空间或运行 24 小时后自动暂停。</p></div></div>`
 }
-actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.name)f.name=k==='own'?'':venues[k].name;f.venue=k;render()};
+actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.id&&f.name===suggestedName(venues[f.venue].name)||!f.name)f.name=k==='own'?'':suggestedName(venues[k].name);f.venue=k;render()};
 inputs.roomName=el=>spaceSetup.name=el.value;
 changes.roomPace=el=>spaceSetup.bondPace=el.value;
 changes.roomStyle=el=>spaceSetup.style=el.value;
@@ -238,17 +220,17 @@ actions.startSim=()=>{
  let f=spaceSetup;if(!f?.name.trim()){toast('请填写空间名称');return}
  f.name=f.name.trim();if(f.cast.length<2)return toast('至少选择两位角色');
  if(w.spaces?.some(r=>r.id!==f.id&&r.name===f.name))return toast('空间已存在，请使用其他名称');
- startRoom(f);save();resetSpaceView();render();window.scrollTo(0,0);toast(f.id?'已保存空间':'已触发第一场互动')
+ startRoom(f);save();resetSpaceView();render();window.scrollTo(0,0);toast(f.id?'已保存空间':f.template?'地图已展开，推进时间查看角色行踪':'已触发第一场互动')
 };
 actions.cancelSpace=()=>{spaceSetup=null;render()};
 actions.setupRoom=id=>{
- pauseClock(false);modal.close();let r=w.spaces?.find(v=>v.id===id);spaceSetup=buildSetup(r);
+ pauseClock(false);modal.close();let r=w.spaces?.find(v=>v.id===id);spaceSetup=r?{...buildSetup(r),template:r.map?.theme||''}:defaultSpace();
  if(!r&&w.spaces?.some(v=>v.name===spaceSetup.name))spaceSetup.name+=' '+(w.spaces.length+1);
  render();window.scrollTo(0,0)
 };
 actions.rooms=()=>show('空间列表',w.spaces.map(r=>`<div class="worldrow">
  <button class="worldpick" data-act="openRoom" data-id="${r.id}"><img src="${r.venue==='own'?artSrc(w.cover):art(r.venue)}" alt="">
- <div><b>${esc(r.name)}</b><small>${simTime(r.time)} · ${r.cast.length} 人</small></div>${activeRoom()===r?I('check'):''}</button>
+ <div><b>${esc(r.name)}</b><small>${simTime(r.time,r.minute)} · ${r.cast.length} 人</small></div>${activeRoom()===r?I('check'):''}</button>
  ${ib('删除空间','deleteRoom','trash',r.id)}</div>`).join(''),btn('新建空间','setupRoom','plus','btn primary'));
 actions.openRoom=id=>{w.spaceId=id;modal.close();save();resetSpaceView();render()};
 actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的所有记录，收入故事集的文章会保留。',()=>{
@@ -256,10 +238,11 @@ actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的�
 });
 actions.run=()=>{if(clockTimer)pauseClock();else runClock();render()};
 actions.simSpeed=()=>{speed=speed===1?2:speed===2?3:1;if(clockTimer)runClock();render()};
-actions.tick=n=>{pauseClock(false);const r=activeRoom(),count=r.log.length;moveTime(Number(n));if(n==='24')toast(isAuthor()?'已推进一天，生成 '+(r.log.length-count)+' 条纪事':'已推进一天')};
+actions.tick=n=>actions.walkTime(Number(n)*60);
 changes.logDay=el=>{pauseClock(false);selectedDay=el.value;eventLimit=8;render()};
 actions.moreEvents=()=>{pauseClock(false);eventLimit+=12;render()};
 actions.intervene=()=>{
+ if(activeRoom()?.map)return mapIntervention(activeRoom());
  if(!isAuthor())return publicIntervention();
  const r=activeRoom(),options='<option value="">随机</option>'+r.cast.map(id=>'<option value="'+id+'">'+esc(who(id).name)+'</option>').join('');
  show('投放事件',`<form id="editor">
@@ -274,13 +257,14 @@ actions.intervene=()=>{
 actions.eventIdea=()=>{let i=Math.floor(Math.random()*interventions.length);$('[name=text]',modal).value=interventions[i];$('[name=tag]',modal).value=['risk','mystery','care','mystery','bond'][i]};
 actions.triggerEvent=()=>{
  let f=formVals();if(!f)return;if(f.a&&f.a===f.b)return toast('请指定两位不同的角色');if(!f.text)return toast('请填写事件');
- activeRoom().weather=f.weather;modal.close();moveTime(1,f);toast('已触发事件')
+ if(activeRoom().map&&!checkMapEvent(activeRoom(),f))return;
+ activeRoom().weather=f.weather;modal.close();moveTime(1,f);if(activeRoom().map&&isAuthor())setFootView('log');toast('已触发事件')
 };
 const eventById=id=>activeRoom().log.find(l=>l.id===id);
-actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · '+simTime(l.time)+'\n\n'+l.body)};
+actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · '+simTime(l.time,l.minute)+'\n\n'+l.body)};
 actions.saveEvent=id=>{
  pauseClock(false);const l=eventById(id);
  if(!l||w.stories.some(s=>s.id===l.storyId))return;
- const story={id:uid(),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+ const story={id:uid(),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  l.storyId=story.id;w.stories.unshift(story);save();render();toast('已存入故事集 · 番外')
 };

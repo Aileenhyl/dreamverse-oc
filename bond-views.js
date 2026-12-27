@@ -137,7 +137,7 @@ function liveGraph(top){
  return top+`<div class="netlayout heartlayout">
  <div class="panel graph skygraph">
  <div class="graphbar"><select data-change="focus" aria-label="聚焦角色"><option value="">全部角色</option>${personOpts(ids,graphFocus)}</select>
- ${pages>1?btn('换一组 '+(graphPage+1)+'/'+pages,'cycleGraph','refresh','link',pages):`<span>${readableTime(r.time)} · ${esc(r.bondPace||'自然')}</span>`}</div>
+ ${pages>1?btn('换一组 '+(graphPage+1)+'/'+pages,'cycleGraph','refresh','link',pages):`<span>${atMinute(worldMinutes(r))} · ${esc(r.bondPace||'自然')}</span>`}</div>
  <div class="chart"><svg viewBox="0 0 640 552" width="100%">
  <circle cx="320" cy="270" r="217" fill="none" stroke="#ddd3ff38" stroke-dasharray="2 7"/>
  <circle cx="320" cy="270" r="132" stroke="#ddd3ff1f" fill="none"/>${lines}</svg>
@@ -196,7 +196,7 @@ function turnInHeart(item){
  if(solo&&!view)return '';
  const title=view?.title||l.title;
  const fact=view?.body||l.body;
- return `<article class="entry"><div class="logmeta"><time>${readableTime(l.time)}</time>${!solo?`<span>${esc(reasons)}</span>`:''}</div>
+ return `<article class="entry"><div class="logmeta"><time>${atMinute(worldMinutes(l))}</time>${!solo?`<span>${esc(reasons)}</span>`:''}</div>
  <details><summary>${esc(title)}</summary><p>${esc(fact)}</p></details>${rows.map(shiftText).join('')}</article>`
 }
 function showPair(){
@@ -205,7 +205,7 @@ function showPair(){
  const panels=portraitHeart(r,a,b)+(solo?'':portraitHeart(r,b,a));
  const left=solo?btn('返回状态','backStatus','back'):btn('关闭','close');
  const right=solo?'':btn('带入演绎','actPair','feather','btn primary');
- show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${esc(r.name)} · ${readableTime(r.time)}${solo?'':' · 作者视角'}</div>
+ show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${esc(r.name)} · ${atMinute(worldMinutes(r))}${solo?'':' · 作者视角'}</div>
  <div class="heartcolumns ${solo?'solo':''}">${panels}</div>
  <h3 class="labelhead">关系变化 <span class="count">${events.length}</span></h3>
  ${events.length?`<div class="thread heartTrail">${events.slice(0,limit).map(turnInHeart).join('')}</div>`:'<p class="sub">还没有改变这段关系的经历。</p>'}

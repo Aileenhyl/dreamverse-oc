@@ -119,6 +119,7 @@ function feelings(r,a,b){
  return f
 }
 function recordEncounter(r,l){
+ assignSite(r,l);
  l.shifts=eventShifts(r,bondBook(r),l,false);
  r.log.unshift(l);
  l.inner=innerIndex(r).events.get(l.id);

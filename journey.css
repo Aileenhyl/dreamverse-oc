@@ -1,0 +1,127 @@
+
+/* Space controls and map setup */
+.venuegrid[hidden],#spillFields[hidden],#falseVersion[hidden]{display:none}
+.walkSetup,.walkCurrent,.walkLatest,.walkControls,.timeMain,.walkTicks,.walkView,#walkViews,.clockNext,.walkLatest span,.walkBanner{display:flex;align-items:center}
+.walkSetup,.walkBanner{justify-content:space-between;gap:14px}
+.walkSetup{flex-wrap:wrap}
+.walkCurrent{padding:13px 16px;background:#b9a5f214;border:1px solid var(--line);border-radius:12px;gap:10px;flex-wrap:wrap;margin-bottom:24px;color:#d7d1f0}
+.walkCurrent span{margin-left:auto;font-size:14px;color:var(--muted)}
+.walkIntro{margin:12px 0 16px}
+.walkSetup .option{display:inline-flex;align-items:center;gap:7px}
+.walkGrid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 25px}
+.walkPreset{display:flex;align-items:end;min-height:112px;position:relative;isolation:isolate;overflow:hidden;text-align:left;border-radius:13px;border:1px solid #dcd3ff30;padding:14px;color:#fff}
+.walkPreset img,.walkPreset:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.walkPreset img{transition:transform .4s;object-position:50% 52%}
+.walkPreset.waste img{filter:sepia(.84) saturate(.78);object-position:0 79%}
+.walkPreset.campus img{filter:hue-rotate(304deg) saturate(.65);object-position:35% 31%}
+.walkPreset.blank img{opacity:.46}
+.walkPreset:after{content:"";z-index:-1;background:linear-gradient(0deg,#0b0b20f5,#11142d80 58%,#11102d20)}
+.walkPreset b{font:600 20px var(--serif);letter-spacing:.04em}
+.walkPreset span{display:block;font-size:13px;margin-top:5px;line-height:1.55;color:#d9d7eb}
+.walkPreset.picked{outline:2px solid #c1a3ff;outline-offset:1px}
+.walkPreset:hover img{transform:scale(1.055)}
+.walkPreset svg{position:absolute;right:10px;top:10px;background:#d6bcff;border-radius:50%;color:#171428;width:25px;height:25px;padding:4px}
+dialog.landPicker{width:min(940px,95vw)}
+.walkBanner{padding:19px 26px;min-height:134px;gap:14px;margin-bottom:12px}
+.walkBanner .roomclock h2{font-size:clamp(26px,2.3vw,36px);margin:6px 0;letter-spacing:.04em}
+.walkBanner .roomclock span,.walkBanner .roomclock p{font-size:14px}
+#walkViews{gap:3px;padding:5px;align-self:flex-end;border-radius:14px;background:#0f112ce6;border:1px solid #c2baff47;backdrop-filter:blur(14px)}
+.walkView{padding:11px 21px;justify-content:center;gap:8px;border-radius:10px;min-height:42px;color:#dfddf1;white-space:nowrap;font-size:15px}
+.walkView.selected{background:linear-gradient(120deg,#594b88,#413766);box-shadow:inset 0 0 0 1px #c7b6fc47;color:#fff}
+.walkView.selected svg{color:#ecd8ac}
+.walkView:hover,.walkTick:hover,.clockRate:hover,.clockNext:hover,.walkLatest:hover b{background-color:#ad98dc20;color:white}
+.simcontrols.walkControls{gap:14px;padding:13px 17px;flex-wrap:wrap}
+.timeMain{gap:7px}
+.timeMain .btn,.walkControls>.btn{padding:10px 16px;white-space:nowrap}
+.clockRate,.walkTick,.clockNext{min-height:40px;white-space:nowrap;justify-content:center;gap:7px;padding:8px 12px;border-radius:9px;font-size:14px;color:#e5defb}
+.clockRate{padding:6px;min-width:44px;border:1px solid var(--line)}
+.clockNext{color:#e4cca3}
+.walkTicks{flex:1;justify-content:center;padding:3px;max-width:520px;background:#0b0c226b;border-radius:11px;border:1px solid #b2a5ff22}
+.walkTick{flex:1;min-height:34px;padding:6px 10px}
+.walkTick+.walkTick{box-shadow:-1px 0 0 #ffffff12}
+.timeMain .iconbtn.stopsSet{color:var(--gold)}
+.walkLatest{gap:13px;width:100%;text-align:left;padding:0 4px;margin:1px 0 16px;font-size:14px;line-height:1.5;color:#d9d5f3}
+.walkLatest b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walkLatest span{gap:6px;color:var(--gold);flex:none}
+.walkLatest time,.walkLatest>svg{color:var(--muted);flex:none}
+.walkStops{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:19px 0}
+.walkStops label{margin:0;background:#aa98ff0c;border-radius:9px;border:1px solid var(--line);padding:12px;cursor:pointer}
+.walkStops label:has(:checked){border-color:#af95ed9c;background:#aa98ff22}
+#earHint{margin-top:5px}
+@media(max-width:1110px){
+ .simcontrols.walkControls{gap:9px}
+ .walkTick,.clockNext{padding-inline:7px}
+ .timeMain{gap:4px}
+ .timeMain .btn,.walkControls>.btn{padding:10px 12px;font-size:14px}
+}
+@media(max-width:980px){
+ .walkControls .walkTicks{order:3;width:100%;max-width:none;flex:1 0 100%}
+ .walkBanner{padding:17px 20px}
+ .walkView{padding:9px 15px}
+ .walkPreset{padding:12px}
+}
+@media(max-width:740px){
+ .walkBanner{align-items:flex-start;flex-direction:column;gap:16px;padding:16px 14px 12px;min-height:155px}
+ #walkViews{width:100%;padding:4px}
+ .walkView{flex:1;min-height:37px;padding:7px 10px;font-size:14px}
+ .walkView svg,.walkSetup svg{width:16px}
+ .walkGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .walkPreset{min-height:90px;padding:11px}
+ .walkPreset b{font-size:16px}
+ .walkPreset span{font-size:12px}
+ .walkPreset:last-child{grid-column:1/-1;min-height:68px}
+ .walkSetup .option{font-size:14px;padding:8px 9px}
+ .walkCurrent span{margin-left:0}
+ .simcontrols.walkControls{padding:10px;gap:8px;display:flex}
+ .clockRate,.clockNext{font-size:13px;padding:7px;min-width:0}
+ .walkStops{grid-template-columns:1fr}
+ .walkLatest{gap:8px;font-size:13px}
+ .walkLatest time{display:none}
+}
+@media(max-width:560px){
+ .timeMain{flex:1;justify-content:space-between;gap:3px}
+ .timeMain .btn,.walkControls>.btn{padding:8px 9px;font-size:14px;gap:5px;min-height:39px}
+ .walkControls>.btn svg,.clockNext svg{display:none}
+ .walkTick{font-size:13px;padding:5px}
+ .timeMain>.iconbtn{width:32px;height:36px;min-width:27px}
+ .clockRate{min-width:32px}
+ .simcontrols.walkControls{gap:7px}
+ .walkPreset span{display:none}
+ .walkPreset{min-height:87px}
+ .walkPreset.picked svg{top:7px;right:7px;width:20px;height:20px;padding:3px}
+ .journeyHead h1{font-size:25px}
+ .journeyHead .btn{padding:9px 11px}
+ .landPicker .mbody{padding:16px}
+}
+@media(max-width:416px){
+ .timeMain .btn svg{display:none}
+ .clockNext{padding-inline:3px}
+ .timeMain .btn,.walkControls>.btn{font-size:13px;padding-inline:7px}
+ .timeMain>.iconbtn{width:26px}
+ .walkView{padding-inline:5px}
+}
+@media(max-width:365px){
+ .walkControls>.btn{order:4;flex:1}
+ .walkTick{font-size:12px}
+ .walkLatest span svg{display:none}
+}
+
+
+/* Keep the map as close to the controls as possible on small displays. */
+.journeyHead.onMap{margin-bottom:18px}
+.onMap+.walkBanner{min-height:110px;padding-block:14px}
+.onMap+.walkBanner .roomclock h2{font-size:29px;margin:4px 0}
+.onMap~.planbar{margin-bottom:12px;padding-block:10px}
+.onMap~.walkLatest{justify-content:flex-start;margin-bottom:12px}
+@media(max-width:740px){
+ .journeyHead.onMap{margin-bottom:10px}
+ .onMap+.walkBanner{padding:12px;gap:10px;margin-bottom:8px}
+ .onMap+.walkBanner .roomclock{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;width:100%}
+ .onMap+.walkBanner .roomclock h2{order:-1;font-size:22px;margin:0}
+ .onMap+.walkBanner .roomclock p,.onMap+.walkBanner .roomclock span{font-size:12px;gap:4px}
+ .onMap+.walkBanner .roomclock p{flex-basis:100%}
+ .onMap~.planbar .nextplan{display:none}
+ .onMap~.planbar{display:flex;justify-content:space-between;padding-block:7px}
+ .onMap~.planbar .planlinks{grid-row:auto}
+}
+

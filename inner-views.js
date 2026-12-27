@@ -22,7 +22,7 @@ actions.applyMode=key=>{
  modal.close();render();toast(observe?'已切换到观察视角':'已切换到上帝视角')
 };
 function currentExpression(r,p){
- const recent=isAuthor()?p.last:p.history.findLast(x=>visibleScene(x.l));
+ const recent=isAuthor()?p.last:p.history.findLast(x=>x.id!==x.l.ear&&visibleScene(x.l));
  return recent&&r.time-recent.l.time<=5?recent.surface:'平静'
 }
 function listenStrip(r,l,top){
@@ -41,7 +41,7 @@ actions.hearEvent=id=>{
  actions.readMoment=cid=>{
   journal={r,id:cid,tab:'心声',day:null,cursor:id,limit:12,source:id};showNotebook()
  };
- show('此刻的心声',`<div class="atEvent"><small>${esc(r.name)} · ${readableTime(l.time)}</small><h3>${esc(l.title)}</h3></div>
+ show('此刻的心声',`<div class="atEvent"><small>${esc(l.place||r.name)} · ${atMinute(worldMinutes(l))}</small><h3>${esc(l.title)}</h3></div>
  ${items}<p class="sub">只有亲历、目击或听到这件事的人才会留下心声。其他人只能观察到各自看见的动作与对白。</p>`,btn('完成','close','check','btn primary'),'medium soulCompare')
 };
 function revealVoice(row){
@@ -72,7 +72,7 @@ function growthHistory(p){
  }).join('');
  const recs=p.growth.slice(-8).reverse().map(rec=>{
   const labels=profiles[rec.index].split('|');
-  return `<article class="entry"><div class="logmeta"><time>${readableTime(rec.l.time)}</time><span>${esc(trim(rec.l.title,16))}</span></div>
+  return `<article class="entry"><div class="logmeta"><time>${atMinute(worldMinutes(rec.l))}</time><span>${esc(trim(rec.l.title,16))}</span></div>
   <h4>${personaAxes[rec.index]} · 更${labels[rec.step>0?1:0]}${hidden?'':'　'+rec.prev+' → '+rec.next}</h4>
   <p>${rec.reason}</p></article>`
  }).join('');
@@ -91,12 +91,12 @@ function insidePage(r,id,p){
  const row=arr[i],l=row?.l;
  const hereNow=i===arr.length-1;
  const when=row?`<div class="momentNav">${btn('','olderMoment','back','iconbtn','',`title="更早的心声" aria-label="更早的心声" ${i===0?'disabled':''}`)}
- <select data-change="soulCursor" aria-label="回看心声">${arr.slice().reverse().map((v,j)=>opt(v.l.id,(j===0?'最近 · ':'')+readableTime(v.l.time)+' · '+trim(v.l.title,24),l.id)).join('')}</select>
+ <select data-change="soulCursor" aria-label="回看心声">${arr.slice().reverse().map((v,j)=>opt(v.l.id,(j===0?'最近 · ':'')+atMinute(worldMinutes(v.l))+' · '+(v.l.ear===id?'只听清了半句':trim(v.l.title,24)),l.id)).join('')}</select>
  ${btn('','laterMoment','next','iconbtn','',`title="下一则心声" aria-label="下一则心声" ${hereNow?'disabled':''}`)}</div>`:'';
  const account=row?`<div class="soulFocus">${revealVoice(row)}${!l.inner?'<small class="legacyNote">根据旧版纪事回看</small>':''}</div>`:
  '<div class="noteempty">'+I('thought',26)+'<p>还没有留下心声。</p><small>让时间往前走一会儿，看看会遇见谁。</small></div>';
- const justNow=hereNow&&row&&r.time===l.time;
- return when+account+`<div class="soulHeading"><h3>${hereNow?'当前心境':'当时的心境'}</h3><span>${readableTime(hereNow?r.time:l.time)}</span></div>`+
+ const justNow=hereNow&&row&&worldMinutes(r)===worldMinutes(l);
+ return when+account+`<div class="soulHeading"><h3>${hereNow?'当前心境':'当时的心境'}</h3><span>${atMinute(worldMinutes(hereNow?r:l))}</span></div>`+
  mindScale(hereNow?p.mind:row.after,hereNow&&!justNow?null:row)+
  `<p class="soulHint">${!hideFeelings()&&(!hereNow||justNow)?'增减数字表示这件事带来的变化。':''}心情会随时间慢慢平复。</p>`+
  (hereNow?growthHistory(p):btn('回到此刻 · 查看成长','latestMoment','rise','link'))
@@ -113,14 +113,14 @@ changes.soulCursor=e=>{journal.cursor=e.value;showNotebook()};
 const visibleScene=l=>!l.kind&&!l.arc&&!l.sealed&&(!l.manual||!!l.crowd);
 function outsideMoves(r,l){
  const rows=innerIndex(r).events.get(l.id)||[];
- return rows.map(x=>x.gesture).join(' ')
+ return rows.filter(x=>x.id!==l.ear).map(x=>x.gesture).join(' ')
 }
 function outsideStory(r,l){
  // Only a first encounter's public opening and spoken lines are shown.
  // Never interpolate memory facts, alternate versions, private wishes or intent.
  const speech=l.body.slice(l.summary.length).match(/“[^”\n]{1,130}”/g)||[];
  const spoken=speech.slice(0,3).join('\n');
- return `<article class="entry publicEvent"><div class="logmeta"><time>${readableTime(l.time)}</time>${esc([l.na,l.nb,l.nc].filter(Boolean).join('、'))}</div>
+ return `<article class="entry publicEvent"><div class="logmeta"><time>${atMinute(worldMinutes(l))}</time>${esc([l.na,l.nb,l.nc].filter(Boolean).join('、'))}</div>
  <p>${esc(l.summary)}${spoken?'\n\n'+esc(spoken):''}</p><p class="outMoves">${esc(outsideMoves(r,l))}</p></article>`
 }
 function streetLog(r){
@@ -134,7 +134,7 @@ function streetLog(r){
 }
 function onlookerCard(id){
  const r=activeRoom();if(!r||!who(id))return;
- const rows=r.log.filter(l=>visibleScene(l)&&innerCast(l).includes(id)).slice(0,8);
+ const rows=r.log.filter(l=>visibleScene(l)&&l.ear!==id&&innerCast(l).includes(id)).slice(0,8);
  show('最近的言行',`<div class="membanner">${ava(who(id))}<div><h3>${esc(getLabel(id))}</h3><p>${esc(r.name)} · ${esc(currentExpression(r,psyche(r,id)))}</p></div></div>
  <div class="thread">${rows.map(l=>outsideStory(r,l)).join('')||'<p class="sub">还没有看见这个人的公开活动。</p>'}</div>`,btn('切换视角','viewMode','eye','btn soft'),'medium notebook')
 }

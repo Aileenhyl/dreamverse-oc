@@ -16,15 +16,15 @@ function participantStage(beat,id){
 }
 const planSymbol=o=>o.arc==='pledge'?'knot':'star';
 function impactRow(l){
- if(l.arc&&!l.delta)return `<div class="arcimpact">${I(l.b?'users':'user',15)}${esc([l.na,l.nb].filter(Boolean).join('、'))} · ${esc(l.stage==='vow'?'到期 '+readableTime(l.deadline):l.b?'两人知情':'仅本人记得这一步')}</div>`;
+ if(l.arc&&!l.delta)return `<div class="arcimpact">${I(l.b?'users':'user',15)}${esc([l.na,l.nb].filter(Boolean).join('、'))} · ${esc(l.stage==='vow'?'到期 '+atMinute(whenDue(l)):l.b?'两人知情':'仅本人记得这一步')}</div>`;
  if(hideFeelings()||!l.delta)return '';
  const back=l.kind==='distort'||l.reverse;
  return `<div class="consequence ${l.delta<0?'down':''}">${esc(back?l.nb:l.na)} 对 ${esc(back?l.na:l.nb)} 的信任 ${l.delta>0?'+':''}${l.delta} <span>现为 ${l.trust}</span></div>`
 }
 function planState(r,line){
- const o=line.origin,s=stageOf(line),t=o.deadline-r.time;
+ const o=line.origin,s=stageOf(line),t=whenDue(o)-worldMinutes(r);
  if(!finished(line)&&onHold(r,line))return '等待重逢';
- if(s==='vow')return t>0?'还剩 '+t+' 小时':'已经到期';
+ if(s==='vow')return t>0?'还剩 '+spanMinutes(t):'已经到期';
  if(s==='step'&&allyOf(line))return '尚未报喜';
  return planLabels[s]
 }
@@ -103,16 +103,20 @@ actions.linkPledge=id=>{
 function planMembers(f){
  return f.from?f.r.cast.filter(id=>incident(f.r,f.from)?.holders.has(id)):f.r.cast
 }
-function deadlineText(f){return '约定时间为 '+readableTime(f.r.time+1+Number(f.hours))}
+function deadlineText(f){return '约定时间为 '+readableTime(f.r.time+1+Number(f.hours),f.r.minute)}
 function renderPlanEditor(){
  const f=planEditor,r=f.r,isWish=f.type==='wish',members=planMembers(f);
+ if(r.map){
+  const eligible=members.filter(a=>canJoin(r,a)&&(isWish||members.some(b=>b!==a&&canMeet(r,a,b))));
+  if(eligible.length&&!eligible.includes(f.a)){f.a=eligible[0];if(isWish&&!f.wish)f.wish=who(f.a).goal||''}
+ }
  const linked=f.from?incident(r,f.from):null;
- const modes=[['auto','由角色决定'],['keep','按时兑现'],['miss','错过约定']];
- const desc=isWish?'心愿只写进本人的记忆。需要帮手时，你可以从这段心愿的进度中指定一位知情人。':'到期时，性格、精力和信任会影响选择。若有人离场，重逢时再处理逾期的约定。';
+ const modes=[['auto','由角色决定'],['keep',f.r.map?'如期到场则兑现':'按时兑现'],['miss','错过约定']];
+ const desc=isWish?'心愿只写进本人的记忆。需要帮手时，你可以从这段心愿的进度中指定一位知情人。':f.r.map?'请在同一地点许下约定，届时双方需回到这里。路途、作息或临时改道都可能让他们错过彼此。':'到期时，性格、精力和信任会影响选择。若有人离场，重逢时再处理逾期的约定。';
  const group=linked?`<div class="smallref">${I('flow',16)}缘起 · ${esc(linked.origin.title)}　仅可选择知情人</div>`:toggles(['约定','心愿'],isWish?'心愿':'约定','switchPlan');
  show('新建'+(isWish?'心愿':'约定'),`<form id="editor" class="planform">${group}
- <div class="${isWish?'singlefield':'two'}"><label class="field">${isWish?'谁的心愿':'承诺人'}<select name="a" data-change="planActor">${personOpts(members,f.a)}</select></label>
- ${isWish?'':`<label class="field">向谁承诺<select name="b">${personOpts(members.filter(cid=>cid!==f.a),f.b)}</select></label>`}</div>
+ <div class="${isWish?'singlefield':'two'}"><label class="field">${isWish?'谁的心愿':'承诺人'}<select name="a" data-change="planActor">${meetOptions(f.r,members,f.a)}</select></label>
+ ${isWish?'':`<label class="field">向谁承诺<select name="b">${meetOptions(f.r,members.filter(cid=>cid!==f.a),f.b,f.a)}</select></label>`}</div>
  ${field(isWish?'想做的事':'约定的内容','subject',{subject:f[f.type]},isWish?'例如，找回遗失的航海日志':'例如，日落前把修好的星图交还给对方',3,isWish?600:500,'required')}
  ${isWish?'':`<div class="two"><label class="field">多久后兑现<select data-change="planHours" name="hours">${[1,3,6,12,24,48,72,168].map(n=>opt(n,n<24?n+' 小时':n/24+' 天',Number(f.hours))).join('')}</select></label><label class="field">到期结果<select name="plan">${modes.map(([k,v])=>opt(k,v,f.plan)).join('')}</select></label></div>
  <div class="timerline">${I('clock',17)}<span id="dueTime">${deadlineText(f)}</span></div>`}
@@ -132,7 +136,7 @@ changes.planActor=e=>{
   f.wish=who(f.a).goal||'';$('[name=subject]',modal).value=f.wish
  }else{
   const sel=$('[name=b]',modal);
-  sel.innerHTML=personOpts(planMembers(f).filter(id=>id!==e.value),sel.value)
+  sel.innerHTML=meetOptions(f.r,planMembers(f).filter(id=>id!==e.value),sel.value,e.value)
  }
 };
 changes.planHours=e=>{planEditor.hours=Number(e.value);$('#dueTime').textContent=deadlineText(planEditor)};
@@ -140,12 +144,13 @@ actions.createPlan=()=>{
  const f=formVals();if(!f)return;
  const {r,type,from}=planEditor;
  if(r!==activeRoom()||!f.subject)return toast('请填写内容');
+ if(r.map&&(!f.a||(type==='pledge'&&!f.b)||!canMeet(r,f.a,type==='wish'?'':f.b)))return toast(type==='wish'?'请先选择一位清醒的角色。':'请先让两位清醒的角色在同一地点碰面。');
  const l=type==='wish'?startWish(r,f.a,f.subject):openPledge(r,f.a,f.b,f.subject,Number(f.hours),f.plan,from);
  if(!l)return toast('请检查参与者，或查看已有的同一件事');
  completedMemory(l)
 };
 function planControls(r,line){
- const o=line.origin,s=stageOf(line),remaining=o.deadline-r.time;
+ const o=line.origin,s=stageOf(line),remaining=whenDue(o)-worldMinutes(r);
  const move=(text,stage)=>btn(text,'arcMove','spark','btn primary',stage);
  if(finished(line))return ['这段经历已写进当事人的记忆。',''];
  if(onHold(r,line))return ['当事人离场，等他们回到空间后再继续。',''];
@@ -153,7 +158,7 @@ function planControls(r,line){
  if(s==='missed')return ['补上承诺能挽回部分信任，失约的记忆仍然保留。',move('弥补失约 · 1 小时','mended')];
  if(s==='set')return ['接下来将遇到第一个难题。',move('继续追寻 · 1 小时','blocked')];
  if(s==='blocked'){
-  const friends=r.cast.filter(id=>id!==o.a);
+  const friends=r.cast.filter(id=>id!==o.a&&canMeet(r,o.a,id));
   return [`<label class="field">如何继续<select id="helpChoice">${opt('','独自想办法','')}${friends.map(id=>opt(id,'向'+getLabel(id)+'求助')).join('')}</select></label><p class="planhint sub">只有被选中的帮手会知道这份心愿。</p>`,move('继续 · 1 小时','choose')]
  }
  if(s==='aid')return ['下一步由本人独自完成，帮手要等收到消息才知道结果。',move('尝试突破 · 1 小时','step')];
@@ -161,8 +166,8 @@ function planControls(r,line){
  return ['','']
 }
 function deadlineTextFor(r,o){
- const left=o.deadline-r.time;
- return left>0?'将连续模拟 '+left+' 小时，直到 '+readableTime(o.deadline)+'。期间其他角色也会活动。':'时间已过，两人将在下次行动时谈起这次失约。'
+ const left=whenDue(o)-worldMinutes(r);
+ return left>0?'将连续模拟 '+spanMinutes(left)+'，直到 '+atMinute(whenDue(o))+'。期间其他角色也会活动。':'时间已过，两人将在下次行动时谈起这次失约。'
 }
 let currentArc;
 actions.planInfo=id=>{
@@ -171,7 +176,7 @@ actions.planInfo=id=>{
  const o=line.origin,last=lastBeat(line),[hint,action]=planControls(r,line);
  const people=[...line.holders.keys()].filter(who);
  const prev=o.related&&incident(r,o.related);
- const chain=`<div class="planhistory">${line.events.slice().reverse().map(e=>`<article class="entry"><div class="logmeta"><time>${readableTime(e.time)}</time><span class="tag">${stageNames[e.stage]}</span></div><p>${esc(e.body)}</p>${e.delta?impactRow(e):''}</article>`).join('')}</div>`;
+ const chain=`<div class="planhistory">${line.events.slice().reverse().map(e=>`<article class="entry"><div class="logmeta"><time>${atMinute(worldMinutes(e))}</time><span class="tag">${stageNames[e.stage]}</span></div><p>${esc(e.body)}</p>${e.delta?impactRow(e):''}</article>`).join('')}</div>`;
  const archiveId=w.stories.find(s=>s.arcEnd===last.id)?.id;
  const collection=archiveId?btn('已存入故事集','read','book','link',archiveId):btn('整段存为番外','arcSave','bookmark','link');
  const title=o.arc==='wish'?'心愿进度':'约定进度';
@@ -180,7 +185,7 @@ actions.planInfo=id=>{
   const k=line.holders.get(cid),beat=line.events.find(v=>v.id===k.evidence);
   return `<div class="miniKnown">${ava(who(cid))}<span>${esc(getLabel(cid))}</span><small>${participantStage(beat,cid)}</small></div>`
  }).join('');
- show(title,`<div class="vowbanner"><div><span>${esc(planState(r,line))}</span><h3>${esc(o.subject)}</h3>${o.deadline?'<p>'+readableTime(o.deadline)+'</p>':''}</div></div>
+ show(title,`<div class="vowbanner"><div><span>${esc(planState(r,line))}</span><h3>${esc(o.subject)}</h3>${o.deadline?'<p>'+atMinute(whenDue(o))+'</p>':''}</div></div>
  <div class="planKnows">${known}</div><div class="arcnext">${hint}</div>
  <div class="formbar arcform"><b>事情的经过</b>${collection}</div>${related}${chain}`,
  btn('全部','plans','','btn')+(people.length?btn('带入演绎','arcWrite','feather','btn soft'):'')+action,'medium planbox arcbox')
@@ -194,18 +199,18 @@ actions.arcMove=stage=>{
 actions.untilDue=id=>{
  const r=activeRoom(),l=incident(r,id);
  if(!l||stageOf(l)!=='vow'||onHold(r,l))return;
- const n=Math.max(1,l.origin.deadline-r.time);
- if(n>168)return toast('请检查约定时间');
- modal.close();pauseClock(false);moveTime(n);
+ const n=Math.max(10,whenDue(l.origin)-worldMinutes(r));
+ if(n>168*60)return toast('请检查约定时间');
+ modal.close();pauseClock(false);advanceClock(n,{exact:true});
  const active=incident(r,id);
- actions.planInfo(id);toast('已推进 '+n+' 小时 · '+planState(r,active))
+ actions.planInfo(id);toast('已推进 '+spanMinutes(n)+' · '+planState(r,active))
 };
 actions.arcSave=()=>{
  const {r,line}=currentArc,last=lastBeat(line);
  if(r!==activeRoom()||w.stories.some(s=>s.arcEnd===last.id))return;
  const o=line.origin,cast=[...line.holders.keys()].filter(who);
  const title=trim(o.subject,45)+' · '+planType(o);
- const body=line.events.map(e=>readableTime(e.time)+'　'+e.title+'\n\n'+e.body).join('\n\n');
+ const body=line.events.map(e=>atMinute(worldMinutes(e))+'　'+e.title+'\n\n'+e.body).join('\n\n');
  const s={id:uid(),title,cast,names:cast.map(id=>getLabel(id)),body,spaceId:r.id,originId:o.id,arcEnd:last.id,event:o.subject,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  w.stories.unshift(s);save();render();actions.planInfo(o.id);toast('已把截至此刻的经过存进故事集')
 };

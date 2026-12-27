@@ -133,8 +133,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.3 · 心声</h3>
- <p class="sub">在「自由空间」点头像读心声、回看每次感受与性格变化。世界右上角可切换到观察视角，只看言行。性格倾向与成长方式在「角色档案」里编辑。</p>
+ <h3 class="labelhead">造梦纪 V3.4 · 足迹</h3>
+ <p class="sub">在「自由空间」选择地图、查看纪事或跟随一位角色。旧空间可直接启用地图。角色会根据「角色档案」里的生活习惯出行，只有相遇才能交谈。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));
 actions.font=k=>{state.font=({'标准':18,'大字':20,'特大':22})[k];applyPrefs();savePrefs();actions.prefs()};
 changes.reduce=e=>{state.reduce=e.checked;applyPrefs();savePrefs()};

@@ -33,7 +33,7 @@ function studioChoice(d){
   const l=db.events.get(e.id),o=l.origin;
   if(seen.has(o.id))continue;
   seen.add(o.id);
-  if(choices.length<70||d.memoryRef===o.id)choices.push(opt(o.id,readableTime(o.time)+' · '+trim(eventName(o),24),d.memoryRef))
+  if(choices.length<70||d.memoryRef===o.id)choices.push(opt(o.id,atMinute(worldMinutes(o))+' · '+trim(eventName(o),24),d.memoryRef))
  }
  const title=recall?trim(eventName(recall.line.origin),16):'最近相关事件';
  const option=`<select aria-label="回忆哪件事" data-change="memoryRef">${opt('','自动 · '+(!d.memoryRef?title:'最近相关事件'),d.memoryRef||'')}${choices.join('')}</select>`;
@@ -89,7 +89,7 @@ function memoryPassage(mem){
  }
  if(rumor){
   const p=rumor.c.name,k=rumor.k;
-  const thought=p+'又想起从'+getLabel(k.source)+'那里听来的说法。'+trim(k.statement,160)+'如果这是真的呢？';
+  const thought=k.mode==='fragment'?p+'想起那句没能听全的话。'+k.statement:p+'又想起从'+getLabel(k.source)+'那里听来的说法。'+trim(k.statement,160)+'如果这是真的呢？';
   if(out.length)return thought+'\n\n'+stranger+'对这段插曲一无所知，见'+p+'迟迟没动，便回头招了招手。'+p+'没有当众问出口，决定另找个机会去核实。';
   if(sure){
    const q=sure.c.name;

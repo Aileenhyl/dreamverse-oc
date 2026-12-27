@@ -1,0 +1,139 @@
+/* The map is laid out separately from the log. Place symbols and portraits retain
+   their sizes while the route network stretches with the available width. */
+.atAtlas{display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,27vw,380px);gap:18px;align-items:start}
+.atAtlas>.panel{padding:0}
+.atCanvas{--atTint:#c8adff;--atShade:#3d305c;overflow:hidden}
+.atTone-island,.atTone-city{--atTint:#9eddee;--atShade:#22445b}
+.atTone-campus,.atTone-east{--atTint:#a9e1d4;--atShade:#264354}
+.atTone-palace{--atTint:#f5c7b7;--atShade:#4c3449}
+.atTone-waste{--atTint:#e9c28c;--atShade:#473b39}
+.atTone-future{--atTint:#aaaaff;--atShade:#2e2c68}
+.atHeader,.atTools,.atTools label,.atKicker,.atName,.atMeta,.atMeta span,.atSubtitle,.atButtons,.atTrips,.atTrips b,.atTrace,.atEdge,.atEdge label,.atPass,.atPass label,.atOrderTitle{display:flex;align-items:center}
+.atHeader,.atTools,.atName,.atSubtitle{justify-content:space-between;gap:10px}
+.atHeader,.atTools{min-height:56px;padding:10px 21px;flex-wrap:wrap}
+.atHeader{border-bottom:1px solid var(--line)}
+.atHeader h3{font-size:17px;font-family:var(--serif);letter-spacing:.05em}
+.atHeader h3 small{font:13px system-ui;color:var(--muted);letter-spacing:0;margin-left:13px}
+.atTools{border-top:1px solid var(--line);font-size:14px;gap:8px;color:#d5cfeb}
+.atTools label{gap:8px;white-space:nowrap}
+.atTools svg{color:var(--lilac)}
+.atTools select{width:145px;text-overflow:ellipsis;margin:0 0 0 4px;padding:6px 28px 6px 10px;font-size:14px;background-position:right 7px center}
+.atHelp{font-size:13px;color:var(--muted)}
+.atScroll{position:relative;max-height:650px;overflow:auto;scrollbar-width:thin;scrollbar-color:#766f97 transparent}
+.atGraph{position:relative;isolation:isolate;overflow:hidden;height:calc(clamp(142px,12.2vw,186px)*var(--at-rows));background:radial-gradient(ellipse 60% 90% at 42% 46%,var(--atShade),transparent),linear-gradient(150deg,#10162b,#171830 58%,#161226)}
+.atLand,.atVista,.atRoads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atLand{color:var(--atTint)}
+.atVista{opacity:.25;object-position:center 49%;mask-image:linear-gradient(#0007,#0004 51%,#000 100%)}
+.atCompass{position:absolute;top:14px;right:14px;width:45px;color:#f8dbabb0}
+.atFar,.atNear,.atDone,.atNext{stroke-linecap:round;stroke:var(--atTint);fill:none}
+.atFar{stroke-opacity:.49;stroke-width:1.4;stroke-dasharray:2 5}
+.atNear{stroke-opacity:.62;stroke-width:1.5}
+.atDone,.atNext{stroke:#f8d3a3;stroke-width:2.2}
+.atNext{stroke-dasharray:5 6}
+.atNode{position:absolute;translate:-50% -50%;width:min(29%,145px);height:42px;border-radius:14px;gap:0;color:var(--atTint)}
+.atSigil{position:relative;width:42px;height:42px;display:grid;place-items:center;flex:none;background:linear-gradient(130deg,var(--atShade),#222144);border:1px solid var(--atTint);border-radius:50%;box-shadow:0 0 0 4px #17182ca8,0 2px 12px #110d24cc;transition:box-shadow .18s,background .18s}
+.atSigil:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff25;border-radius:50%}
+.atNode.dormant:not(.selected){color:#a5a6c0}
+.atNode.dormant:not(.selected) .atSigil{background:#1a1b2e;border:1px dashed #b2b8d7}
+.atNode.dormant:not(.selected) .atLabel{color:#b3b2c6}
+.atNode.selected,.atNode:hover,.atNode:focus-visible{z-index:1}
+.atNode.selected .atSigil,.atNode:hover .atSigil,.atNode:focus-visible .atSigil{color:#38283b;background:linear-gradient(150deg,#fff4ce,#ecbd86);border-color:#ffe1ad;box-shadow:0 0 0 3px #665473,0 0 0 4px #ffdfa570,0 0 23px #ffd59777}
+.atNode.occupied:not(.selected) .atSigil{background:linear-gradient(125deg,#7d69ad,#4c4489);color:#fff}
+.atSigil i{position:absolute;right:-6px;top:-4px;width:19px;height:19px;background:#252541;border-radius:50%;color:#e3dbff;display:grid;place-items:center;border:1px solid #9d98bd}
+.atLabel{position:absolute;top:calc(100% + 7px);max-width:100%;font-size:14px;line-height:1.5;letter-spacing:.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f6f3ff;background:#12132ad9;border:1px solid #9b91c13b;border-radius:8px;padding:2px 10px;box-shadow:0 2px 8px #1313214f}
+.atNode.selected .atLabel{color:#ffe5b9;background:#36283d;border-color:#d8b89077}
+.atPile{display:flex;position:absolute;bottom:calc(100% + 3px);filter:drop-shadow(0 3px 4px #05091599)}
+.atPile .avatar,.atPile b{width:27px;height:27px;border:1.6px solid #f2d3a3;border-radius:50%}
+.atPile>*+*,.atPile .avatar+.avatar{margin-left:-7px}
+.atPile b{font-weight:500;font-size:12px;background:#33284b;color:#fff1db;display:grid;place-items:center}
+.atTrips,.atTrace{overflow:auto;scrollbar-width:thin;scrollbar-color:#787296 transparent}
+.atTrips{padding:12px 20px;gap:10px;border-top:1px solid var(--line)}
+.atTrips b{gap:6px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--gold)}
+.atTrip{border-radius:24px;padding:4px 12px 4px 4px;border:1px solid var(--line);flex:none;font-size:13px;max-width:95%;color:#e3dff3}
+.atTrip .avatar,.atPass .avatar{width:26px;height:26px}
+.atTrip span,.atTrace span,.atNeighbors span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atTrip time,.atTrace small{color:#bfbecd;white-space:nowrap}
+.atTrace{padding:0 20px 14px;color:var(--muted);font-size:13px;gap:26px}
+.atTrace button{position:relative;display:grid;gap:1px;font-size:13px;color:var(--gold);min-width:max-content;text-align:left;padding:3px;border-radius:6px}
+.atTrace button:hover,.atTrip:hover,.atNeighbors button:hover,.atPerson:hover:not(:disabled){background:#b0a0eb12}
+.atTrace button+button:before{content:"→";position:absolute;left:-20px;top:10px;color:var(--muted)}
+.atTrace small{font-size:12px}
+.atAside{min-width:0;max-height:min(82dvh,660px);overflow:auto;scrollbar-width:thin;scrollbar-color:#787296 transparent}
+.atAside .atPlace{padding:20px 22px}
+.atPlace{overflow-wrap:anywhere}
+.atKicker,.atMeta,.atMeta span{gap:6px;font-size:13px}
+.atKicker{color:var(--lilac);line-height:1.7}
+.atName{margin:5px 0 7px}
+.atName h3,.atOrderTitle{font:600 23px/1.5 var(--serif);letter-spacing:.04em}
+.atMeta{color:#9edfd7;flex-wrap:wrap;gap:7px 15px}
+.atMeta .shut,.atMeta span+span{color:#debc98}
+.atPlace p{font-size:14px;line-height:1.8;color:#d0cde2;margin:11px 0}
+.atPlace p.atRule{font-size:13px;color:var(--gold);display:flex;gap:6px}
+.atRule svg{margin-top:4px}
+.atButtons{gap:10px 18px;flex-wrap:wrap;margin-top:15px}
+.atButtons .btn{padding-inline:11px}
+.atSubtitle{border-top:1px solid var(--line);padding-top:15px;margin:16px 0 6px;font-size:15px}
+.atSubtitle small,.atNeighbors small,.atPerson small,.atPlace p.atQuiet{color:var(--muted);font-size:13px}
+.atPerson{justify-content:flex-start;width:100%;padding:9px 5px;gap:9px;text-align:left;font-size:14px;border-radius:9px}
+.atPerson span{min-width:0;flex:1;overflow-wrap:anywhere}
+.atPerson small{display:block}
+.atPerson em,.atPerson>svg{color:var(--lilac);font-size:13px;font-style:normal}
+.atPerson em+svg{margin-left:-7px}
+.atPerson .avatar{width:35px;height:35px}
+.atNeighbors{display:grid;gap:3px}
+.atNeighbors button{font-size:14px;border-radius:8px;justify-content:flex-start;width:100%;text-align:left;padding:6px;color:#dad8eb;min-width:0}
+.atNeighbors span{flex:1}
+.atNeighbors svg{color:var(--lilac)}
+.atOrderTitle{gap:8px;color:var(--gold);overflow-wrap:anywhere}
+.atEditor h3{font:600 16px system-ui;color:#eee9ff;margin:17px 0 7px}
+.atGuide{color:var(--muted);font-size:13px;line-height:1.65;margin:2px 0 13px}
+.atEditor .two+.atGuide{margin-top:-6px}
+.atEdges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.atEdge{gap:4px;padding:6px 7px 6px 11px;border:1px solid var(--line);border-radius:10px}
+.atEdge:has(:checked){border-color:#b39eff62;background:#b09eeb0c}
+.atEdge label{gap:7px;font-size:14px;cursor:pointer;flex:1;min-width:0;overflow-wrap:anywhere}
+.atEdge input,.atPass input{margin:0;flex:none;width:16px;height:16px;accent-color:#a486fa}
+.atEdge select{margin:0;width:100px;flex:none;padding:6px 22px 6px 10px;background-position:right 6px center;font-size:14px}
+.atEdge select:disabled{opacity:.43}
+.atPass{gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.atPass label{gap:7px;padding:5px 10px 5px 7px;border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow-wrap:anywhere;font-size:14px;max-width:100%}
+.atEditor .atSwap{margin-top:16px}
+@media(max-width:1100px){
+ .atAtlas{gap:12px}.atAside .atPlace{padding:16px}
+ .atNode{width:29%}.atHeader,.atTools{padding-inline:15px}.atCompass{width:36px;right:8px;top:9px}
+}
+@media(max-width:899px){
+ .atAtlas{display:block}.atAside{display:none}.atScroll{max-height:66dvh}
+}
+@media(max-width:630px){
+ .atEdges{grid-template-columns:1fr}
+ .atGraph{height:calc(129px*var(--at-rows))}
+ .atNode,.atSigil{height:36px}.atSigil{width:36px}
+ .atSigil>svg{width:17px;height:17px}
+ .atSigil i{width:16px;height:16px}
+ .atPile .avatar,.atPile b{width:23px;height:23px}
+ .atLabel{font-size:13px;top:calc(100% + 6px);letter-spacing:0;padding:2px 5px}
+ .atNode{width:29.8%}
+ .atHeader,.atTools{min-height:49px;padding:8px 13px}
+ .atHeader h3{font-size:16px;letter-spacing:0}
+ .atTools,.atTools select,.atTools .link,.atHeader .link{font-size:13px}
+ .atHeader .link,.atTools label{gap:4px}
+ .atTools select{width:110px}
+ .atTools .link{gap:4px}
+ .atCompass{width:26px;right:6px;top:7px}
+ .atTrips{padding:9px 12px}
+ .atTrace{padding:0 13px 12px}
+ .atModal .atEditor .field input[type=time]{padding-inline:5px}
+}
+@media(max-width:440px){
+ .atHelp{display:none}.atTools .link svg{display:none}
+ .atHeader h3 small{margin-left:7px;font-size:12px}
+ .atTools select{width:103px}
+ .atNeighbors button{padding-block:9px}
+ .atTrip{max-width:90%}
+}
+@media(max-width:355px){
+ .atTools,.atHeader{padding-inline:10px}.atTools label>svg,.atHeader .link svg{display:none}
+ .atPile .avatar,.atPile b{width:21px;height:21px}.atLabel{font-size:12px}
+ .atTools select{width:94px}
+}
