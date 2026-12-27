@@ -1,0 +1,79 @@
+.simcontrols:has(+.planbar){margin-bottom:0;border-radius:15px 15px 0 0;border-bottom:0}
+.planbar{border-radius:0 0 15px 15px;display:flex;align-items:center;gap:18px;padding:13px 20px;margin-bottom:20px;background:linear-gradient(100deg,#262343,#191933 60%,#1c1b38)}
+.plansummary,.nextplan,.planlinks,.planrow,.planportraits,.timerline,.arcimpact,.miniKnown,.personArcs>div,.smallref,.planKnows,.vowbanner,.wishidea{display:flex;align-items:center}
+.plansummary,.planlinks{flex:none;gap:12px}.plansummary i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--gold);background:#ecba7315;border:1px solid #ffd5a52e}
+.plansummary>div{display:flex;align-items:center;gap:8px}.plansummary strong{font-size:16px;font-weight:600}.plansummary:hover strong,.nextplan:hover b{color:white}
+.nextplan{justify-content:flex-start;text-align:left;min-width:0;gap:12px;flex:1;border-left:1px solid #aba4d734;padding-left:18px}
+.nextplan span,.nextplan b{line-height:1.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nextplan b{font-size:15px;color:#d7d8f3;font-weight:400}
+.nextplan span{font-size:14px;color:var(--gold);max-width:47%;flex:none}
+.planhint.sub{font-size:14px;margin-bottom:0;line-height:1.75}
+.planbox .mbody{overflow-wrap:anywhere}
+.vowbanner{border:1px solid #b9a8ff42;background:linear-gradient(90deg,#10122f98,#0e123246 60%,transparent),url("art/vows.webp") 68% 51%/cover;border-radius:14px;min-height:152px;padding:20px 26px;}
+.vowbanner>div{width:67%;text-shadow:0 1px 5px #050521}
+.vowbanner h3{font-family:var(--serif);font-size:25px;line-height:1.6;margin:4px 0 3px}
+.vowbanner span,.smallref,.timerline{font-size:14px;color:var(--gold);gap:7px}
+.vowbanner p{font-size:14px;color:#e0ddfa}
+.plantabs{margin:18px 0 6px}.planrow,.wishidea{justify-content:start;width:100%;text-align:left;gap:13px;padding:16px 2px;border-bottom:1px solid var(--line)}
+.planrow:hover strong,.wishidea:hover b{color:var(--lilac)}
+.planrow>div:nth-child(2),.wishidea>div{flex:1;min-width:0}.planrow strong,.wishidea b{display:block;font-weight:500;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.planrow small,.wishidea small{font-size:14px;color:var(--muted);line-height:1.7;display:block}
+.planportraits{width:63px;flex:none;justify-content:center}
+.planportraits .avatar{width:38px;height:38px;border:2px solid #1b1c35}
+.planportraits .avatar + .avatar{margin-left:-12px}
+.wishidea{padding:12px 15px;border:1px solid #af91ff40;border-radius:12px;margin-top:16px;background:#b193fa09}
+.wishidea svg,.wishidea small{color:var(--lilac)}
+.planCheck{margin-top:24px;font-size:15px;gap:10px}
+.planform>.toggles,.planform .smallref,.planform .singlefield{margin-bottom:17px}
+.planform .smallref{background:#b78de419;border-radius:10px;padding:12px}
+.arcimpact{margin-top:10px;font-size:14px;color:#b5d5e7;gap:7px}
+.arcbtn{font-size:14px}.arcbtn svg:last-child{transform:none}
+.planKnows{flex-wrap:wrap;gap:13px 24px;margin:18px 0}
+.miniKnown{gap:8px;font-size:15px}.miniKnown .avatar{width:34px;height:34px}
+.miniKnown small{color:var(--lilac);font-size:14px}
+.arcnext{background:#9d93f411;border-radius:10px;line-height:1.7;padding:13px 16px;color:#d6d4ec;font-size:15px}
+.arcnext .field{margin-bottom:0}
+.arcform{margin:20px 0 12px}.arcform b{font-weight:600}
+.planhistory .entry p{line-height:1.8;font-size:16px;margin-top:10px}
+.planhistory .entry{padding-bottom:22px}
+.planhistory .entry:last-child{padding-bottom:0}
+.personArcs{margin:20px 0}.personArcs>div{gap:10px;padding:13px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.personArcs small,.personArcs svg{color:var(--lilac);flex:none}.personArcs small{margin-left:auto;font-size:14px}
+.linkPledge{margin-top:13px}
+@media(max-width:850px){
+ .planbar{padding:12px 15px;gap:12px}.nextplan{gap:8px;padding-left:12px}.planlinks{gap:10px}
+}
+@media(max-width:760px){
+ .planbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px 13px 11px;margin-bottom:14px}
+ .nextplan{grid-area:2 / 1 / span 1 / span 2;border:0;padding:0 1px}
+ .nextplan b,.nextplan span{font-size:14px}
+ .plansummary{justify-content:start;gap:7px}.plansummary i{width:27px;height:27px}.plansummary svg{width:17px}
+ .plansummary strong{font-size:15px}.plansummary>div{gap:5px}
+ .planlinks .btn{padding:6px 10px;gap:4px;min-height:33px}
+ .roster{scrollbar-width:thin;scrollbar-color:#877dc269 transparent}
+ .vowbanner{min-height:124px;padding:13px 17px}
+ .vowbanner h3{font-size:21px}
+ .planbox .mfoot{flex-wrap:wrap}
+ .planbox .mfoot .btn{padding:8px 11px}
+ .planrow{gap:10px}.planportraits{width:48px}.planportraits .avatar{width:32px;height:32px}
+ .planrow .tag{padding:3px 6px}
+ .arcbox .mfoot .btn svg{display:none}
+}
+@media(max-width:500px){
+ .planbox .mfoot{gap:6px}
+ .planbox .mfoot .btn{font-size:14px;padding:8px}
+ .plantabs .option{font-size:14px;padding:8px 12px}
+ .planrow strong{font-size:15px}.planrow small{font-size:13px}
+ .vowbanner h3{font-size:20px}
+ .planKnows{gap:9px 18px}
+ .planhint.sub{margin-top:7px}
+ .planbox .mfoot .btn.primary{margin-left:auto}
+}
+@media(max-width:365px){
+ .plansummary i,.planlinks svg{display:none}
+ .planlinks .btn{padding-inline:8px}
+ .planbox .mfoot .btn{font-size:13px;padding:7px 6px}.planbox .mfoot svg{display:none}
+ .planbox .mfoot{padding-inline:10px}
+ .plantabs .option{padding:7px 10px}
+}
+.planCheck+.planCheck{margin-top:13px}.planCheck input{flex:none}

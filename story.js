@@ -1,0 +1,276 @@
+'use strict';
+let aiWorker,aiWorld,aiNote='',aiPartial='',aiBusy=false,aiTimer,aiInfo='';
+const moods=['自然','温馨','浪漫','悬疑','冒险','伤感','轻喜剧'];
+const lengths=['短篇','中篇','长篇'];
+const modes=['快速演绎','本机 AI'];
+
+const opts=(names,chosen)=>names.map(o=>`<option ${o===chosen?'selected':''}>${esc(o)}</option>`).join('');
+function initDraft(cast,story){
+ return {memorySpace:story?.spaceId||'',memoryRef:story?.originId||'',auto:!w.chars.length,cast:cast||w.chars.slice(0,2).map(c=>c.id),event:story?'':(!cast&&w.id==='sky'?scenes[0].prompt:''),mood:story?.mood||'自然',length:'中篇',mode:modes[0],title:'',body:'',parent:story?.id||'',engine:'',savedId:'',generatedEvent:''}
+}
+const getDraft=()=>w.draft||(w.draft=initDraft());
+const parentStory=d=>w.stories.find(s=>s.id===d.parent);
+const castOf=d=>d.cast.map(who).filter(Boolean);
+const chosenRels=d=>w.rels.filter(r=>d.cast.includes(r.a)&&d.cast.includes(r.b));
+function studio(){
+ const d=getDraft(),past=parentStory(d),working=aiBusy&&w.id===aiWorld;
+ const h=innerTitle('剧情演绎',btn('新建演绎','resetDraft','plus','btn soft','',''+(working?'disabled':'')));
+ if(!w.chars.length)return innerTitle('剧情演绎')+empty('users','先给这个世界添加一位角色。',btn('创建角色','editChar','plus','btn primary'));
+ d.cast=d.cast.filter(who);
+ if(!d.cast.length&&!d.body&&d.auto){d.cast=w.chars.slice(0,2).map(c=>c.id);delete d.auto;}
+ return h+`<div class="workbench">
+ <div class="panel composer">
+ <fieldset ${working?'disabled':''}>
+ <div class="formbar"><h3>选择角色 <span class="count" id="chosenCount">${d.cast.length}</span></h3>${btn(d.cast.length===w.chars.length?'清空':'全选','allActors','','link')}</div>
+ <div class="caststrip">${actorChoices(d)}</div>
+ <div id="memoryContext">${studioChoice(d)}</div>
+ ${past?`<div class="context"><span id="pastNotice">${esc(parentNotice(d))}</span>${ib('移除前情','clearParent','close')}</div>`:''}
+ <div class="formbar"><label for="event">事件描述</label><div class="row">${btn('灵感库','ideas','book','link')}${btn('随机','inspire','dice','link')}</div></div>
+ <textarea id="event" rows="4" data-input="event" maxlength="1500" placeholder="发生了什么？写下相遇的地点、冲突，或一句想让角色说的话…">${esc(d.event)}</textarea>
+ <div class="two"><label class="field">氛围<select data-change="mood">${opts(moods,d.mood)}</select></label>
+ <label class="field">篇幅<select data-change="length">${opts(lengths,d.length)}</select></label></div>
+ <div class="modelopts">${toggles(modes,d.mode,'mode')}${btn('复制提示词','promptCopy','copy','link')}</div>
+ <p class="enginehelp">${d.mode===modes[1]?'首次运行需联网下载约 1.2 GB 模型，建议使用支持 WebGPU 的电脑。角色设定在本机处理。':'结合角色、关系与内置桥段快速成篇。自定义复杂情节可切换到本机 AI。'}</p>
+ </fieldset>
+ ${working?btn('停止生成','stopGen','close','btn widebtn'):btn(d.body?'重新演绎':'生成剧情','generate','spark','btn primary widebtn')}
+ </div>
+ <div class="panel paper" id="paper">${paper(d)}</div></div>`
+}
+function actorChoices(d){
+ return w.chars.map(c=>`<button class="actor ${d.cast.includes(c.id)?'selected':''}" data-act="actor" data-id="${c.id}" aria-pressed="${d.cast.includes(c.id)}">${ava(c)}<span>${esc(c.name)}</span>${d.cast.includes(c.id)?'<i>'+(d.cast.indexOf(c.id)+1)+'</i>':''}</button>`).join('')
+}
+function paper(d){
+ if(aiBusy&&w.id===aiWorld)return `<div class="working"><div class="loading"></div><p id="aiNote">${esc(aiNote)}</p></div><div id="aiPartial" class="prose">${esc(aiPartial)}</div>`;
+ return (aiInfo?'<p class="errorinfo">'+esc(aiInfo)+'</p>':'')+(d.body?`
+ <div class="paperhead"><span class="tag">${esc(d.engine||'草稿')}</span><div class="row">${ib('编辑正文','editDraft','edit')}${ib('复制故事','copyDraft','copy')}</div></div>
+ <h2>${esc(d.title)}</h2><div class="prose">${esc(d.body)}</div>
+ <div class="actfoot">${d.savedId&&w.stories.some(s=>s.id===d.savedId)?btn('已收入故事集','read','book','btn soft',d.savedId):btn('存为番外','keep','bookmark','btn','side')+btn('写入正史','keep','book','btn primary','canon')}</div>`:
+ `<div class="paperblank"><img src="art/mark.svg" alt=""><h2>故事从这里开始</h2><p>选择出场角色，写下事件，看看他们会如何回应。</p>${btn('手动写入故事','editDraft','edit','link')}</div>`)
+}
+function refreshPaper(){if(page==='studio'&&$('#paper')){$('#paper').innerHTML=paper(getDraft());let button=$('[data-act="generate"]');if(button)button.innerHTML=I('spark')+(getDraft().body?'重新演绎':'生成剧情')}}
+function editDraft(cb){
+ if(aiBusy){toast('请先停止当前演绎');return}let d=getDraft();cb(d);save()
+}
+function newDraft(cast,story,settings={}){
+ const replace=()=>{aiInfo='';w.draft=Object.assign(initDraft(cast,story),settings);save();navigate('studio')};
+ if(aiBusy){toast('请先停止当前演绎');return}
+ if(w.draft&&(w.draft.body&&!w.draft.savedId||w.draft.event&&!w.draft.body&&w.draft.event!==scenes[0].prompt))return confirmDo('开始新的演绎？','当前草稿会被替换，故事集中的内容不受影响。',replace,'开始新演绎');
+ replace()
+}
+actions.resetDraft=()=>newDraft([]);
+actions.actChar=id=>newDraft([id]);
+actions.clearParent=()=>editDraft(d=>{d.parent='';render()});
+actions.actor=id=>editDraft(d=>{
+ if(d.cast.includes(id))d.cast=d.cast.filter(v=>v!==id);else d.cast.push(id);
+ $('.caststrip').innerHTML=actorChoices(d);refreshRecall();$('#chosenCount').textContent=d.cast.length;$('[data-act="allActors"]').textContent=d.cast.length===w.chars.length?'清空':'全选'
+});
+actions.allActors=()=>editDraft(d=>{d.cast=d.cast.length===w.chars.length?[]:w.chars.map(c=>c.id);$('.caststrip').innerHTML=actorChoices(d);refreshRecall();$('#chosenCount').textContent=d.cast.length;$('[data-act="allActors"]').textContent=d.cast.length?'清空':'全选'});
+inputs.event=e=>editDraft(d=>d.event=e.value);
+for(const key of ['mood','length'])changes[key]=e=>editDraft(d=>d[key]=e.value);
+actions.mode=v=>editDraft(d=>{d.mode=v;aiInfo='';render()});
+const soloPrompts=['醒来后，发现口袋里多了一张陌生车票，目的地是自己的故乡。','第一次独自走进禁地，脚下的影子却停在了门外。','生日这天，决定给十年后的自己留下一段话。','一场大雨过后，在回家的路上捡到了一本写满自己名字的日记。'];
+actions.ideas=()=>{
+ let list=getDraft().cast.length===1?soloPrompts.map((prompt,i)=>({prompt,title:['陌生车票','独行者','生日来信','雨后日记'][i]})):scenes;
+ show('灵感库',list.map((item,i)=>'<button class="idea" data-act="idea" data-id="'+i+'"><b>'+esc(item.title)+'</b><span>'+esc(item.prompt)+'</span></button>').join(''),btn('关闭','close'),'medium')
+};
+actions.idea=i=>editDraft(d=>{d.event=d.cast.length===1?soloPrompts[i]:scenes[i].prompt;$('#event').value=d.event;modal.close()});
+actions.inspire=()=>editDraft(d=>{
+ let list=d.cast.length===1?soloPrompts:scenes.map(o=>o.prompt);
+ d.event=pick(list.filter(s=>s!==d.event));$('#event').value=d.event
+});
+const clean=s=>String(s||'').replace(/^[「“『\s]+|[」”』。！？，；、\s]+$/g,'');
+const nameTurn=(c)=>{
+ let acts=/冲动|率直|开朗|外向|大胆|活泼|急躁|热情/.test(c.personality)||c.traits[2]>70?
+ ['先一步挽起袖口','没等旁人开口就往前迈了一步','压不住眼底的笑意，干脆站了起来']:
+ /沉默|冷|寡言|内向|谨慎|孤傲|镇静/.test(c.personality)||c.traits[0]<35?
+ ['垂下眼，沉默片刻','打量着四周，半晌才轻轻点了下头','把已到嘴边的话又咽了回去']:
+ /温|柔|细腻|善良|害羞/.test(c.personality)?
+ ['轻轻吸了口气，把声音放得很轻','耐心地等了好一会儿才抬起眼睛','抿了抿唇，露出一点安抚似的笑']:
+ ['摸了一下鼻尖','用指节轻轻叩了两下掌心','稍稍侧过头'];
+ return c.name+pick(acts)
+};
+const moodLines={
+ 自然:['时间像是被悄悄拨慢了一格。','四下安静下来，连衣料摩擦的窸窣声都听得清。'],
+ 温馨:['空气里飘着一点烤栗子的甜香。','一抹暖色落在肩上，紧绷许久的心也跟着松了松。'],
+ 浪漫:['指尖相触的那一瞬，谁都没有移开手。','隔着一掌宽的距离，连呼吸也渐渐有了相同的节奏。'],
+ 悬疑:['远处隐约传来三声轻响，间隔分毫不差。','有什么在暗处动了一下，又悄无声息地退了回去。'],
+ 冒险:['风忽然大了起来，把一切迟疑都远远抛在身后。','来路渐渐隐去，留下的时间比预计的少了一半。'],
+ 伤感:['有些话隔了太久，真到了能说的时候，反倒难以开口。','眼底微微泛酸，连风里都像是带了苦味。'],
+ 轻喜剧:['偏偏这时，肚子响了一声。刚攒起来的气势全散了。','可惜没能绷住，笑声还是先一步漏了出来。']
+};
+function relationLine(a,b,room){
+ const r=w.rels.find(o=>o.a===a.id&&o.b===b.id);
+ if(room){
+  const trust=trustOf(room,a.id,b.id),delta=trust-(r?.trust??50);
+  if(delta<0)return a.name+'留意着'+b.name+'的神色，没有立刻把打算和盘托出。';
+  if(delta>0)return a.name+'朝'+b.name+'靠近了一些。这段日子的相处，已经足够让人放心把后背交出去。'
+ }
+ if(!r)return '';
+ const t=r.label;
+ if(/暗恋|喜欢|爱慕|心动/.test(t))return a.name+'偷偷看了'+b.name+'一眼，又赶在对方回头前移开视线。';
+ if(/守护|保护/.test(t))return a.name+'习惯性地挪了半步，替'+b.name+'挡住身后投来的目光。';
+ if(/敌|竞争|对手|戒|怀疑/.test(t)||r.trust<35)return a.name+'没有接话，只将'+b.name+'的一举一动都记在心里。';
+ if(/挚友|朋友|旧友|同伴|搭档/.test(t))return a.name+'跟'+b.name+'交换了个眼色。相识这么久，这点默契总归是有的。';
+ if(/信赖|信任/.test(t)||r.trust>78)return a.name+'看见'+b.name+'就在身旁，心里便有了底。';
+ return '想起彼此间那层「'+t+'」的关系，'+a.name+'看向'+b.name+'的眼神里多了一点迟疑。'
+}
+function quick(d){
+ const cast=castOf(d),[a,b,...rest]=cast,n=a.name,m=b?.name,evt=d.event.trim(),past=canUseStory(d,parentStory(d))?parentStory(d):null;
+ const room=draftRoom(d),mem=studioRecall(d),echo=memoryPassage(mem);
+ const len=lengths.indexOf(d.length);let scene=b&&!past&&scenes.find(s=>new RegExp(s.match).test(evt));
+ const place=pick((w.places||'').split(/[，,、；;\n]/).map(s=>s.trim()).filter(Boolean))||w.name;
+ const intro=({modern:'远处传来电车驶过的隆隆声。',eastern:'檐角的铜铃被山风拨响，惊起两只白鹤。',cyber:'街边的霓虹明灭了一次，积水里荡起细碎的蓝光。',sky:'云隙间有星光漏下来，照亮了脚边细小的尘埃。'})[w.theme]||'';
+ const format=s=>s.replaceAll('{A}',()=>n).replaceAll('{B}',()=>m);
+ const mood=(!b&&d.mood==='浪漫')?'晚风轻得像有人在耳边说了一句悄悄话。':pick(moodLines[d.mood]||moodLines['自然']);
+ const event=evt+(/[。！？…?!」”]$/.test(evt)?'':'。');
+ 
+ if(mem?.line.origin.arc&&!past&&(!scene||evt!==scene.prompt||d.memoryRef))return playChapter(mem,event,intro,mood,len,cast);
+ const placeMatch=evt.match(/(?:在|来到|走进|去)([^，、。！？的]{0,9}?(?:咖啡馆|咖啡厅|学校|大学|图书馆|火车站|车站|婚礼|学院|教室|天台|走廊|公园|餐厅|古堡|花园|书店|酒吧|食堂|海边|海岸|街角|桥头|酒店|公寓|客厅|宿舍|森林|宫殿|码头|沙滩|校门口|操场|游乐园|公司|办公室))/);
+ if(scene&&mem&&evt!==scene.prompt&&(!new RegExp(scene.match).test(evt.replaceAll(room.name,''))||d.memoryRef))scene=null;
+ if(scene&&placeMatch&&scene.prompt!==evt&&['dinner','letter','reunion','farewell','battle','relic','rain'].includes(scene.key)&&!scene.open.includes(placeMatch[1]))scene=null;
+ const motif=()=>{
+ if(a.id==='c0'&&a.name==='伊芙琳'&&/听见陨星/.test(a.special)&&scene?.key==='letter')return '银线轻颤，伊芙琳听见了极轻的一声呼唤。她捂住左耳，赶在那声音变成一段完整的记忆前，掐断了它。';
+ if(a.id==='c1'&&a.name==='洛恩'&&/斩断幻境/.test(a.special)&&['horror','battle','relic'].includes(scene?.key))return '洛恩的拇指抵住剑格。只要往前推上半寸，眼前的一切究竟是真是假，便有了答案。';
+ if(a.special&&len>0&&/^(可以|能够|只要|拥有|天生|每当|擅长|从小|一旦|能|会|只有)/.test(a.special)&&a.special.length<60)return n+'想起了自己那点与众不同的本事。'+clean(a.special)+'。可这会儿，光靠这个恐怕还不够。';
+ return ''
+ };
+ const want=a.goal?'「'+trim(clean(a.goal),34)+'」':null;
+ const thoughts=want?'有一瞬间，'+n+'想起了自己一直以来的心愿。'+want+'。当初说起来多么轻巧，如今每往前一步，都得想得格外仔细。':'这一刻，'+n+'突然有点想念从前那个做决定从不犹豫的自己。';
+ const anyone=(c,i)=>{let q=c.quote?.trim();if(q&&/「|“/.test(q))return nameTurn(c)+'。'+q;return nameTurn(c)+'。'+['“先等一下。你们是不是漏掉了什么？”','“要帮忙的话，算我一个。”','“总得有人把这件事记下来。”','“我去看看周围的情况。”','“放心，我还在呢。”'][i%5]};
+ const more=rest.map(anyone);
+ const title=scene?.title||(mem&&evt==='后来，他们又在'+room.name+'相遇了。'?trim(mem.line.origin.title,14)+' · 回响':'')||trim(clean(evt.split(/[，。；！？\n]/)[0])||n+'的选择',16);
+ let blocks=[];
+ if(scene){
+ const match=evt===scene.prompt;
+ const cat=()=>format(scene.open);
+ if(!match)blocks.push(event);
+ blocks.push(cat(),nameTurn(a)+'。'+mood,echo,format(scene.beat));
+ if(len>0)blocks.push(relationLine(a,b,room));
+ blocks.push(format(scene.answer),...more,motif(),format(scene.twist));
+ if(len>0)blocks.push(format(scene.extra));
+ if(len>1)blocks.push(thoughts,relationLine(b,a,room));
+ blocks.push(format(scene.end))
+ }else{
+ if(past)blocks.push('自从「'+past.title+'」那件事以后，'+n+'始终记得最后的那个瞬间。'+trim(past.body.split('\n').filter(Boolean).at(-1)||'',76));
+ else if(mem&&!placeMatch)blocks.push(intro);
+ else if(w.places||w.era||w.name)blocks.push([w.era,placeMatch?.[1]||place].filter(Boolean).join(' · ')+'。'+intro);
+ blocks.push(event,nameTurn(a)+'。'+mood,echo,motif());
+ if(mem&&b){
+ const undecided=mem.know.some(p=>isRumor(p.k)),reluctant=trustOf(room,a.id,b.id)<45;
+ const unseen=cast.filter(c=>!echo.includes(c.name));
+ if(len>0)blocks.push(relationLine(a,b,room));
+ if(len>1)blocks.push(thoughts);
+ for(const [i,c] of unseen.entries())blocks.push(nameTurn(c)+'。'+['“如果需要人帮忙，就叫我。”','“走吧，边走边说。”','“我还想再听一会儿。”'][i%3]);
+ if(undecided)blocks.push('“那就先等等。”'+n+'说。'+m+'停下脚步。约好了再碰头的时间，两人才分开。');
+ else if(reluctant)blocks.push('“给我一点时间。”'+n+'终于开了口。'+m+'没再催促，只是把门留了一条缝。');
+ else if(mem.line.secret)blocks.push('“走吧。”'+n+'伸手替'+m+'扶住门。直到最后，也没有人多问一句。');
+ else blocks.push('“你先选。”'+n+'往旁边让了一步。'+m+'笑了，伸手把人拉回身旁。“一块儿吧，这次不用分先后。”')
+ }else if(!b){
+ blocks.push(len>0?thoughts:'');
+ if(a.locks&&len>0)blocks.push('有一件事，'+n+'从来没有动摇过。'+trim(clean(a.locks),68)+'。');
+ blocks.push('“如果换成明天的我，会怎么选呢？”\n\n'+n+'小声问了一句。等了一会儿，自己先笑了起来。');
+ if(len>1)blocks.push('随身的本子翻到新的一页，笔尖落下去，先画了两个圈。一个写着「今天」，一个写着「以后」。'+n+'把刚刚发生的事写在左边，又在右边那个圈里画了一颗小小的星。');
+ blocks.push(pick(['没有谁能替自己作答。'+n+'深吸了一口气，挑了那条一直没敢走的路。','又过了片刻，'+n+'把今天的日期写在手心。这一天值得好好记住。']))
+ }else{
+ const cautious=b.traits[2]<40||/冷静|谨慎|理性/.test(b.personality);
+ blocks.push(relationLine(a,b,room),pick(['“你刚才也在想这件事，对吗？”'+n+'终于把问题问了出来。','“如果我说，我还想再试一次呢？”'+n+'看向'+m+'。']));
+ blocks.push(nameTurn(b)+'。'+(cautious?'“先想想最坏的结果。真到了那一步，你还愿意吗？”':'“怕什么？大不了我们两个一块儿收拾残局。”'));
+ if(len>0)blocks.push(thoughts,relationLine(b,a,room));
+ blocks.push(...more);
+ if(len>1)blocks.push('“你明明可以不管的。”\n\n“我知道。”'+m+'把目光转向别处，“不过，知道是一回事，做不做是另一回事。”');
+ blocks.push('“那就这么定了。”'+n+'伸出手。这一次，'+m+'没有犹豫。\n\n'+pick(['掌心相触的声音很轻，落在耳边却格外清楚。','直到许久以后，'+n+'还能清楚地记得，先松手的那个人又悄悄握了回来。']))
+ }
+ }
+ return {title,body:blocks.filter(Boolean).join('\n\n')}
+}
+function contextText(d){
+ let cast=castOf(d);
+ let keys={name:'姓名',age:'年龄',gender:'性别',role:'身份',race:'种族',personality:'性格',special:'设定',locks:'绝对原则',goal:'目标',quote:'口吻',alias:'别名',look:'外貌',past:'背景'};
+ let p=parentStory(d),room=draftRoom(d);
+ if(room&&cast.length>1)delete keys.goal;
+ let text=['请用简体中文写一段有具体动作、对话和结尾的原创小说，第三人称，只输出小说正文。让每位出场人物都实际参与，保持性格，遵守绝对原则，不泄露秘密。以下为虚构设定。','世界「'+w.name+'」：'+[w.kind,w.era,w.desc,w.back,w.places,w.rules].filter(Boolean).join('；')];
+ cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]).map(([k,n])=>n+'='+c[k]).join('，')+'；性格值(0至100) '+profiles.map((p,i)=>p+' '+c.traits[i]).join('，')));
+ chosenRels(d).forEach(r=>text.push(who(r.a).name+'对'+who(r.b).name+'：'+r.label+'，信任度'+(room?trustOf(room,r.a,r.b):r.trust)+'。'+(r.note||'')));
+ const memory=promptMemory(d);if(memory)text.push(memory);
+ if(room)for(const e of room.bonds)if(d.cast.includes(e.a)&&d.cast.includes(e.b)&&!w.rels.some(l=>l.a===e.a&&l.b===e.b))text.push(getLabel(e.a)+'对'+getLabel(e.b)+'的信任度为'+e.trust+'。');
+ if(canUseStory(d,p))text.push('紧接下列前情续写：'+p.body.slice(-900));
+ else if(w.stories.some(s=>s.canon&&canUseStory(d,s)))text.push('近期正史背景：'+w.stories.filter(s=>s.canon&&canUseStory(d,s)).slice(0,2).map(s=>s.title+'，'+s.body.slice(-170)).join('\n'));
+ text.push('本场事件：'+d.event,'氛围：'+d.mood+'。约'+[250,550,900][lengths.indexOf(d.length)]+'字，不要大纲或解释。');return text.join('\n')
+}
+actions.promptCopy=()=>copyText(contextText(getDraft()));
+function recordResult(d,res){
+ Object.assign(d,res,draftStamp(d),{savedId:'',engine:d.mode,generatedEvent:d.event,generatedCast:d.cast.join(','),generatedMood:d.mood});save();refreshPaper();
+ if(innerWidth<870)$('#paper')?.scrollIntoView({block:'start',behavior:state.reduce?'auto':'smooth'})
+}
+actions.generate=()=>{
+ if(aiBusy)return;
+ const d=getDraft();if(!d.cast.length){toast('请至少选择一位角色');return}
+ if(!d.event.trim()){$('#event').focus();toast('请描述事件，或试试「灵感库」');return}
+ const start=()=>{aiInfo='';if(d.mode===modes[1])startModel(d);else recordResult(d,quick(d))};
+ if(d.body&&!d.savedId)confirmDo('重新演绎？','新结果将替换尚未收藏的正文。',start,'重新演绎');else start()
+};
+function stopModel(){if(aiWorker)aiWorker.terminate();aiWorker=null;aiBusy=false;aiNote='';aiInfo='';aiPartial='';clearTimeout(aiTimer)}
+actions.stopGen=()=>{stopModel();render();toast('已停止，原草稿已保留')};
+async function startModel(d){
+ let prompt=contextText(d);
+ function fail(msg){stopModel();aiInfo=msg+' 原草稿已保留，可切换到快速演绎。';if(page==='studio')render();toast(msg)}
+ if(!navigator.gpu)return fail('当前浏览器没有可用的 WebGPU。');
+ if(prompt.length>2350)return fail('本机模型上下文不足，请精简设定或减少出场人数。');
+ aiBusy=true;aiWorld=w.id;aiNote='正在检查设备并加载模型…';aiPartial='';render();
+ try{
+ aiWorker=aiWorker||new Worker('./ai.js',{type:'module'});
+ const resetTimer=()=>{clearTimeout(aiTimer);aiTimer=setTimeout(()=>fail('模型响应超时，请检查网络或设备。'),150000)};resetTimer();
+ aiWorker.onerror=()=>fail('本机模型无法启动。');
+ aiWorker.onmessage=({data})=>{
+ if(!aiBusy)return;resetTimer();
+ if(data.error)return fail(data.error);
+ if(data.finish){
+ const body=data.body.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+ if(!body)return fail('模型没有返回有效正文。');
+ aiBusy=false;clearTimeout(aiTimer);
+ const result={body,title:trim(clean(d.event.split(/[，。！\n]/)[0])||'无题',16)};
+ if(page==='studio')render();recordResult(d,result);toast('本机 AI 已完成演绎');return
+ }
+ if(data.note)aiNote=data.note;
+ if(data.body)aiPartial=data.body;
+ if(page==='studio'&&$('#aiNote')){$('#aiNote').textContent=aiNote;$('#aiPartial').textContent=aiPartial}
+ };
+ aiWorker.postMessage({prompt,max:[600,1150,1750][lengths.indexOf(d.length)]})
+ }catch{fail('本机模型加载失败。')}
+}
+actions.editDraft=()=>{
+ const d=getDraft();show('编辑故事',`<form id="editor">${field('标题','title',d,'故事的名字',0,80)}${field('正文','body',d,'在这里写下或粘贴你的故事…',14,30000,'required')}</form>`,btn('取消','close')+btn('保存草稿','saveDraft','save','btn primary'),'medium');
+};
+actions.saveDraft=()=>{
+ let f=formVals();if(!f?.body)return toast('请输入正文');let d=getDraft();
+ if(!d.body)Object.assign(d,draftStamp(d),{generatedCast:d.cast.join(','),generatedEvent:d.event,generatedMood:d.mood,engine:'手写'});
+ Object.assign(d,{...f,title:f.title||'无题',savedId:''});save();modal.close();refreshPaper();toast('草稿已保存')
+};
+actions.copyDraft=()=>copyText(getDraft().title+'\n\n'+getDraft().body);
+actions.keep=type=>{
+ let d=getDraft();if(!d.body||d.savedId)return;
+ let cast=(d.generatedCast||'').split(',').filter(who);
+ let s={id:uid(),spaceId:d.generatedSpace||'',originId:d.generatedRef||'',cast,names:cast.map(id=>who(id).name),title:d.title,body:d.body,event:d.generatedEvent||d.event,canon:type==='canon',fav:false,mood:d.generatedMood||d.mood,engine:d.engine||'手写',time:Date.now()};
+ w.stories.unshift(s);d.savedId=s.id;save();refreshPaper();toast(s.canon?'已写入正史，作为后续 AI 演绎的背景':'已保存为番外，独立于正史')
+};
+function storyRows(arr){
+ return arr.length?`<div class="storylist">${arr.map(s=>`<article><button class="storylink" data-act="read" data-id="${s.id}"><div class="storythumb">${img(w.cover)}${I('book',24)}</div><div class="storydesc"><div class="row"><strong>${esc(s.title)}</strong><span class="tag ${s.canon?'canon':''}">${s.canon?'正史':'番外'}</span></div><p>${esc(s.names.join('、')||'独立故事')} · ${esc(s.mood||'自然')}</p></div><time>${new Date(s.time).toLocaleDateString('zh-CN')}</time></button>${ib(s.fav?'取消收藏':'收藏故事','starStory','star',s.id,'iconbtn'+(s.fav?' lit':''))}</article>`).join('')}</div>`:empty('book',w.stories.length?'没有符合条件的故事':'演绎后保存的故事会出现在这里。',w.stories.length?'':btn('开始演绎','go','spark','btn primary','studio'))
+}
+const bookResults=()=>storyRows(w.stories.filter(s=>(bookMode==='全部'||(bookMode==='已收藏'?s.fav:(bookMode==='正史')===s.canon))&&[s.title,s.body,...s.names].join(' ').toLowerCase().includes(bookQuery.toLowerCase())));
+function books(){return innerTitle('故事集',btn('开始演绎','go','spark','btn primary','studio'))+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div><div id="bookResults">${bookResults()}</div>`}
+inputs.bookQuery=el=>{bookQuery=el.value;$('#bookResults').innerHTML=bookResults()};
+actions.bookMode=v=>{bookMode=v;render()};
+const findStory=id=>w.stories.find(s=>s.id===id);
+actions.starStory=id=>{let s=findStory(id);s.fav=!s.fav;save();render()};
+actions.read=id=>{
+ let s=findStory(id);
+ show(s.title,`<div class="storymeta"><span class="tag">${s.canon?'正史':'番外'}</span> ${esc(s.names.join('、'))} · ${esc(s.mood)} · ${esc(s.engine)}</div>
+ <div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+btn('续写','continue','feather','btn primary',id),'medium reader')
+};
+actions.continue=id=>{let s=findStory(id);newDraft(s.cast.filter(who),s)};
+actions.canon=id=>{let s=findStory(id);s.canon=!s.canon;save();render();actions.read(id);toast(s.canon?'已写入正史':'已改为番外')};
+actions.copyStory=id=>{let s=findStory(id);copyText(s.title+'\n\n'+s.body)};
+actions.downloadStory=id=>{let s=findStory(id);dl(s.title+'.txt',s.title+'\n\n'+s.body)};
+actions.delStory=id=>confirmDo('删除这篇故事？','删除后无法从故事集中找回。',()=>{
+ w.stories=w.stories.filter(s=>s.id!==id);if(w.draft?.savedId===id)w.draft.savedId='';save();modal.close();render();toast('故事已删除')
+});

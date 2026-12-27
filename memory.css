@@ -1,0 +1,87 @@
+.logmeta{flex-wrap:wrap;row-gap:4px}
+.memoryref,.knowbutton,.membanner,.memfilters,.rootfact>div,.memsummary,.knownrow,.castknowledge,#memoryContext label{display:flex;align-items:center}
+.memoryref{gap:6px;font-size:14px;color:var(--lilac);margin:0 0 10px}
+.knowbutton{max-width:100%;gap:8px;padding:8px 12px;margin-top:11px;border:1px solid #b296ff36;background:#8e80ee10;color:var(--lilac);border-radius:10px;line-height:1.4;flex-wrap:wrap}
+.knowbutton b{font-size:14px;font-weight:500}
+.knowbutton span{font-size:13px;color:#c5c4d7}
+.knowbutton svg:last-child{transform:rotate(-90deg)}
+.knowbutton:hover{background:#a58bff21;border-color:#c8acff69;color:white}
+.rosterperson span{font-size:13px;margin-top:4px}
+.membanner{min-height:134px;gap:18px;border-radius:15px;position:relative;padding:22px;background:linear-gradient(92deg,#13142d96 0%,#16163640 55%,#15132808 90%),url(art/diary.webp) 50% 55% / cover;box-shadow:inset 0 0 0 1px var(--line)}
+.membanner .avatar{width:82px;height:82px;border:2px solid #ead5f7;box-shadow:0 3px 12px #0f08234d}
+.membanner div{max-width:calc(100% - 102px);overflow-wrap:anywhere;text-shadow:0 2px 5px #080519}
+.membanner h3{font-size:26px;letter-spacing:.06em;font-family:var(--serif)}
+.membanner p{color:#e6e1fa;font-size:14px;margin:5px 0 0}
+.memfilters,.memsummary{justify-content:space-between;gap:12px;margin-top:18px;margin-bottom:16px;flex-wrap:wrap}
+.memfilters select{width:auto;max-width:40%;font-size:14px;padding:8px 10px;margin:0}
+.notebook .thread,.tracebox .thread{margin-top:20px}
+.notebook .entry,.tracebox .entry{padding-bottom:22px}
+.notebook .entry h4{font-size:18px;margin:7px 0 5px}
+.noteempty{text-align:center;padding:34px 0;color:var(--lilac)}
+.noteempty p{margin:10px 0}
+.noteempty small{font-size:14px;color:var(--muted)}
+.journalpage{padding:20px 22px;border-radius:12px;background:linear-gradient(125deg,#9481db11,#22264747);border:1px solid var(--line)}
+.rootfact{padding:16px 19px;background:linear-gradient(114deg,#2d2d51,#24243f);border:1px solid #bfacf83d;border-radius:14px}
+.rootfact>div{gap:8px;color:var(--gold);font-size:13px}
+.rootfact h3{margin:9px 0 6px;font-size:19px}
+.rootfact small{display:block;margin-top:8px;color:var(--gold)}
+.knownrow p,.rootfact p,.tracebox .entry p{font-size:15px;line-height:1.75;color:#e0def4;white-space:pre-line}
+.tracebox .mbody,.notebook .mbody{overflow-wrap:anywhere}
+.memsummary{margin-bottom:4px}
+.memsummary span,.knownrow small{font-size:13px;color:var(--muted)}
+.knownrow{gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+.knownrow>div{flex:1;min-width:0}
+.knownrow p{color:#c5c6dd;margin:4px 0 0;font-size:14px}
+.knownrow b{font-weight:500}
+.knownrow .tag{margin:0 9px;vertical-align:1px}
+.unknown .avatar{filter:saturate(.5)}
+.unknown .tag{color:#c6c4d9;background:#acafe318}
+#branchForm{margin-top:20px}
+#branchForm .field{margin-bottom:0}
+#branchForm .sub{font-size:14px;margin-bottom:0}
+.eventType{margin-bottom:16px}
+#falseVersion{margin-top:14px}
+#memoryContext:not(:empty){border-radius:12px;background:#a997ff0b;border:1px solid #8b88bd42;padding:12px 13px;margin:0 0 18px}
+#memoryContext select{padding:7px 9px;font-size:14px;margin-top:9px;white-space:nowrap;text-overflow:ellipsis}
+#memoryContext label{gap:6px;color:#d5c5ff;font-size:14px}
+#memoryContext .formbar select{width:59%;margin:0}
+.castknowledge{flex-wrap:wrap;gap:4px 14px;line-height:1.65;color:#bcb9d6;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+.castknowledge .mistake{color:var(--gold)}
+.castknowledge .unaware{color:#aaa9c1}
+#pastNotice{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .roster h3{display:block;position:sticky;left:-2px;z-index:1;flex:none;align-self:center;margin:0;padding:7px 8px;width:45px;font-size:14px;text-align:center;background:#272647;color:#d6c8ff;border-radius:8px;line-height:1.65}
+ .roster .rosterperson{width:68px}
+ .memfilters{gap:6px}
+ .memfilters select{max-width:38%;font-size:14px;padding:7px}
+ .memfilters .option{padding:8px 12px}
+ .membanner{padding:15px;min-height:105px;gap:11px;background-position:57% 50%}
+ .membanner .avatar{width:59px;height:59px}
+ .membanner div{max-width:calc(100% - 70px)}
+ .membanner h3{font-size:21px}
+ .membanner p{font-size:13px}
+ .journalpage{padding:16px}
+ .knowbutton{gap:6px;padding:7px 9px}
+ .knowbutton span{font-size:12px}
+ .memsummary{gap:6px}
+ .charread+.mfoot button svg,.tracebox .mfoot button svg{display:none}
+}
+@media(max-width:500px){
+ .wide:has(.charread) .mfoot .btn{padding:9px}
+ .wide:has(.charread) .mfoot svg{display:none}
+ .memfilters .option{padding:8px 9px}
+ #branchForm .two{grid-template-columns:1fr}
+ .tracebox .mfoot .btn{padding-inline:12px}
+ .knownrow{gap:9px}
+ .knownrow .tag{margin-inline:6px}
+ .knownrow small{font-size:12px}
+ .knownrow .avatar{width:35px;height:35px}
+ .knowbutton svg:last-child{display:none}
+}
+@media(max-width:370px){
+ .memfilters select{max-width:100%}
+ .tracebox .mfoot .btn{padding-inline:9px}
+ .memfilters .option{padding-inline:8px}
+ .memfilters .toggles{gap:2px}
+ .knowbutton span{max-width:135px}
+}
