@@ -16,7 +16,7 @@ function recordPlan(r,meta,subject,heading,opening,closing,change,mood,otherMood
  const reverse=arc==='pledge';
  const [from,to]=reverse?[b,a]:[a,b];
  const before=b?trustOf(r,from,to):0;
- const trust=b?maxMin(before+change):0;
+ const trust=b?trustAfter(r,from,to,change,true):0;
  if(change&&b)setTrust(r,from,to,trust);
  if(!concurrent)r.time++;
  for(const p of r.people){
@@ -27,8 +27,7 @@ function recordPlan(r,meta,subject,heading,opening,closing,change,mood,otherMood
  const body=opening+'\n\n'+closing;
  const l={id:uid(),time:r.time,weather:r.weather,place:r.name,kind:stage,subject,title:heading,summary:opening,body,tag:arc==='pledge'?'bond':'mystery',
   na:who(a).name,nb:b?who(b).name:'',trust,delta:trust-before,reverse,moodA:mood,moodB:otherMood||'',fact:body,manual:false,...meta};
- r.log.unshift(l);
- return l
+ return recordEncounter(r,l)
 }
 function openPledge(r,a,b,subject,hours,plan='auto',from='',automatic=false){
  if(!here(r,a)||!here(r,b)||a===b||!Number.isInteger(hours)||hours<1||hours>168||!['auto','keep','miss'].includes(plan)||typeof subject!=='string')return;
@@ -158,7 +157,7 @@ function scheduledPlan(r){
   if(stageOf(line)==='blocked'&&!o.manual){
    const candidates=r.cast.filter(cid=>cid!==o.a&&here(r,cid)&&trustOf(r,o.a,cid)>=55);
    if(candidates.length&&Math.random()<.4+who(o.a).traits[0]/200){
-    id=weighted(candidates,cid=>trustOf(r,o.a,cid));next='aid'
+    id=weighted(candidates,cid=>trustOf(r,o.a,cid)*encounterWeight(r,o.a,cid));next='aid'
    }
   }
   return advanceArc(r,o.id,next,id,false)

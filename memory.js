@@ -12,7 +12,7 @@ const isOriginal=m=>['direct','witness','public','owner'].includes(m?.mode);
 const readableTime=time=>'第 '+getDay(time)+' 天 '+String(time%24).padStart(2,'0')+':00';
 const endMark=s=>/[。！？”」?!…]$/.test(s)?s:s+'。';
 function material(l){
- if(l.manual||l.kind||!Object.hasOwn(returnScenes,l.title))return;
+ if(l.motive||l.manual||l.kind||!Object.hasOwn(returnScenes,l.title))return;
  const set=returnScenes[l.title],key=l.outcome||((l.delta>0||(!l.delta&&l.trust===100))?'warm':'cold');
  return set?.[key]
 }
@@ -20,7 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
- if(l.arc)return l.fact;
+ if(l.arc||l.motive)return l.fact;
  if(l.kind==='confide')return l.fact;
  const text=material(l)?.memory;
  if(text)return fillNames(text,l);
@@ -173,7 +173,7 @@ function privateEvent(r,owner,listener,note){
 function appendBranch(r,fields,drift,feelingA,feelingB){
  const {a,b,summary,closing,...meta}=fields;
  const [from,to]=meta.kind==='distort'?[b,a]:[a,b];
- const before=trustOf(r,from,to),trust=maxMin(before+drift);
+ const before=trustOf(r,from,to),trust=trustAfter(r,from,to,drift,['confide','guard'].includes(meta.kind));
  r.time++;
  for(const p of r.people){
   if(!r.cast.includes(p.id))continue;
@@ -182,7 +182,7 @@ function appendBranch(r,fields,drift,feelingA,feelingB){
  }
  setTrust(r,from,to,trust);
  const l={id:uid(),time:r.time,place:r.name,weather:r.weather,a,b,na:who(a).name,nb:who(b).name,summary,body:summary+'\n\n'+closing,delta:trust-before,trust,moodA:feelingA,moodB:feelingB,...meta};
- r.log.unshift(l);return l
+ return recordEncounter(r,l)
 }
 function enactMemory(r,request,directed=false){
  if(!request)return;
@@ -287,6 +287,7 @@ function personalVersion(row,id){
    if(role==='witness')body=(l.c===id?'我正巧赶上了。':'当时我也在场。')+k.statement;
    else body=origin.manual?'我把当时的经过记了下来。'+k.statement:personWords(k.statement,origin,id);
  }
+ const aside=visibleBondNote(l,id);if(aside)body+='\n'+aside;
  return {title,body,mode,mood:mood||'',time:l.time}
 }
 function diaryPage(r,id,day){
@@ -299,7 +300,7 @@ function diaryPage(r,id,day){
  const pieces=rows.map((row,i)=>{
   const l=row.event,entry=personalVersion(row,id);
   let change='';
-  if(!l.kind&&l.a===id&&Math.abs(l.delta)>=3&&!selected.has(l.nb)){
+  if(!l.kind&&l.a===id&&!visibleBondNote(l,id)&&Math.abs(l.delta)>=3&&!selected.has(l.nb)){
    selected.add(l.nb);
    const close=quiet?['有'+l.nb+'在，好像可以不用时刻绷紧了。','比起把感谢说出来，还是下次替'+l.nb+'多做一点吧。']:['跟'+l.nb+'搭档，果然有意思。','下次再碰上这样的事，我还想找'+l.nb+'。'];
    const far=quiet?['我没说什么，心里却还是有些不舒服。','明天见到'+l.nb+'，大概还会有些尴尬。']:['下回见到'+l.nb+'，我一定得把话说清楚。','当时我真想追过去问个明白。'];

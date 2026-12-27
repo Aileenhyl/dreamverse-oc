@@ -73,13 +73,13 @@ actions.editChar=id=>{
  ${field('秘密','secret',c,'只有自己知道的事',2,600)}
  ${field('说话习惯与代表台词','quote',c,'如「我走前面。」',2,400)}
  ${field('绝对设定','locks',c,'希望角色始终遵守的原则',2,800)}
- </details></div></form>`,editFoot('角色',id,id?'保存修改':'创建角色'),'wide');
+ </details>${limitForm(c,true)}</div></form>`,editFoot('角色',id,id?'保存修改':'创建角色'),'wide');
 };
 actions.submitChar=id=>{
  let fields=formVals();if(!fields)return;
  let c=id?editing:{id:uid(),fav:false};
- Object.assign(c,fields,{traits:$$('.trait input').map(s=>+s.value),pic:livePic});
- if(!id)w.chars.push(c);
+ Object.assign(c,fields,{noFeel:collectLimits(),traits:$$('.trait input').map(s=>+s.value),pic:livePic});
+ if(!id)w.chars.push(c);invalidateHearts();
  save();modal.close();
  if(page==='cast'){cardQuery='';cardMode='全部'}if(page==='space'&&spaceSetup&&!id)spaceSetup.cast.push(c.id);render()
  toast(id?'角色档案已保存':'已创建 '+c.name)
@@ -99,6 +99,7 @@ actions.char=id=>{
  ${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['目标与执念','goal'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  <div class="infopair"><small>性格倾向</small><div class="traitread">${traitInputs(c.traits).replaceAll('type="range"','type="range" disabled')}</div></div>
+ ${infoPair("情感锁定",limitsOf(c).map(k=>heartNames[k]).join("、"))}
  ${rels.length?'<div class="infopair"><small>人物关系</small>'+rels.map(r=>'<p>'+esc(who(r.a).name)+' 对 '+esc(who(r.b).name)+' · '+esc(r.label)+'</p>').join('')+'</div>':''}
  </div></div>`,(memoryRooms(id).length?btn('记忆','participant','book','btn soft',id):'')+btn('编辑角色','editChar','edit','btn',id)+btn('参与演绎','actChar','spark','btn primary',id),'wide')
 };

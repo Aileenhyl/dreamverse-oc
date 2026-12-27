@@ -63,7 +63,7 @@ function navigate(target,viaBack=false){
 window.addEventListener('popstate',e=>{
  if(!state)return;
  const o=whichWorld(e.state?.id);
- if(o){if(o!==w)stopModel();w=o;graphFocus='';resetSpaceView()}
+ if(o){if(o!==w)stopModel();w=o;graphMode='';graphRoom='';graphFocus='';resetSpaceView()}
  navigate(o&&Object.hasOwn(tabs,e.state?.tab)?e.state.tab:'home',true)
 });
 function render(){
@@ -113,7 +113,7 @@ actions.worldActions=id=>{
 };
 function switchWorld(o){
  if(!o)return;
- if(o!==w)stopModel();pauseClock(false);w=o;graphFocus='';graphPage=0;resetSpaceView();
+ if(o!==w)stopModel();pauseClock(false);w=o;graphMode='';graphRoom='';graphFocus='';graphPage=0;resetSpaceView();
  navigate(Object.hasOwn(tabs,w.openPage)?w.openPage:'cast')
 }
 actions.pickWorld=id=>switchWorld(whichWorld(id));
@@ -133,8 +133,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.1 · 赴约</h3>
- <p class="sub">自由空间的「未完的事」可以继续心愿、查看约定和澄清误会。点头像读角色的记忆和日记。每个空间单独记录，亲历、听说和核实会影响接下来的故事。演绎时可以选择要回忆的事。</p>
+ <h3 class="labelhead">造梦纪 V3.2 · 羁绊</h3>
+ <p class="sub">进入「关系图谱」切换到「实时关系」，点连线查看两人的感受与转折。你可以在角色档案中锁定感情，在图谱里隐藏数值，或调整每个空间的关系演变速度。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));
 actions.font=k=>{state.font=({'标准':18,'大字':20,'特大':22})[k];applyPrefs();savePrefs();actions.prefs()};
 changes.reduce=e=>{state.reduce=e.checked;applyPrefs();savePrefs()};

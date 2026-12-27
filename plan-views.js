@@ -17,6 +17,7 @@ function participantStage(beat,id){
 const planSymbol=o=>o.arc==='pledge'?'knot':'star';
 function impactRow(l){
  if(l.arc&&!l.delta)return `<div class="arcimpact">${I(l.b?'users':'user',15)}${esc([l.na,l.nb].filter(Boolean).join('、'))} · ${esc(l.stage==='vow'?'到期 '+readableTime(l.deadline):l.b?'两人知情':'仅本人记得这一步')}</div>`;
+ if(hideFeelings()||!l.delta)return '';
  const back=l.kind==='distort'||l.reverse;
  return `<div class="consequence ${l.delta<0?'down':''}">${esc(back?l.nb:l.na)} 对 ${esc(back?l.na:l.nb)} 的信任 ${l.delta>0?'+':''}${l.delta} <span>现为 ${l.trust}</span></div>`
 }

@@ -26,10 +26,7 @@ actions.copyPage=()=>{
 };
 function personStatus(r,id){
  const c=who(id);
- return personalPlans(r,id)+infoPair('性格',c.personality)+infoPair('个人目标',c.goal)+infoPair('我的秘密',c.secret)+`<h3 class="labelhead">我对其他人的信任</h3>${r.cast.filter(k=>k!==id).map(k=>{
- let value=trustOf(r,id,k),base=w.rels.find(v=>v.a===id&&v.b===k)?.trust??50;
- return `<div class="settingline"><b>${esc(getLabel(k))}</b><span>${value} / 100　${value===base?'无变化':(value>base?'+':'')+(value-base)}</span></div>`}).join('')}
- <p class="sub">变化值以关系图谱为基准，未设定关系时默认为 50。模拟不会改写正式关系。</p>`
+ return personalPlans(r,id)+infoPair('性格',c.personality)+infoPair('个人目标',c.goal)+infoPair('我的秘密',c.secret)+personalHearts(r,id)
 }
 function personalEntries(mind,id,limit){
  return `<div class="thread">${mind.history.slice(-limit).reverse().map(row=>{

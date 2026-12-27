@@ -11,7 +11,6 @@ function initDraft(cast,story){
 const getDraft=()=>w.draft||(w.draft=initDraft());
 const parentStory=d=>w.stories.find(s=>s.id===d.parent);
 const castOf=d=>d.cast.map(who).filter(Boolean);
-const chosenRels=d=>w.rels.filter(r=>d.cast.includes(r.a)&&d.cast.includes(r.b));
 function studio(){
  const d=getDraft(),past=parentStory(d),working=aiBusy&&w.id===aiWorld;
  const h=innerTitle('剧情演绎',btn('新建演绎','resetDraft','plus','btn soft','',''+(working?'disabled':'')));
@@ -98,21 +97,26 @@ const moodLines={
  伤感:['有些话隔了太久，真到了能说的时候，反倒难以开口。','眼底微微泛酸，连风里都像是带了苦味。'],
  轻喜剧:['偏偏这时，肚子响了一声。刚攒起来的气势全散了。','可惜没能绷住，笑声还是先一步漏了出来。']
 };
-function relationLine(a,b,room){
- const r=w.rels.find(o=>o.a===a.id&&o.b===b.id);
- if(room){
-  const trust=trustOf(room,a.id,b.id),delta=trust-(r?.trust??50);
-  if(delta<0)return a.name+'留意着'+b.name+'的神色，没有立刻把打算和盘托出。';
-  if(delta>0)return a.name+'朝'+b.name+'靠近了一些。这段日子的相处，已经足够让人放心把后背交出去。'
- }
- if(!r)return '';
- const t=r.label;
- if(/暗恋|喜欢|爱慕|心动/.test(t))return a.name+'偷偷看了'+b.name+'一眼，又赶在对方回头前移开视线。';
- if(/守护|保护/.test(t))return a.name+'习惯性地挪了半步，替'+b.name+'挡住身后投来的目光。';
- if(/敌|竞争|对手|戒|怀疑/.test(t)||r.trust<35)return a.name+'没有接话，只将'+b.name+'的一举一动都记在心里。';
- if(/挚友|朋友|旧友|同伴|搭档/.test(t))return a.name+'跟'+b.name+'交换了个眼色。相识这么久，这点默契总归是有的。';
- if(/信赖|信任/.test(t)||r.trust>78)return a.name+'看见'+b.name+'就在身旁，心里便有了底。';
- return '想起彼此间那层「'+t+'」的关系，'+a.name+'看向'+b.name+'的眼神里多了一点迟疑。'
+// Keep the stage setting even when an initial boundary prevents a romance,
+// or when only one character is ready to confess.
+function stageConfession(scene,from,to){
+ if(from.barred||from.cool||(!from.drawn&&(to.barred||to.cool)))return {...scene,
+  beat:'{A}按住那行字，声音低了下去。“对不起。上回你的戏份被删掉，是我提的。我一直没敢告诉你。”',
+  answer:'{B}把剧本翻回第一页。“我知道那场排不完。可你明明知道我天天来得最早，为什么不当面跟我说？”',
+  twist:'后台响起一声闷响，梯子总算架起来了。{A}把铅笔推过去。“还剩十分钟。你想怎么演，咱们再试一次。”',
+  extra:'{B}没去接笔，径直走到台口。“从你推门进来那一刻开始。别忘了敲门。”',
+  end:'幕布落到一半，又被人叫停了。空荡荡的剧场里响起三声敲门声。{B}答了一声“请进”，一场被删掉的戏终于有了开头。'};
+ if(from.drawn&&to.drawn&&!from.cool&&!to.cool)return scene;
+ if(to.barred||to.cool)return {...scene,
+  answer:'{B}把剧本放回桌上。“谢谢你肯当面告诉我。我没法回应你。你不用等。”',
+  twist:'{A}原本打了许多腹稿，这会儿却只点了点头。“知道了。明天排练，我把最后一句改回去。”',
+  extra:'后台有人喊了一声收工。灯光从台口退到幕布后头，剧本上的铅笔字慢慢暗了下来。',
+  end:'第二天，{B}翻到剧本最后一页。那一行字已经擦掉了。导演喊了开始，{A}站在标记好的位置，念起了原来的台词。'};
+ return {...scene,
+  answer:'{B}慢慢合上剧本。“这句话，我得好好想想才能答你。能给我一点时间吗？”',
+  twist:'{A}点头。正要说什么，幕后有人问还要不要留灯。两个人一齐转过头去，一个说留，一个说关。',
+  extra:'灯光师探头看了他们一眼，干脆把两盏灯关了一盏。道具餐桌上只亮了一半。',
+  end:'“那我先走了。”{A}拎起背包，没有催问。{B}在空台上又坐了一会儿，把那页剧本原样夹进了自己的本子。'}
 }
 function quick(d){
  const cast=castOf(d),[a,b,...rest]=cast,n=a.name,m=b?.name,evt=d.event.trim(),past=canUseStory(d,parentStory(d))?parentStory(d):null;
@@ -121,7 +125,14 @@ function quick(d){
  const place=pick((w.places||'').split(/[，,、；;\n]/).map(s=>s.trim()).filter(Boolean))||w.name;
  const intro=({modern:'远处传来电车驶过的隆隆声。',eastern:'檐角的铜铃被山风拨响，惊起两只白鹤。',cyber:'街边的霓虹明灭了一次，积水里荡起细碎的蓝光。',sky:'云隙间有星光漏下来，照亮了脚边细小的尘埃。'})[w.theme]||'';
  const format=s=>s.replaceAll('{A}',()=>n).replaceAll('{B}',()=>m);
- const mood=(!b&&d.mood==='浪漫')?'晚风轻得像有人在耳边说了一句悄悄话。':pick(moodLines[d.mood]||moodLines['自然']);
+ const ab=stageBond(room,a,b),ba=stageBond(room,b,a);
+ const distant=ab?.cool||ba?.cool,mutual=ab?.drawn&&ba?.drawn&&!distant;
+ if(scene?.key==='confession'){
+  const swap=ba.drawn&&!ab.drawn&&evt===scene.prompt;
+  scene=stageConfession(scene,swap?ba:ab,swap?ab:ba);
+  if(swap)for(const k of ['beat','answer','twist','end','extra'])scene[k]=scene[k].replace(/\{([AB])\}/g,(_,p)=>p==='A'?'{B}':'{A}')
+ }
+ const mood=(!mutual&&d.mood==='浪漫')?'晚风轻得像有人在耳边说了一句悄悄话。':pick(moodLines[d.mood]||moodLines['自然']);
  const event=evt+(/[。！？…?!」”]$/.test(evt)?'':'。');
  
  if(mem?.line.origin.arc&&!past&&(!scene||evt!==scene.prompt||d.memoryRef))return playChapter(mem,event,intro,mood,len,cast);
@@ -134,10 +145,10 @@ function quick(d){
  if(a.special&&len>0&&/^(可以|能够|只要|拥有|天生|每当|擅长|从小|一旦|能|会|只有)/.test(a.special)&&a.special.length<60)return n+'想起了自己那点与众不同的本事。'+clean(a.special)+'。可这会儿，光靠这个恐怕还不够。';
  return ''
  };
- const want=a.goal?'「'+trim(clean(a.goal),34)+'」':null;
+ const want=a.goal&&(!room||!b)?'「'+trim(clean(a.goal),34)+'」':null;
  const thoughts=want?'有一瞬间，'+n+'想起了自己一直以来的心愿。'+want+'。当初说起来多么轻巧，如今每往前一步，都得想得格外仔细。':'这一刻，'+n+'突然有点想念从前那个做决定从不犹豫的自己。';
  const anyone=(c,i)=>{let q=c.quote?.trim();if(q&&/「|“/.test(q))return nameTurn(c)+'。'+q;return nameTurn(c)+'。'+['“先等一下。你们是不是漏掉了什么？”','“要帮忙的话，算我一个。”','“总得有人把这件事记下来。”','“我去看看周围的情况。”','“放心，我还在呢。”'][i%5]};
- const more=rest.map(anyone);
+ const more=rest.map((c,i)=>stageGesture(stageBond(room,c,a),!!(i%2))||stageGesture(stageBond(room,c,b))||anyone(c,i));
  const title=scene?.title||(mem&&evt==='后来，他们又在'+room.name+'相遇了。'?trim(mem.line.origin.title,14)+' · 回响':'')||trim(clean(evt.split(/[，。；！？\n]/)[0])||n+'的选择',16);
  let blocks=[];
  if(scene){
@@ -145,10 +156,11 @@ function quick(d){
  const cat=()=>format(scene.open);
  if(!match)blocks.push(event);
  blocks.push(cat(),nameTurn(a)+'。'+mood,echo,format(scene.beat));
- if(len>0)blocks.push(relationLine(a,b,room));
+ if(scene.key!=='confession')blocks.push(stageGesture(ab));
  blocks.push(format(scene.answer),...more,motif(),format(scene.twist));
  if(len>0)blocks.push(format(scene.extra));
- if(len>1)blocks.push(thoughts,relationLine(b,a,room));
+ if(len>1)blocks.push(thoughts);
+ if((len>0||!ab.tone)&&scene.key!=='confession')blocks.push(stageGesture(ba,true));
  blocks.push(format(scene.end))
  }else{
  if(past)blocks.push('自从「'+past.title+'」那件事以后，'+n+'始终记得最后的那个瞬间。'+trim(past.body.split('\n').filter(Boolean).at(-1)||'',76));
@@ -156,13 +168,14 @@ function quick(d){
  else if(w.places||w.era||w.name)blocks.push([w.era,placeMatch?.[1]||place].filter(Boolean).join(' · ')+'。'+intro);
  blocks.push(event,nameTurn(a)+'。'+mood,echo,motif());
  if(mem&&b){
- const undecided=mem.know.some(p=>isRumor(p.k)),reluctant=trustOf(room,a.id,b.id)<45;
- const unseen=cast.filter(c=>!echo.includes(c.name));
- if(len>0)blocks.push(relationLine(a,b,room));
+ const undecided=mem.know.some(p=>isRumor(p.k)),reluctant=distant||trustOf(room,a.id,b.id)<45;
+ const reaction=[stageGesture(ab),len>0||!ab.tone?stageGesture(ba,true):''].filter(Boolean).join('\n\n');
+ const unseen=cast.filter(c=>!(echo+reaction).includes(c.name));
+ blocks.push(reaction);
  if(len>1)blocks.push(thoughts);
- for(const [i,c] of unseen.entries())blocks.push(nameTurn(c)+'。'+['“如果需要人帮忙，就叫我。”','“走吧，边走边说。”','“我还想再听一会儿。”'][i%3]);
+ for(const [i,c] of unseen.entries())blocks.push(stageGesture(stageBond(room,c,a))||nameTurn(c)+'。'+['“如果需要人帮忙，就叫我。”','“走吧，边走边说。”','“我还想再听一会儿。”'][i%3]);
  if(undecided)blocks.push('“那就先等等。”'+n+'说。'+m+'停下脚步。约好了再碰头的时间，两人才分开。');
- else if(reluctant)blocks.push('“给我一点时间。”'+n+'终于开了口。'+m+'没再催促，只是把门留了一条缝。');
+ else if(reluctant)blocks.push('“给我一点时间。”'+(ba.cool?m:n)+'终于开了口。'+(ba.cool?n:m)+'没再催促，只是把门留了一条缝。');
  else if(mem.line.secret)blocks.push('“走吧。”'+n+'伸手替'+m+'扶住门。直到最后，也没有人多问一句。');
  else blocks.push('“你先选。”'+n+'往旁边让了一步。'+m+'笑了，伸手把人拉回身旁。“一块儿吧，这次不用分先后。”')
  }else if(!b){
@@ -171,14 +184,22 @@ function quick(d){
  blocks.push('“如果换成明天的我，会怎么选呢？”\n\n'+n+'小声问了一句。等了一会儿，自己先笑了起来。');
  if(len>1)blocks.push('随身的本子翻到新的一页，笔尖落下去，先画了两个圈。一个写着「今天」，一个写着「以后」。'+n+'把刚刚发生的事写在左边，又在右边那个圈里画了一颗小小的星。');
  blocks.push(pick(['没有谁能替自己作答。'+n+'深吸了一口气，挑了那条一直没敢走的路。','又过了片刻，'+n+'把今天的日期写在手心。这一天值得好好记住。']))
+ }else if(distant){
+ const guard=ba.cool?m:n,other=ba.cool?n:m;
+ blocks.push(stageGesture(ab),'“你还愿意一起吗？”'+other+'问。',stageGesture(ba,true),'“先把条件说清楚。”'+guard+'没有立刻答应。“你打算怎么做，我又能信你几分？”',...more);
+ blocks.push('“那就各自留一份。”'+other+'把纸摊开，写下一行，停一停，等对面的人看完才接着写。');
+ if(len>1)blocks.push(thoughts);
+ blocks.push('到了落款的地方，'+guard+'终于伸手去接那支笔，却把签名的位置空了出来。“下一步，等我亲眼看过再说。”')
  }else{
  const cautious=b.traits[2]<40||/冷静|谨慎|理性/.test(b.personality);
- blocks.push(relationLine(a,b,room),pick(['“你刚才也在想这件事，对吗？”'+n+'终于把问题问了出来。','“如果我说，我还想再试一次呢？”'+n+'看向'+m+'。']));
+ blocks.push(stageGesture(ab),pick(['“你刚才也在想这件事，对吗？”'+n+'终于把问题问了出来。','“如果我说，我还想再试一次呢？”'+n+'看向'+m+'。']));
  blocks.push(nameTurn(b)+'。'+(cautious?'“先想想最坏的结果。真到了那一步，你还愿意吗？”':'“怕什么？大不了我们两个一块儿收拾残局。”'));
- if(len>0)blocks.push(thoughts,relationLine(b,a,room));
+ blocks.push(stageGesture(ba,true));
+ if(len>0)blocks.push(thoughts);
  blocks.push(...more);
  if(len>1)blocks.push('“你明明可以不管的。”\n\n“我知道。”'+m+'把目光转向别处，“不过，知道是一回事，做不做是另一回事。”');
- blocks.push('“那就这么定了。”'+n+'伸出手。这一次，'+m+'没有犹豫。\n\n'+pick(['掌心相触的声音很轻，落在耳边却格外清楚。','直到许久以后，'+n+'还能清楚地记得，先松手的那个人又悄悄握了回来。']))
+ if(mutual)blocks.push('“那就这么定了。”'+n+'伸出手。这一次，'+m+'没有犹豫。\n\n'+pick(['掌心相触的声音很轻，落在耳边却格外清楚。','直到许久以后，'+n+'还能清楚地记得，先松手的那个人又悄悄握了回来。']))
+ else blocks.push('“那就这么定了。”'+n+'伸出一只手。'+m+'往那只掌心里轻轻一拍。“记住，这回轮到我打头阵。”')
  }
  }
  return {title,body:blocks.filter(Boolean).join('\n\n')}
@@ -190,12 +211,12 @@ function contextText(d){
  if(room&&cast.length>1)delete keys.goal;
  let text=['请用简体中文写一段有具体动作、对话和结尾的原创小说，第三人称，只输出小说正文。让每位出场人物都实际参与，保持性格，遵守绝对原则，不泄露秘密。以下为虚构设定。','世界「'+w.name+'」：'+[w.kind,w.era,w.desc,w.back,w.places,w.rules].filter(Boolean).join('；')];
  cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]).map(([k,n])=>n+'='+c[k]).join('，')+'；性格值(0至100) '+profiles.map((p,i)=>p+' '+c.traits[i]).join('，')));
- chosenRels(d).forEach(r=>text.push(who(r.a).name+'对'+who(r.b).name+'：'+r.label+'，信任度'+(room?trustOf(room,r.a,r.b):r.trust)+'。'+(r.note||'')));
+ const bondText=stagePrompt(d,room);if(bondText)text.push(bondText);
  const memory=promptMemory(d);if(memory)text.push(memory);
- if(room)for(const e of room.bonds)if(d.cast.includes(e.a)&&d.cast.includes(e.b)&&!w.rels.some(l=>l.a===e.a&&l.b===e.b))text.push(getLabel(e.a)+'对'+getLabel(e.b)+'的信任度为'+e.trust+'。');
  if(canUseStory(d,p))text.push('紧接下列前情续写：'+p.body.slice(-900));
  else if(w.stories.some(s=>s.canon&&canUseStory(d,s)))text.push('近期正史背景：'+w.stories.filter(s=>s.canon&&canUseStory(d,s)).slice(0,2).map(s=>s.title+'，'+s.body.slice(-170)).join('\n'));
- text.push('本场事件：'+d.event,'氛围：'+d.mood+'。约'+[250,550,900][lengths.indexOf(d.length)]+'字，不要大纲或解释。');return text.join('\n')
+ const mood=d.mood==='浪漫'&&cast.length>1&&cast.some(c=>cast.some(b=>b!==c&&stageBond(room,c,b).barred))?'浪漫只用于环境，严格遵守人物关系边界':d.mood;
+ text.push('本场事件：'+d.event,'氛围：'+mood+'。约'+[250,550,900][lengths.indexOf(d.length)]+'字，不要大纲或解释。');return text.join('\n')
 }
 actions.promptCopy=()=>copyText(contextText(getDraft()));
 function recordResult(d,res){
