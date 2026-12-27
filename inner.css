@@ -28,8 +28,10 @@
 .twoFaces b{font-weight:500;color:#d5caf8;border-radius:6px;padding:1px 8px;background:#b197ff18}
 .twoFaces span:last-child b{color:#fbd9ad;background:#f7b37b18}
 .surfaceMove{color:#d3cfe8;font-size:14px;margin-top:10px;line-height:1.7}
-.soulWords blockquote{font-family:var(--serif);font-size:18px;color:#fff2dc;letter-spacing:.03em;line-height:1.8;padding:11px 0 0 24px;position:relative;border:0;border-top:1px solid #cdc1ff21;margin:11px 0 0}
-.soulWords blockquote::before{content:'“';position:absolute;top:5px;left:0;font-size:40px;line-height:1.2;color:#dabb95}
+.soulWords blockquote{font-family:var(--serif);font-size:18px;color:#fff2dc;letter-spacing:.03em;line-height:1.8;padding:11px 0 0;background:none;border:0;border-top:1px solid #cdc1ff21;margin:11px 0 0}
+.soulWords blockquote::before{content:'“';color:#dabb95}
+.soulWords blockquote::after{content:'”';color:#dabb95}
+.notebook .memfilters select{padding-right:30px;background-position:right 8px center;text-overflow:ellipsis}
 .atEvent small,.legacyNote{color:var(--muted)}
 .atEvent{overflow-wrap:anywhere}
 .atEvent h3{font-family:var(--serif);font-size:22px;margin-top:4px}
@@ -38,7 +40,7 @@
 .soulbook .membanner .avatar{width:72px;height:72px}
 .soulbook .memfilters{margin-top:14px;margin-bottom:13px}
 .momentNav{gap:8px;margin:12px 0 10px}
-.momentNav select{margin:0;flex:1;min-width:0;background:#15162ca8;font-size:14px;white-space:nowrap;text-overflow:ellipsis;padding:9px 12px;color:#eeeafd}
+.momentNav select{margin:0;flex:1;min-width:0;background-color:#15162ca8;font-size:14px;white-space:nowrap;text-overflow:ellipsis;padding:9px 32px 9px 12px;color:#eeeafd}
 .momentNav .iconbtn{border:1px solid var(--line);background:#bfa9ff0c}
 .momentNav .iconbtn:disabled{opacity:.28}
 .soulHeading,.watchNetwork{justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -90,13 +92,13 @@
  .soulbook .memfilters,.notebook .memfilters{gap:5px}
  .notebook .memfilters .toggles{gap:1px;flex-wrap:nowrap}
  .notebook .memfilters .toggles .option{padding:8px 9px}
- .notebook .memfilters:has(.toggles) select{min-width:0;width:0;flex:1;max-width:37%;text-overflow:ellipsis}
+ .notebook .memfilters:has(.toggles) select{min-width:66px;width:0;flex:1;max-width:37%;text-overflow:ellipsis}
  .mindScale{gap:10px 18px}
- .soulWords blockquote{font-size:16px;padding-left:18px}
- .soulWords blockquote:before{font-size:32px;top:7px}
+ .soulWords blockquote{font-size:16px}
  .innerPair,.soulFocus{padding:14px 13px}
  .innerHeading .avatar{width:40px;height:40px}.innerHeading button{font-size:13px}
- .momentNav{gap:5px}.momentNav select{font-size:13px;padding:9px 6px}
+ .momentNav{gap:5px}.momentNav select{font-size:13px;padding:9px 23px 9px 6px;background-position:right 4px center}
+ .notebook .memfilters select{padding-right:22px;background-position:right 4px center}
  .twoFaces{gap:8px 14px}.twoFaces span{gap:4px;font-size:13px}
  .twoFaces span b{padding-inline:6px}.twoFaces span svg{width:14px}
  .soulHeading h3{font-size:16px}
