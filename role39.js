@@ -52,7 +52,7 @@ function attachActor39(c){
  if(!r.cast.includes(c.id))r.cast.push(c.id);
  if(!getPerson(r,c.id))r.people.push(makePerson(c.id,r.time));
  if(r.map)ensureLife(r);
- syncLineCast(r);bodyBegin39(r,{bodyOn:r.bodyOn!==false});startPlay39(r,c.id)
+ syncLineCast(r);syncAccounts46(r);bodyBegin39(r,{bodyOn:r.bodyOn!==false});startPlay39(r,c.id)
 }
 actions.exit39=()=>{release39();modal.close();render();window.scrollTo(0,0)};
 actions.avatar39=()=>{

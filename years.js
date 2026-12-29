@@ -84,6 +84,7 @@ function noteTurningPoint(r,l){
  takeNode(r,'turn',trim(l.title,48))
 }
 function onNewDay(r){
+ settleDay46(r);
  bodyTick39(r);
  seasonDawn(r);
  const d=dateAt(roomDay(r));
@@ -123,6 +124,7 @@ function yearStep(r,end){
   const hour=r.time%24;
   if(celebrationTimes.includes(hour))feastTick(r);
   weaveTick(r);
+  if(r.log.length===before)shopTick46(r);
   if(shouldDecide(r)||r.log.length!==before||![11+roomDay(r)%3,17+roomDay(r)%4].includes(hour))return;
   if(!scheduledPlan(r)&&!scheduleMemory(r))stepRoom(r)
  }finally{clocking.delete(r)}

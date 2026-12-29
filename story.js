@@ -162,9 +162,10 @@ function quick(d){
  const mood=(!mutual&&d.mood==='浪漫')?'晚风轻得像有人在耳边说了一句悄悄话。':pick(moodLines[d.mood]||moodLines['自然']);
  const event=evt+(/[。！？…?!」”]$/.test(evt)?'':'。');
  
- const council=factionVoice45.chapter(d,cast,room,mem,len);
- if(!council&&mem?.line.origin.arc&&!past&&(!scene||evt!==scene.prompt||d.memoryRef))return playChapter(mem,event,intro,mood,len,cast);
- if(council)scene=null;
+ const commerce=commerceVoice46.chapter(d,cast,room,mem,len);
+ const scripted=commerce||factionVoice45.chapter(d,cast,room,mem,len);
+ if(!scripted&&mem?.line.origin.arc&&!past&&(!scene||evt!==scene.prompt||d.memoryRef))return playChapter(mem,event,intro,mood,len,cast);
+ if(scripted)scene=null;
  const placeMatch=evt.match(/(?:在|来到|走进|去)([^，、。！？的]{0,9}?(?:咖啡馆|咖啡厅|学校|大学|图书馆|火车站|车站|婚礼|学院|教室|天台|走廊|公园|餐厅|古堡|花园|书店|酒吧|食堂|海边|海岸|街角|桥头|酒店|公寓|客厅|宿舍|森林|宫殿|码头|沙滩|校门口|操场|游乐园|公司|办公室))/);
  if(scene&&mem&&evt!==scene.prompt&&(!new RegExp(scene.match).test(evt.replaceAll(room.name,''))||d.memoryRef))scene=null;
  if(scene&&placeMatch&&scene.prompt!==evt&&['dinner','letter','reunion','farewell','battle','relic','rain'].includes(scene.key)&&!scene.open.includes(placeMatch[1]))scene=null;
@@ -200,8 +201,8 @@ function quick(d){
  if(past)blocks.push('自从「'+past.title+'」那件事以后，'+n+'始终记得最后的那个瞬间。'+trim(past.body.split('\n').filter(Boolean).at(-1)||'',76));
  else if(mem&&!placeMatch)blocks.push(intro);
  else if(w.places||w.era||w.name)blocks.push([room?dateLabel(roomDay(room)):w.era,placeMatch?.[1]||place].filter(Boolean).join(' · ')+'。'+intro);
- blocks.push(event,stageMove(room,a,used)+mood,echo,council?'':motif());
- if(council)blocks.push(...council);
+ blocks.push(event,stageMove(room,a,used)+mood,commerce?'':echo,scripted?'':motif());
+ if(scripted)blocks.push(...scripted);
  else if(mem&&b){
  const undecided=mem.know.some(p=>isRumor(p.k)),reluctant=distant||trustOf(room,a.id,b.id)<45;
  const reaction=[stageGesture(ab),len>0||!ab.tone?stageGesture(ba,true):''].filter(Boolean).join('\n\n');

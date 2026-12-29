@@ -1,0 +1,137 @@
+/* The four views share one surface. At narrower widths the roster becomes a picker. */
+.living46,.lifeEmpty46,.purseDialog46{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.living46{container-type:inline-size}
+.lifeEmpty46{text-align:center;padding:clamp(32px,5vw,74px) 20px}
+.lifeEmpty46 .lifeSeal46{display:grid;place-items:center;position:relative;width:72px;height:72px;margin:0 auto 22px;color:var(--gold);border:1px solid #efc69266;border-radius:50%;background:radial-gradient(ellipse at 40% 12%,#f4c18d21,#7558bf12);box-shadow:0 0 33px #fee28a10}
+.lifeSeal46:before,.lifeSeal46:after{content:"";position:absolute;inset:-6px;border:1px dashed #ffdea744;border-radius:50%}
+.lifeSeal46:after{inset:-4px auto auto 50%;width:6px;height:6px;border-radius:1px;transform:translateX(-50%) rotate(45deg);background:var(--gold);border:0}
+.lifeEmpty46 h2{font-size:clamp(22px,2vw,26px)}
+.lifeEmpty46 p{margin:10px auto 21px;max-width:28em;color:#cccbe4;font-size:15px;line-height:1.85}
+.lifeEmpty46 small{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.lifeNav46,.lifeNav46>div,.purseLead46,.pursePerson46,.purseMain46,.purseGoal46>div,.purseGoal46 span,.purseThings46>div,.pursePreview46>div,.purseDaily46,.purseDaily46>span,.purseTotals46{display:flex;align-items:center;gap:10px}
+.lifeNav46,.purseLead46,.purseMain46,.purseThings46>div,.pursePreview46>div,.purseGoal46>div{justify-content:space-between}
+.lifeNav46{padding:13px 20px;border-bottom:1px solid var(--line)}
+.lifeNav46>div{gap:4px}
+.lifeNav46 button{padding:8px 16px;border-radius:10px;min-height:40px;font-size:15px;color:#c7c5df;white-space:nowrap;gap:7px}
+.lifeNav46>button{font-size:14px;padding:8px 10px}
+.lifeNav46 button:hover,.purseList46 button:hover{background:#ac92fe10;color:white}
+.lifeNav46 button[aria-pressed=true],.purseList46 button[aria-pressed=true]{color:#e8ddff;background:linear-gradient(108deg,#9979e63b,#b49bff1a);box-shadow:inset 0 0 0 1px #c6afff38;font-weight:600}
+.lifeNav46 button[aria-pressed=true] svg{color:var(--lilac)}
+.lifeBody46{padding:24px 28px}
+.purseWallet46{display:grid;grid-template-columns:clamp(210px,23%,290px) minmax(0,1fr);gap:24px;align-items:start}
+.purseWallet46 :is(div,span,b,label,select,button),.purseDialog46 :is(div,span,b),.purseBook46 :is(div,label,select,span,strong){min-width:0}
+.living46 select{max-width:100%;text-overflow:ellipsis}
+.purseList46{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:5px 16px 6px 4px;border-right:1px solid var(--line);max-height:490px;overflow:auto;scrollbar-width:thin;scrollbar-color:#635989 transparent}
+.purseList46 button{gap:12px;padding:10px 12px;justify-content:flex-start;text-align:left;border-radius:12px;color:#e0ddf7}
+.purseList46 .avatar,.purseLead46 .avatar,.purseDialog46 .avatar{width:40px;height:40px;flex:none;border-radius:50%;object-position:50% 25%;border:1px solid #c7b2ff59}
+.purseList46 b,.purseList46 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.purseList46 b,.pursePerson46 b{font-size:16px;font-weight:600}
+.purseWallet46 small,.purseDialog46 small,.purseMuted46,.purseBook46 small,.purseHint46{color:var(--muted);font-weight:400;font-size:13px;line-height:1.7}
+.purseList46 button[aria-pressed=true] small{color:#d2c4ef}
+.purseLead46{margin-bottom:13px}
+.purseLead46 h3{font:700 22px/1.4 var(--serif)}
+.purseWho46{display:none}
+.purseSummary46{padding:19px 23px 17px;border:1px solid #beacf542;border-radius:15px;background:radial-gradient(ellipse at 12% 8%,#a990ff14,transparent 64%),linear-gradient(115deg,#2927458c,#2724424d)}
+.purseMain46 strong{font:600 clamp(24px,3vw,34px)/1.45 var(--serif);display:block;color:var(--gold);letter-spacing:.02em}
+.purseMain46 i,.pursePreview46 i{font:500 15px/1.5 system-ui;letter-spacing:normal}
+.purseStats46{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.purseStats46>div{font-weight:600;font-size:17px}
+.purseStats46 small,.pursePreview46 small{display:block}
+.pursePlus46{color:#8de0ce}
+.purseLess46{color:#f4a8b9}
+.purseGoal46{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
+.purseGoal46 span{gap:6px;color:#d6c5ff;font-size:14px}
+.purseGoal46 span+span{color:var(--gold)}
+.purseGoal46 progress{display:block;width:100%;border:0;height:6px;border-radius:12px;overflow:hidden;margin:10px 0 6px;background:#ffffff12;accent-color:var(--lilac)}
+.purseGoal46 progress::-webkit-progress-bar{background:transparent}
+.purseGoal46 progress::-webkit-progress-value{background:linear-gradient(90deg,#ac8ef5,#e7cafd);border-radius:12px}
+.purseGoal46 progress::-moz-progress-bar{background:linear-gradient(90deg,#ac8ef5,#e7cafd);border-radius:12px}
+.purseDaily46,.purseTotals46,.purseGoal46>div,.purseThings46>div{flex-wrap:wrap;gap:5px 18px}
+.purseDaily46,.purseTotals46{font-size:14px;color:#c2c2d9;margin:14px 0}
+.purseDaily46>span{gap:6px}
+.purseDaily46>span:first-child{color:#d2c2ff}
+.purseThings46{padding-top:17px;margin-top:19px;border-top:1px solid var(--line)}
+.purseThings46 h3{font-size:16px}
+.purseThings46>div>span{font-size:14px;color:#c6c1df}
+.purseThings46>div>span b{color:var(--gold)}
+.purseThings46 ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));margin:12px 0;gap:10px;list-style:none;padding:0}
+.purseThings46 li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px;padding:10px 13px;background:#b7a1fa0b;border-radius:10px}
+.purseThings46 li svg{color:#cdb7ff}
+.purseThings46 .purseMuted46{margin:12px 0 6px}
+.pursePerson46{margin-bottom:17px;flex-wrap:wrap}
+.pursePerson46 small{margin-left:auto;color:var(--gold)}
+.purseHint46{margin:8px 0 12px;font-size:14px}
+.purseHint46:first-child{margin-top:0}
+.purseHint46:last-child{margin-bottom:0}
+.purseNote46,.pursePreview46{background:#0d0d254f;border:1px solid var(--line);padding:13px 16px;border-radius:12px;font-size:14px}
+.pursePreview46{margin:16px 0}
+.pursePreview46>div:first-child>span:last-child{text-align:right;margin-left:auto;color:var(--gold)}
+.pursePreview46>div+div{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.purseTarget46{margin-top:18px}
+.purseDialog46 select{text-overflow:ellipsis}
+.purseDialog46 .field input:disabled{opacity:.64}
+.purseDialog46 .purseHint46+.checkline{padding-top:9px;border-top:1px solid var(--line)}
+.purseFilters46{display:grid;grid-template-columns:repeat(3,minmax(0,215px));gap:12px}
+.purseFilters46 label{font-size:13px;color:var(--muted)}
+.purseTotals46 .link{margin-left:auto;font-size:13px;gap:5px}
+.purseBook46 h4{color:var(--lilac);font-size:14px;font-weight:500;margin:20px 0 5px}
+.purseEntry46{display:grid;grid-template-columns:50px minmax(55px,7em) minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 0;font-size:15px;border-top:1px solid var(--line)}
+.purseEntry46 time{color:var(--muted);font-size:14px}
+.purseKind46{background:#aa92ed19;color:#d5c0ff;border-radius:6px;font-size:13px;width:fit-content;padding:3px 8px}
+.purseStory46 small{display:block;margin-top:2px}
+.purseEntry46 b,.purseEntry46 strong{font-weight:500}
+.purseEntry46 strong:not([class^=purse]){color:var(--gold)}
+.purseBlank46{text-align:center;color:var(--muted);font-size:14px;margin:0 auto;padding:34px 0;max-width:26em}
+.purseBlank46 svg{display:block;margin:0 auto 12px;color:var(--lilac)}
+@container(max-width:770px){
+ .lifeNav46{padding:10px 14px;gap:5px}
+ .lifeNav46 button{font-size:14px;padding:8px 12px}
+ .lifeNav46>button span,.purseList46,.purseLead46 h3{display:none}
+ .purseWho46{display:flex;align-items:center;gap:9px;flex:1;max-width:265px}
+ .purseWho46 select{margin:0}
+ .purseWallet46{display:block}
+ .lifeBody46{padding:18px}
+ .purseEntry46{grid-template-columns:44px minmax(48px,5em) minmax(0,1fr) auto;gap:10px}
+}
+@container(max-width:575px){
+ .lifeNav46{padding:9px 10px}
+ .lifeNav46>div{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.45fr;flex:1;gap:1px}
+ .lifeNav46 button{padding:7px 5px;min-height:38px}
+ .lifeNav46>div button svg{display:none}
+ .lifeNav46>button{min-width:34px}
+ .lifeBody46{padding:16px 14px}
+ .purseLead46 .link{font-size:14px;gap:5px}
+ .purseSummary46{padding:14px 16px}
+ .purseDaily46,.purseTotals46{gap:5px 13px;font-size:13px}
+ .purseDaily46>span:first-child{width:100%}
+ .purseMain46 strong{font-size:26px}
+ .purseStats46>div{font-size:15px}
+ .purseFilters46{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .purseFilters46>label:first-child{grid-column:1/-1}
+ .purseFilters46 select{padding-left:9px;padding-right:30px;font-size:14px}
+ .purseEntry46{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 11px;font-size:14px}
+ .purseEntry46 strong{grid-column:3;grid-row:1}
+ .purseEntry46 .purseStory46{grid-column:1/-1}
+ .purseTotals46 .link{margin-left:0}
+}
+@container(max-width:340px){
+ .lifeNav46{padding:8px 5px;gap:1px}
+ .lifeNav46 button{font-size:13px;padding:6px 3px}
+ .lifeNav46>button{min-width:30px}
+ .lifeBody46{padding:12px 10px}
+ .purseLead46 .link svg{display:none}
+ .purseLead46 .avatar{width:32px;height:32px}
+ .purseSummary46{padding:13px 11px}
+ .purseStats46>div{font-size:14px}
+ .purseStats46 small{font-size:12px}
+ .purseMain46 strong{font-size:24px}
+ .purseMain46 i{font-size:13px}
+ .purseMain46 .btn{font-size:13px;padding:8px 10px;gap:4px}
+}
+@media(max-width:450px){
+ .purseDialog46 .mbody,.purseDialog46 .mfoot{padding-inline:13px}
+ .purseDialog46 .field{min-width:0}
+ .purseDialog46 .purseHint46{font-size:13px}
+ .purseDialog46 .purseTarget46{grid-template-columns:minmax(0,1fr);gap:0}
+ .purseDialog46 .pursePreview46,.purseDialog46 .purseNote46{padding:12px}
+}

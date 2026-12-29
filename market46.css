@@ -1,0 +1,117 @@
+/* Compact shelves and a two-party receipt, scoped to the current room. */
+.market46,.marketDialog46 .mbody{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.market46 select,.marketDialog46 select{max-width:100%;text-overflow:ellipsis}
+.market46 select,.market46 label,.marketDialog46 label,.marketDialog46 form{min-width:0}
+.market46{container-type:inline-size}
+.marketLead46,.marketAmount46,.marketLine46,.marketGoods46,.marketBottom46,.marketReceipt46>div{display:flex;align-items:center;gap:10px}
+.marketLead46,.marketBottom46,.marketReceipt46>div{justify-content:space-between}
+.marketLead46,.marketBottom46,.marketReceipt46>div{flex-wrap:wrap}
+.marketLead46{margin:0 0 16px}
+.marketGrid46{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,276px),1fr));gap:13px}
+.marketProduct46{min-width:0;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);background:linear-gradient(124deg,#a598f10d,#8077bf06);padding:15px;border-radius:14px}
+.marketGoods46>div,.marketLine46>div,.marketParty46>div{min-width:0;flex:1}
+.marketGoods46 b,.marketLine46 b,.marketParty46 b{font-weight:600;font-size:16px}
+.marketGoods46 small,.marketParty46 small,.marketLine46 small{font-size:13px;color:var(--muted);display:block;line-height:1.55;margin-top:3px}
+.marketBadge46{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--tint46,var(--lilac));background:#aa9fff10;border:1px solid #c1b7ff1f;border-radius:12px}
+.marketAmount46{color:var(--gold);font-size:15px;font-weight:600;gap:5px;min-width:0}
+.marketBottom46{margin-top:auto}
+.marketBottom46 .btn{padding:6px 16px}
+.marketNote46,.marketError46{font-size:13px;line-height:1.7;color:var(--muted)}
+.marketError46{color:#ffacbe;margin:10px 0 0}
+.marketDialog46 .marketNote46{margin:10px 0 16px}
+.marketDialog46 .marketNote46:last-child{margin-bottom:0}
+.marketDialog46 .marketGoods46{margin-bottom:16px}
+.marketReceipt46{padding:13px 16px;border-radius:12px;background:#0f0e236b;border:1px solid var(--line);font-size:14px}
+.marketReceipt46>div{gap:3px 12px}
+.marketReceipt46>div+div{margin-top:8px}
+.marketReceipt46>div>span{color:var(--muted)}
+.marketReceipt46>div>b{font-weight:500}
+.marketReceipt46 .paid46{color:var(--gold)}
+.marketReceipt46 .gain46{color:#89dfd3}
+.marketDialog46 .avatar,.market46 .avatar{width:38px;height:38px;object-position:50% 25%;border-radius:50%;flex:none;border:1px solid #c7b2ff59}
+@media(max-width:410px){
+ .marketDialog46 .mbody,.marketDialog46 .mfoot{padding-inline:13px}
+ .marketDialog46 .mfoot .btn{font-size:14px;padding:8px 12px}
+ .marketReceipt46{padding:12px}
+}
+@container(max-width:350px){
+ .marketProduct46{padding:12px}
+ .marketProduct46 .iconbtn{width:32px}
+}
+
+.marketBuyer46,.marketFilter46,.marketStock46{display:flex;align-items:center;gap:12px;min-width:0}
+.marketBuyer46{flex:1 1 300px}
+.marketBuyer46 .field,.marketPurse46{color:var(--muted);font-size:13px;font-weight:400}
+.marketBuyer46 .field{flex:1 1 150px;max-width:220px;margin:0}
+.marketBuyer46 .avatar{width:43px;height:43px;align-self:flex-end}
+.marketPurse46{padding-left:6px;max-width:45%}
+.marketPurse46 b{display:block;color:var(--gold);font-weight:600;font-size:17px;line-height:1.35;margin-top:5px}
+.marketFilter46{margin:15px 0;flex-wrap:wrap}
+.marketFilter46 .search{flex:1 1 135px;padding-inline:10px;gap:7px;background:#101127a6}
+.marketFilter46 input{min-width:0}
+.marketFilter46 select{flex:1 1 112px;max-width:175px;margin:0;font-size:14px}
+.marketGrid46{margin-top:16px}
+.marketLead46>.btn{margin-left:auto}
+.marketProduct46 .meal46{--tint46:#f5cb8b;background:#f0bc7811;border-color:#ffc37d22}
+.marketProduct46 .relax46{--tint46:#8bddcc;background:#77dece11;border-color:#72eace26}
+.marketProduct46 .parcel46{--tint46:#ffacc9;background:#ffacc911;border-color:#ffacc922}
+.marketProduct46 .pack46{--tint46:#88c6ff;background:#88c6ff11;border-color:#88c6ff22}
+.marketEmpty46{font-size:14px;line-height:1.8;padding:36px 8px;text-align:center;color:var(--muted)}
+.marketDialog46 #goodHint46{margin-top:0}
+.marketDialog46 #editor #goodHint46{margin-top:-8px}
+.marketStock46{margin:16px 0;align-items:flex-end}
+.marketStock46 .field{flex:1;margin:0}
+.marketStock46 .checkline{flex:none;font-size:14px;gap:6px;padding:10px 8px}
+.marketStock46 input:disabled{opacity:.75}
+.marketEvent46{white-space:pre-line;line-height:1.9;font-size:15px;margin-bottom:16px;color:#e5e2f5}
+.marketTrade46{max-width:820px;margin-inline:auto}
+.marketModes46{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#0e0d203b}
+.marketModes46 button{font-size:14px;padding:7px 16px;color:var(--muted);border-radius:9px}
+.marketModes46 button[aria-pressed=true]{background:#a58bf72e;box-shadow:inset 0 0 0 1px #c8afff42;color:#e5d8ff;font-weight:500}
+.marketModes46 button:hover{color:var(--light)}
+.marketPair46{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:18px 0}
+.marketPair46>.iconbtn{color:var(--lilac);border-radius:50%;background:#ad8af612;border:1px solid var(--line)}
+.marketParty46{min-width:0;display:block;padding:16px;border-radius:15px;background:linear-gradient(118deg,#ab8bff14,#b0a7eb03);border:1px solid var(--line)}
+.marketParty46:last-child{background:linear-gradient(118deg,#80dcd110,#84c8dc03)}
+.marketParty46 .marketLine46{margin-bottom:10px}
+.marketParty46 .marketLine46 b{font-size:17px;color:var(--gold)}
+.marketParty46 .marketLine46 small{margin:0}
+.marketParty46 .avatar{width:44px;height:44px}
+.marketQuote46{display:flex;gap:12px;flex-wrap:wrap}
+.marketQuote46 .field{flex:1 1 215px;margin-bottom:0;display:flex;flex-direction:column;justify-content:flex-end}
+.marketQuote46 .field:only-child{max-width:365px}
+.marketQuote46+.marketNote46{margin-top:8px}
+#marketPreview46{margin:14px 0 20px}
+.marketTrade46 .marketBottom46 .btn{margin-left:auto}
+@container(max-width:510px){
+ .marketLead46{align-items:center}
+ .marketLead46{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .marketLead46 .marketBuyer46{display:contents}
+ .marketLead46 .marketBuyer46 .avatar{display:none}
+ .marketLead46 .marketBuyer46 .field{grid-column:1/-1;max-width:100%}
+ .marketLead46 .marketPurse46{max-width:100%;padding:0}
+ .marketLead46>.btn{padding:7px 11px}
+ .marketPair46{gap:6px;grid-template-columns:1fr;justify-items:center}
+ .marketParty46{width:100%;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .marketParty46 .marketLine46{margin-bottom:0;gap:9px}
+ .marketParty46 .marketLine46 b{font-size:15px}
+ .marketParty46 .avatar{width:36px;height:36px}
+ .marketParty46 select{padding-inline:8px 24px;background-position:right 6px center;font-size:14px}
+ .marketPair46>.iconbtn{width:32px;height:32px}
+ .marketPair46>.iconbtn svg{transform:rotate(90deg)}
+ .marketTrade46 .marketBottom46 .btn{width:100%}
+ .marketQuote46 .field:only-child{max-width:100%}
+}
+@container(max-width:350px){
+ .marketBuyer46{gap:8px}
+ .marketPurse46 b{font-size:15px}
+ .marketBuyer46 select{padding-inline:8px 22px;font-size:14px;background-position:right 5px center}
+ .marketFilter46{gap:8px}
+ .marketFilter46 .search{flex-basis:120px}
+ .marketFilter46 select{padding-inline:9px 25px;font-size:13px;background-position:right 6px center}
+ .marketParty46{padding:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ .marketParty46 .marketLine46 small{font-size:12px}
+ .marketParty46 .marketLine46 .avatar{display:none}
+ .marketModes46{display:flex}
+ .marketModes46 button{flex:1;padding-inline:6px}
+}

@@ -113,6 +113,7 @@ function nuanceEffect(l,id,code){
  })[l.tide];
  if(l.impulse==='reset'&&first)return [4,0,-2,-1,0,0, 0,warm?6:-2,10,4,5,8];
  if(l.impulse==='tellMore'&&first&&warm)return [4,0,-4,-3,-5,-7, 6,14,5,5,11,1];
+ if(l.commerce46==='buy')return [3,-3,-1,-1,0,0, 0,0,3,2,0,2];
  if(l.weave==='item'&&l.tag==='risk'&&!l.b)return [-4,2,2,10,11,0, 0,0,-9,-5,-2,3];
  if(l.weave==='goal'&&!l.b)return [6,4,0,0,0,0, 0,0,4,3,0,5];
  if(l.motive==='envy'&&first&&!warm)return [-5,1,9,1,8,14, -7,-8,-3,-4,-5,-2];

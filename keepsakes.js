@@ -65,13 +65,14 @@ function lostItem(r,cid){
 function validItems(r,id){
  if(!('items' in r))return true;
  const sizes={name:42,type:28,former:80,description:480,origin:400,secret:800};
- const keys=[...Object.keys(sizes),'id','owner','site','lender','claim','worth','hidden','broken','auto','history'];
+ const keys=[...Object.keys(sizes),'id','owner','site','lender','claim','worth','hidden','broken','auto','history','price46'];
  const seen=new Set();
  return Array.isArray(r.items)&&r.items.every(x=>{
   if(!x||typeof x!=='object'||Array.isArray(x)||!id(x.id)||seen.has(x.id)||!Object.keys(x).every(k=>keys.includes(k)))return false;
   seen.add(x.id);
   if(!Object.entries(sizes).every(([k,n])=>typeof x[k]==='string'&&x[k].length<=n)||!x.name.trim()||!x.type.trim()||!keepsakeValues.includes(x.worth))return false;
   if(!['owner','site','lender','claim'].every(k=>x[k]===''||id(x[k]))||!['hidden','broken','auto'].every(k=>typeof x[k]==='boolean'))return false;
+  if('price46'in x&&!int46(x.price46,1))return false;
   if(x.owner&&(x.site||x.hidden||x.owner===x.lender||x.owner===x.claim)||x.claim&&x.lender)return false;
   return Array.isArray(x.history)&&!!x.history.length&&x.history.every((row,i)=>row&&typeof row==='object'&&!Array.isArray(row)&&
    Object.keys(row).every(k=>['at','label','event'].includes(k))&&Number.isSafeInteger(row.at)&&row.at>=0&&row.at<=worldMinutes(r)&&

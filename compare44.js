@@ -98,6 +98,11 @@
   if(profile.some(a=>a.length))html+=group('user','角色档案',pair(profile,a=>paper(a,'尚未填写')));
   const civic=data.map(({o,c,r})=>affiliations45(c.id,r,o).map(({f,m})=>note(f.name+(m.hidden?' · 隐秘身份':''),[m.role||'成员',!o.hideFeelings&&'忠诚 '+m.loyalty].filter(Boolean).join(' · '))));
   if(civic.some(a=>a.length))html+=group('crest45','所属势力',pair(civic,a=>paper(a,'未加入势力')));
+  const accounts=data.map(({c,r})=>{
+   const a=account46(r,c.id);
+   return a?note(a.job||'未设置职业','余额 '+money46(r,a.balance)+' · 总资产 '+money46(r,a.assets)):''
+  });
+  if(accounts.some(Boolean))html+=group('life46','职业与资产',pair(accounts,s=>s||muted('未开启生活')));
   const plans=data.map(({o,c,r})=>inWorld44(o,()=>{
    const list=r?planOverview42(r,c).plans:intentSet(null,c);
    return list.map(p=>{

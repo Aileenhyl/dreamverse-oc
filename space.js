@@ -43,7 +43,7 @@ function startRoom(form){
  w.spaceId=r.id;
  if(form.template&&!r.map)r.map=makeAtlas(form.template,r.name);
  if(r.map)ensureLife(r);
- syncLineCast(r);
+ syncLineCast(r);syncAccounts46(r);
  seasonDawn(r);
  if(!r.log.length){
   if(r.map){clocking.add(r);try{stepRoom(r)}finally{clocking.delete(r)}}

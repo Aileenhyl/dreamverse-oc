@@ -32,11 +32,12 @@ function weaveEvent(r,s){
  if(!here(r,a)||!canJoin(r,a)||b&&(!here(r,b)||a===b||!canMeet(r,a,b)))return;
  const tag=tagList.includes(s.tag)?s.tag:'mystery',change=b?maxMin(Math.round(s.delta||0),-12,12):0;
  const trust=b?trustAfter(r,a,b,change,true):0,delta=b?trust-trustOf(r,a,b):0;
- const kind=s.tide?'reflection':s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
+ const kind=s.commerce46?'market':s.tide?'reflection':s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
  const summary=s.summary||s.title,ending=s.ending||'',fact=s.fact||[summary,ending].filter(Boolean).join(' ');
  const l={id:uid(),time:r.time,weather:r.weather,place:r.name,manual:true,sealed:true,weave:kind,
  title:s.title,summary,body:[summary,ending].filter(Boolean).join('\n\n'),fact,tag,delta,trust,a,b,na:getLabel(a),nb:b?getLabel(b):'',
  outcome:warm?'warm':'cold',moodA:!warm?'迟疑':tag==='mystery'?'好奇':'安心',moodB:b?warm?'平静':'戒备':''};
+ if(s.commerce46)Object.assign(l,{commerce46:s.commerce46,product46:s.product46,cost46:s.cost46,unit46:s.unit46});
  if(s.tide)l.tide=s.tide;
  for(const k of ['lineId','beat','itemId','goalId','crossId','decision','truthTo','causeId'])if(s[k])l[k]=s[k];
  if(delta)setTrust(r,a,b,trust);
@@ -47,6 +48,11 @@ function weaveEvent(r,s){
 }
 function loomThought(l,id){
  const first=id===l.a,good=l.outcome==='warm';
+ if(l.weave==='market'){
+  if(l.commerce46==='gift')return first?'只盼这笔钱，刚好能帮上忙。':'这回有人替我分担。下回也让我帮上忙吧。';
+  if(l.commerce46==='sale')return first?'交出去的那一刻，忽然想起当初拿到它的样子。':'钱货两清了。得把它好好收着。';
+  return l.itemId?'收好，回去再细细看。':'肯停下来照顾一下自己，感觉还不错。'
+ }
  if(l.weave==='reflection')return tideSolos[l.tide][3];
  if(l.weave==='item')return !l.b?'这件东西的来路，我得好好记住。':good?'一件小东西，过了今天也有了不同的分量。':'手里的事出了点差池，我想再想想。';
  if(l.weave==='goal')return first?'终于向前走了一步。剩下的，我还得慢慢想。':'答应之前，得想清楚自己能做到多少。';
@@ -63,7 +69,7 @@ function loomThought(l,id){
 }
 function validWeaveEvent(l,id){
  if(!l.weave)return true;
- return ['line','item','goal','reflection'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
+ return ['line','item','goal','reflection','market'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
  (l.weave!=='line'||id(l.lineId)&&Object.hasOwn(loomBeats,l.beat))&&
  (!l.decision||Object.hasOwn(loomRoutes,l.decision))&&['lineId','itemId','goalId','causeId','crossId','truthTo'].every(k=>!l[k]||id(l[k]))
 }

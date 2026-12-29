@@ -292,6 +292,8 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
    const answer=close?'我有些事情还没想好怎么说。等我准备好了，能先找你吗？':wary?'这事到此为止。':'我不想在这里说。你为什么想知道？';
    return result('没有说出口的事',same?'我已经说过了，请别再问。':answer,'移开视线，轻轻摇了摇头。',same?'conflict':'calm',same?-2:0,false)
   }
+  const commerce=commerceVoice46.ask(c,v);
+  if(commerce)return normal(commerce.reply,'略一思索，放轻了声音。',commerce.title);
   // Private recalls do not become public stage directions, loud dialogue
   // or a proposed reply for a remote provider.
   if(!session39?.remote&&!['大声','喊叫'].includes(v.volume)&&factRecallQuery43(x)&&!/刚才|我说过|我刚说|我说了/.test(x)){

@@ -16,13 +16,13 @@ function defaultSpace(){
  return {...buildSetup(),name:suggestedName(presetTitle(template)),template}
 }
 function currentFootView(r){
- if(!['log','follow','map','plans'].includes(footView)||footView==='plans'&&!isAuthor()){
+ if(!['log','follow','map','plans','living'].includes(footView)||['living','plans'].includes(footView)&&!isAuthor()){
   footView='log';restoreSection40(r,'log')
  }
  return footView
 }
 function setFootView(view,cid='',placeId=''){
- const r=activeRoom();if(!r||view==='plans'&&!isAuthor())return;
+ const r=activeRoom();if(!r||['living','plans'].includes(view)&&!isAuthor())return;
  if(view===footView&&!cid&&!placeId){render();return}
  pauseClock(false);
  saveSection40(r);
@@ -70,7 +70,7 @@ function journeyControls(r){
 }
 function journeyHeader(r,view){
  const selector=[['log','纪事','book'],['follow','角色','users'],['map','地图','roam']];
- if(isAuthor())selector.push(['plans','未完的事','weave']);
+ if(isAuthor())selector.push(['living','生活','life46'],['plans','未完的事','weave']);
  const pending=isAuthor()&&view!=='follow'&&waitingLine(r);
  return `<div class="banner40">
  <img class="scenery40" src="${roomArt40(r)}" alt="">

@@ -162,7 +162,7 @@ function reviewOrigin44(){
  const {node,count,at,event}=point;
  const summary=event?trim(event.summary,118):trim(node.name,64);
  const info=node?'按节点恢复当时的空间状态'+(node.kind==='choice'?'，可以重新做出抉择':'')+'。':
- '按纪事重建记忆、约定和羁绊。沿用当前地图、在场名单和模拟设置。身体、行踪、物品、通讯、任务和剧情线进度重新开始。';
+ '按纪事重建记忆、约定和羁绊。沿用当前地图、在场名单和模拟设置。身体、行踪、物品、通讯、任务和剧情线进度重新开始。'+(r.econ46?'生活账本与商店重新开始。如需完整保留资产，请从时间节点或此刻分出。':'');
  const toggle=event?`<div class="ifWhen44" role="group" aria-label="是否保留这件事">${['在此事之前','在此事之后'].map((s,i)=>btn(s,'ifWhen44','','',i?'after':'before','aria-pressed="'+(before===!i)+'"')).join('')}</div>`:'';
  el.innerHTML=`${toggle}<div class="ifPoint44"><b>${esc(summary)}</b><small>${node?'时间节点':'纪事重建'} · ${esc(atMinute(worldMinutes(at)))} · 保留 ${count} 条纪事</small>
  <p>${info}仅保留这个空间，沿用当前世界设定、角色档案和初始关系。故事集和草稿留在原世界，已写回的事实以当时知情范围为准。</p></div>`

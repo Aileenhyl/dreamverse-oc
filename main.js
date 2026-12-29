@@ -142,7 +142,9 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.5 · 众生</h3>
+ <h3 class="labelhead">造梦纪 V4.6 · 烟火</h3>
+ <p class="sub">以上帝视角进入「自由空间 → 生活」，为当前空间开启生活。设置职业、收入和储蓄目标，逛商店或让相遇的角色做交易。每天零点结算在场角色的收入与生活费。商店里的实物会进入「物品与信物」。</p>
+ <h3 class="labelhead">众生</h3>
  <p class="sub">在「关系图谱 → 势力关系」创建国家、家族、学院或自定义组织，安排成员和对外关系。也可以先载入示例势力。进入「自由空间 → 投放事件 → 势力事件」安排一场会面，或让角色自己行动。回到图谱选择对应的空间，查看立场和忠诚度的变化。</p>
  <h3 class="labelhead">镜像</h3>
  <p class="sub">以上帝视角进入世界，在顶部打开「世界线」。从现在、时间节点或某条纪事新建 IF 线，也可以用「AU 转换」让角色换一种身份重新相遇。选中树上的分支，记录结局、切换主线，或对比同一个人的两段人生。</p>
