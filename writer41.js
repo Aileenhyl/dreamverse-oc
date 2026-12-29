@@ -6,12 +6,17 @@ const canWrite41=()=>page==='books'&&!!w&&authorStudio();
 const writing41=()=>canWrite41()&&writer41?.world===w?writer41.draft:null;
 const manuscripts41=()=>w.manuscripts41||[];
 const original41=d=>d.source&&w.stories.find(s=>s.id===d.source&&s.engine==='自创');
+// Existing published text keeps its current category, including after a manual reclassification.
+// Drafts made in V4.1 may not yet have a destination. Ask on preview in that case only.
+const writerGroup41=d=>original41(d)?.canon??d.canon;
+const groupLabel41=canon=>canon===true?'正史':canon===false?'番外':'';
 const byline41=d=>d.cast.map((id,i)=>who(id)?.name||d.names[i]||'已删除角色');
 function validWriter41(list,id){
  if(!Array.isArray(list))return false;
  const seen=new Set(),sources=new Set();
  return list.every(d=>{
-  if(!d||!id(d.id)||seen.has(d.id)||Object.keys(d).some(k=>!['id','source','title','body','cast','names','time'].includes(k)))return false;
+  if(!d||!id(d.id)||seen.has(d.id)||Object.keys(d).some(k=>!['id','source','title','body','cast','names','time','canon'].includes(k)))return false;
+  if('canon' in d&&typeof d.canon!=='boolean')return false;
   if(d.source!==''&&(!id(d.source)||sources.has(d.source)))return false;
   seen.add(d.id);if(d.source)sources.add(d.source);
   return typeof d.title==='string'&&typeof d.body==='string'&&Number.isFinite(d.time)&&Math.abs(d.time)<=8640000000000000&&
@@ -25,8 +30,11 @@ function wordCount41(text){
 }
 function writerTools41(){
  if(!canWrite41())return '';
- const n=manuscripts41().length;
- return '<div class="writerTools41">'+(n?btn('草稿箱 '+n,'drafts41','archive'):'')+btn('自创故事','newStory41','feather','btn primary')+'</div>'
+ const n=manuscripts41().length,section=bookMode==='正史'||bookMode==='番外';
+ const write=section?btn('写'+bookMode,'newStory41','feather','btn primary'):'';
+ const draft=n?btn('草稿箱 '+n,'drafts41','archive'):'';
+ const hint=!section&&!draft&&w.stories.length?'<span class="writeHint411">选「正史」或「番外」开始写作</span>':'';
+ return '<div class="writerTools41">'+hint+draft+write+'</div>'
 }
 function statusWriter41(){
  if(saveState==='尚未保存')return '保存失败，请导出备份';
@@ -71,7 +79,10 @@ function newManuscript41(s){
  return {id:uid(),source:s?.id||'',title:s?.title||'',body:s?.body||'',cast,
   names:cast.map(id=>who(id)?.name||s.names[s.cast.indexOf(id)]||'已删除角色'),time:Date.now()}
 }
-actions.newStory41=()=>openWriter41(newManuscript41(),true);
+actions.newStory41=()=>{
+ if(!canWrite41()||!['正史','番外'].includes(bookMode))return;
+ openWriter41({...newManuscript41(),canon:bookMode==='正史'},true)
+};
 actions.editStory41=id=>{
  if(!canWrite41())return;
  const s=findStory(id);if(s?.engine!=='自创')return;
@@ -102,7 +113,7 @@ actions.drafts41=()=>{
   <button type="button" data-act="resumeWriter41" data-id="${esc(d.id)}">
    <strong>${esc(d.title.trim()||'未命名故事')}</strong>
    <span>${esc(trim(d.body.trim(),70)||'还没有正文')}</span>
-   <small>${original41(d)?'修改稿 · ':''}${wordCount41(d.body)} · ${new Date(d.time).toLocaleString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>
+   <small>${groupLabel41(writerGroup41(d))||'未选分类'} · ${original41(d)?'修改稿 · ':''}${wordCount41(d.body)} · ${new Date(d.time).toLocaleString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>
   </button>${ib('删除草稿','deleteWriter41','trash',d.id,'iconbtn erase')}
  </article>`).join('');
  show('草稿箱',rows||'<p class="sub">这里还没有草稿。</p>','','medium')
@@ -122,7 +133,7 @@ actions.deleteWriter41=id=>{
 };
 function writerCast41(d){
  const names=byline41(d);
- if(!names.length&&!w.chars.length)return '<span class="solo41">独立故事</span>';
+ if(!names.length&&!w.chars.length)return '<span class="solo41">未指定角色</span>';
  return `<button type="button" class="writerCast41" data-act="chooseCast41">${I('users',17)}<span>${esc(names.join('、')||'添加出场角色（可选）')}</span>${I(names.length?'edit':'plus',15)}</button>`
 }
 actions.chooseCast41=()=>{
@@ -130,7 +141,7 @@ actions.chooseCast41=()=>{
  const missing=d.cast.flatMap((id,i)=>who(id)?[]:[{id,name:d.names[i]}]);
  const choices=[...w.chars,...missing].map(c=>`<label><input type="checkbox" value="${esc(c.id)}" ${d.cast.includes(c.id)?'checked':''}>
   ${who(c.id)?ava(c):I('user',22)}<span>${esc(c.name)}${who(c.id)?'':'（已删除）'}</span></label>`).join('');
- show('出场角色','<p class="writerNote41">可多选。留空时，故事会作为独立故事收录。</p><div class="castPicker41">'+choices+'</div>',
+ show('出场角色','<p class="writerNote41">可多选，也可以不指定出场角色。</p><div class="castPicker41">'+choices+'</div>',
   btn('取消','close')+btn('确定','applyCast41','','btn primary'))
 };
 actions.applyCast41=()=>{
@@ -142,13 +153,13 @@ actions.applyCast41=()=>{
 };
 function writerPage41(){
  const d=writing41();if(!d)return '';
- const original=original41(d);
+ const original=original41(d),section=groupLabel41(writerGroup41(d));
  return `<section class="writer41">
  <div class="writerBar41">${btn('返回故事集','backWriter41','back','link')}
-  <div class="spacer"></div>${btn('保存草稿','keepWriter41','save')}${btn(original?'预览修改':'收录故事','previewWriter41','book','btn primary')}
+  <div class="spacer"></div>${btn('保存草稿','keepWriter41','save')}${btn(original?'预览修改':'预览收录','previewWriter41','book','btn primary')}
  </div>
  <div class="writerSheet41 panel">
-  <h1>${I('feather',19)}${original?'修改故事':'自创故事'}</h1>
+  <h1>${I('feather',19)}${original?'修改'+(section||'正文'):section?'写'+section:'继续写作'}</h1>
   ${original?'<p class="writerNote41">确认更新前，故事集会保留原文。</p>':d.source?'<p class="writerNote41">原故事已删除，这份草稿可作为新故事收录。</p>':''}
   <input id="writerTitle41" aria-label="故事标题" placeholder="故事标题" data-input="writerTitle41" value="${esc(d.title)}" autocomplete="off">
   <div id="writerActors41">${writerCast41(d)}</div>
@@ -173,25 +184,29 @@ function readyWriter41(d){
 }
 actions.previewWriter41=()=>{
  const d=writing41();if(!readyWriter41(d))return;
- flushWriter41();const original=original41(d);
+ flushWriter41();
+ const original=original41(d),target=writerGroup41(d),section=groupLabel41(target);
+ const accept=(mode,label)=>btn(label,'publishWriter41','',mode==='extra'&&!section?'btn':'btn primary',mode);
  const foot=btn('返回修改','close')+'<div class="spacer"></div>'+(original?
   btn('确认更新原文','publishWriter41','check','btn primary','update'):
-  btn('存为番外','publishWriter41','','btn','extra')+btn('写入正史','publishWriter41','','btn primary','canon'));
- const note=original?'确认后将替换原文，保留原来的'+(original.canon?'正史':'番外')+'分类和收藏状态。':'正史记录世界里发生的事，番外独立保存。自创故事不会自动写入角色记忆。';
- show('预览故事',`<p class="writerNote41">${note}</p><h3>${esc(d.title.trim())}</h3>
-  <div class="storymeta">${esc(byline41(d).join('、')||'独立故事')} · ${wordCount41(d.body)}</div>
+  (target!==true?accept('extra','存为番外'):'')+(target!==false?accept('canon','写入正史'):''));
+ const note=original?'确认后将替换原文，保留原来的分类和收藏状态。':
+  (section?'将收录到「'+section+'」。':'这份旧草稿尚未分类，请选择正史或番外。')+'正文不会自动写入角色记忆。';
+ show('预览'+(section||'故事'),`<p class="writerNote41">${note}</p><h3>${esc(d.title.trim())}</h3>
+  <div class="storymeta">${esc(byline41(d).join('、')||'未指定角色')} · ${wordCount41(d.body)}</div>
   <div class="prose">${esc(d.body)}</div>`,foot,'medium writerPreview41')
 };
 actions.publishWriter41=mode=>{
  const d=writing41();if(!readyWriter41(d))return;
  const original=original41(d);
  if(original?mode!=='update':!['canon','extra'].includes(mode))return;
+ if(!original&&typeof d.canon==='boolean'&&d.canon!==(mode==='canon'))return;
  const changes={title:d.title.trim(),body:d.body,cast:[...d.cast],names:byline41(d)};
  if(original)Object.assign(original,changes);
  else w.stories.unshift({...changes,id:uid(),event:'',canon:mode==='canon',fav:false,mood:'自然',engine:'自创',time:Date.now()});
  clearTimeout(writer41.timer);writer41=null;
  w.manuscripts41=manuscripts41().filter(m=>m!==d);
- bookMode='全部';bookQuery='';resetBookDates();
+ bookMode=groupLabel41(original?.canon??(mode==='canon'));bookQuery='';resetBookDates();
  modal.close();save();render();window.scrollTo(0,0);
  if(saveState!=='尚未保存')toast(original?'已更新原文':mode==='canon'?'已写入正史':'已存为番外')
 };

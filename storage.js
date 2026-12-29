@@ -98,14 +98,14 @@ async function init(){
  if(typeof location!=='undefined'&&location.hash==='#stage')actions.trial40()
 }
 document.addEventListener('DOMContentLoaded',init);
-function backupFor(worlds){return {format:'dreamverse-4.1',...dbPrefs(),worlds,current:worlds[0].id}}
+function backupFor(worlds){return {format:'dreamverse-4.1.1',...dbPrefs(),worlds,current:worlds[0].id}}
 actions.exportWorld=id=>{
  const o=whichWorld(id);dl('造梦纪-'+o.name+'.json',JSON.stringify(backupFor([o])),'application/json');modal.close();toast('已导出「'+o.name+'」')
 };
 actions.export=()=>{if(state.worlds.length)dl('造梦纪-全部世界-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backupFor(state.worlds)),'application/json')};
 actions.archive=()=>show('存档管理',`
  <div class="saveinfo">${I('save',26)}<div><b>${saveState} · 当前浏览器</b><p>${state.worlds.length} 个世界　${state.worlds.reduce((s,o)=>s+o.chars.length,0)} 位角色　${state.worlds.reduce((s,o)=>s+o.stories.length,0)} 篇故事</p></div></div>
- <p class="sub">支持 V1.0 至 V4.1 的 JSON 存档。自创故事和未收录的草稿会一同备份。逐句对戏与整段演绎的草稿独立保存。扮演对话、身体状态与通讯记录会随世界备份，外部 AI 密钥不写入存档。社交设置和群像纪事会一起保存。旧档保留原有心声和六项心境，其余心境与心结由过往经历推算。心理特征、模拟设置、剧情线、伏笔、抉择、物品、角色计划、历法、生日、时间节点、地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
+ <p class="sub">支持 V1.0 至 V4.1.1 的 JSON 存档。正史、番外和未收录的草稿会一同备份。逐句对戏与整段演绎的草稿独立保存。扮演对话、身体状态与通讯记录会随世界备份，外部 AI 密钥不写入存档。社交设置和群像纪事会一起保存。旧档保留原有心声和六项心境，其余心境与心结由过往经历推算。心理特征、模拟设置、剧情线、伏笔、抉择、物品、角色计划、历法、生日、时间节点、地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
  <div class="archbtns">${btn('导入存档','import','upload','btn primary')}${state.worlds.length?btn('导出全部','export','download'):''}</div>
  ${state.worlds.length?'<h3 class="labelhead">单独导出</h3>':''}
  ${state.worlds.map(o=>`<button class="worldpick single" data-act="exportWorld" data-id="${o.id}">${img(o.cover)}<div><b>${esc(o.name)}</b><small>${o.chars.length} 位角色 · ${o.stories.length} 篇故事</small></div>${I('download')}</button>`).join('')}
@@ -113,7 +113,7 @@ actions.archive=()=>show('存档管理',`
 actions.restoreDemo=i=>{const o=seedBirthdays(structuredClone([seedWorld,...extraSeeds][i]));o.id=uid();if(state.worlds.some(m=>m.name===o.name))o.name=copyName(o.name,'副本');o.stories.forEach(s=>s.time=Date.now());addWorld(o);navigate('home');toast('已恢复 '+o.name)};
 actions.import=()=>$('#restore').click();
 function validBackup(data){
- if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4','dreamverse-3.5','dreamverse-3.6','dreamverse-3.7','dreamverse-3.8','dreamverse-3.9','dreamverse-4.0','dreamverse-4.1'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
+ if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4','dreamverse-3.5','dreamverse-3.6','dreamverse-3.7','dreamverse-3.8','dreamverse-3.9','dreamverse-4.0','dreamverse-4.1','dreamverse-4.1.1'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
  const str=v=>typeof v==='string',id=v=>str(v)&&/^[a-zA-Z0-9_-]{1,60}$/.test(v)&&!['constructor','prototype','__proto__'].includes(v);
  const list=(arr,f)=>Array.isArray(arr)&&arr.every(o=>o&&id(o.id)&&f(o))&&new Set(arr.map(o=>o.id)).size===arr.length;
  const plain=o=>Object.entries(o).every(([k,v])=>!['__proto__','constructor','prototype'].includes(k)&&['string','number','boolean'].includes(typeof v));

@@ -54,8 +54,6 @@ function planCard(r,line){
  <div class="planportraits">${ava(a)}${ava(b)}</div><div><strong>${esc(trim(eventName(o),50))}</strong>
  <small>${o.arc?planType(o)+' · '+esc(names.join('、')):'误信者 · '+esc(r.cast.filter(id=>line.holders.get(id)?.incorrect).map(id=>getLabel(id)).join('、'))}</small></div><span class="tag ${risk?'canon':''}">${esc(status)}</span></button>`
 }
-changes.autoPledges=e=>{activeRoom().autoPledges=e.checked;save();toast(e.checked?'角色可以主动立约':'已关闭主动立约')};
-changes.autoWishes=e=>{activeRoom().autoWishes=e.checked;save();toast(e.checked?'角色将主动追寻心愿':'已关闭自动开启新心愿')};
 let planEditor;
 actions.newPlan=(type,el)=>{
  const r=activeRoom();if(r.cast.length<2)return toast('请先让至少两位角色进入空间');

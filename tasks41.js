@@ -4,7 +4,7 @@ const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计
 const atDesk41=()=>page==='space'&&footView==='plans'&&!!lineHost();
 function deskView41(r){
  const view=roomState40(r);
- return view.desk||(view.desk={key:'lines',owner:'*',limit:{},finished:false})
+ return view.desk||(view.desk={key:'lines',owner:'*',itemStatus:'*',limit:{},finished:false})
 }
 function deskBody41(r){
  const v=deskView41(r),key=v.key,lines=openLines(r),arcs=activeThreads(r),items=itemList(r);
@@ -54,14 +54,21 @@ function lineList41(r,v,lines){
  if(done.length)body+=`<details class="fold41" data-log40="archive" ${roomState40(r).archiveOpen?'open':''}><summary>已完结的剧情线 · ${done.length}</summary>${deskRows41(v,'archive',done,t=>lineListRow(r,t))}</details>`;
  return body
 }
-function itemList41(r,v,items){
+function itemList41(r,v,items,all=false){
  if(!items.length)return deskEmpty41('keepsake','这里还没有物品');
  const owners=[...new Set(items.map(x=>x.owner).filter(Boolean))];
- const filter=[['*','全部物品'],...owners.map(id=>[id,getLabel(id)]),['','无人持有'],['@borrow','已借出'],['@broken','已损坏']];
- const value=filter.some(([id])=>v.owner===id)?v.owner:'*';
- const list=items.filter(x=>value==='*'||value===x.owner||value==='@borrow'&&x.lender||value==='@broken'&&x.broken).reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at);
- return `<div class="filter41"><select aria-label="筛选物品" data-change="deskOwner41">${filter.map(([k,n])=>opt(k,n,value)).join('')}</select><small>${list.length} 件</small></div>`+
- (deskRows41(v,'items',list,x=>keepsakeRow(r,x))||deskEmpty41('keepsake','没有符合条件的物品'))
+ if(v.owner&&v.owner!=='*'&&!owners.includes(v.owner))v.owner='*';
+ const holder=[['*','不限'],['','无人持有'],...owners.map(id=>[id,getLabel(id)])];
+ const states=[['*','不限'],['borrow','已借出'],['broken','已损坏'],['hidden','已藏匿']];
+ const list=items.filter(x=>(v.owner==='*'||v.owner===x.owner)&&
+  (v.itemStatus==='*'||(v.itemStatus==='borrow'?x.lender:v.itemStatus==='broken'?x.broken:x.hidden)))
+  .reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at);
+ const select=(label,change,options,value)=>`<label>${label}<select data-change="${change}">${options.map(([k,n])=>opt(k,n,value)).join('')}</select></label>`;
+ const filtered=v.owner!=='*'||v.itemStatus!=='*';
+ const bar=`<div class="filter41">${select('当前持有人','deskOwner41',holder,v.owner)}${select('物品状态','deskStatus41',states,v.itemStatus)}
+ <div><small role="status">${filtered?list.length+' / ':'共 '}${items.length} 件</small>${filtered?btn('清空筛选','clearItems41','','link'):''}</div></div>`;
+ const row=x=>keepsakeRow(r,x);
+ return bar+(!list.length?deskEmpty41('keepsake','没有符合条件的物品'):all?list.map(row).join(''):deskRows41(v,'items',list,row))
 }
 function loomBoard40(r){
  return r===lineHost()?'<div class="desk41" id="desk41">'+deskBody41(r)+'</div>':''
@@ -88,19 +95,49 @@ actions.deskMore41=k=>{
  const v=deskView41(r);v.limit[k]=(v.limit[k]||12)+12;
  refreshDesk41(r)
 };
-changes.deskOwner41=el=>{
+function filterItems41(owner,itemStatus){
  const r=lineHost();if(!r)return;
- const v=deskView41(r);v.owner=el.value;v.limit.items=12;
- refreshDesk41(r,'[data-change="deskOwner41"]')
+ const v=deskView41(r);
+ v.owner=owner??v.owner;v.itemStatus=itemStatus??v.itemStatus;v.limit.items=12;
+ const focus=itemStatus!=null&&owner==null?'[data-change="deskStatus41"]':'[data-change="deskOwner41"]';
+ const popup=modal.open&&$('#ksItems',modal);
+ if(!popup)return refreshDesk41(r,focus);
+ popup.innerHTML=itemList41(r,v,itemList(r),true);
+ popup.querySelector(focus)?.focus?.({preventScroll:true})
+}
+changes.deskOwner41=el=>filterItems41(el.value);
+changes.deskStatus41=el=>filterItems41(null,el.value);
+actions.clearItems41=()=>filterItems41('*','*');
+const modeHints411={
+ auto:'角色自行调查和选择。关键抉择前会留下时间节点，可以回头另开分支。',
+ key:'平时自动推进，遇到关键选择时暂停。你可以指定回应，也能交给角色。',
+ director:'每一幕开始前等你安排。可以按计划推进、暂缓一天，或加一场戏。'
 };
 actions.deskOptions41=()=>{
  const r=lineHost();if(!r)return;
- const mode=loomMode(r);
- const toggle=(key,label)=>`<label class="checkline"><input data-change="${key}" type="checkbox" ${r[key]===false?'':'checked'}>${label}</label>`;
- show('推进设置',`<section class="rules41"><label class="field">剧情控制模式<select data-change="loomMode">${Object.entries(loomModes).map(([k,v])=>opt(k,v,mode)).join('')}</select></label>
- <p class="sub">${{auto:'角色自行调查和抉择，重要决定前会留下时间节点。',key:'关键决定前暂停，等你选择或交给角色。',director:'每一步都等你安排，也可以自定义行动。'}[mode]}</p>
- <h3 class="labelhead">角色可以主动做什么</h3>${toggle('autoLines','发现新的剧情线')}${toggle('autoWishes','追寻档案里的心愿')}${toggle('autoPledges','重逢或澄清传言后许下约定')}
- <p class="sub">设置仅影响当前空间，关闭后已有的故事仍会继续。</p></section>`,btn('完成','weaveHub','check','btn primary'))
+ const mode=loomMode(r),pending=waitingLine(r);
+ const choice=(key,label)=>`<label class="mode411">
+  <input type="radio" name="mode" value="${key}" ${mode===key?'checked':''}>
+  <span><b>${label}</b><small>${modeHints411[key]}</small>${key==='auto'&&pending?.pending==='choice'&&!lineGate(r,pending)?'<em>选此项并保存，角色将立即作出当前选择。</em>':''}</span></label>`;
+ const toggle=(key,label)=>`<label class="checkline"><input name="${key}" type="checkbox" ${r[key]===false?'':'checked'}>${label}</label>`;
+ show('推进设置',`<form id="editor" class="rules41">
+ <fieldset><legend>剧情控制模式</legend>
+ <p class="sub">仅控制本空间的剧情线。等待你决定时，整个空间的时间会暂停。</p>
+ ${Object.entries(loomModes).map(([k,v])=>choice(k,v)).join('')}</fieldset>
+ <h3 class="labelhead">角色可以主动做什么</h3>
+ ${toggle('autoLines','发现新的剧情线')}${toggle('autoWishes','追寻档案里的心愿')}${toggle('autoPledges','重逢或澄清传言后许下约定')}
+ <p class="sub">取消勾选后，已经开始的故事仍会继续。</p></form>`,
+ btn('取消','close')+btn('保存设置','saveRules411','check','btn primary',r.id),'medium')
+};
+actions.saveRules411=id=>{
+ const r=lineHost();if(!r||id!==r.id)return;
+ const f=formVals();if(!f||!Object.hasOwn(loomModes,f.mode))return;
+ const t=waitingLine(r);
+ r.autoLines=!!f.autoLines;r.autoWishes=!!f.autoWishes;r.autoPledges=!!f.autoPledges;
+ r.weaveMode=f.mode;
+ if(t?.pending==='step'&&f.mode!=='director')t.pending='';
+ if(t?.pending==='choice'&&f.mode==='auto'&&!lineGate(r,t))chooseRoute(r,t,'auto');
+ save();actions.weaveHub();toast('推进设置已保存 · '+loomModes[f.mode])
 };
 
 function actorRow41({c,plans}){

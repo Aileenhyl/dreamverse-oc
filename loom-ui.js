@@ -18,15 +18,6 @@ actions.plans=actions.weaveHub=()=>{
  if(page==='space'&&footView==='plans'){modal.close();render();return}
  show('未完的事',loomBoard40(r),btn('完成','close'),'medium loomPanel')
 };
-changes.autoLines=e=>{const r=lineHost();if(r){r.autoLines=e.checked;save();toast(r.autoLines?'已开启自主发现':'将继续已有剧情线')}};
-changes.loomMode=e=>{
- const r=lineHost();if(!r||!Object.hasOwn(loomModes,e.value))return;
- r.weaveMode=e.value;
- const t=waitingLine(r);
- if(t&&t.pending==='step'&&e.value!=='director')t.pending='';
- if(t&&t.pending==='choice'&&e.value==='auto'&&!lineGate(r,t))chooseRoute(r,t,'auto');
- loomRefresh();actions.deskOptions41()
-};
 actions.lineSample=()=>{
  const r=lineHost();if(!r||r.cast.length<2||storyLines(r).some(t=>t.origin==='银色怀表'))return;
  if(waitingLine(r))return showDecision(r,waitingLine(r));

@@ -231,18 +231,10 @@ function keepsakeRow(r,x){
 actions.keepsakes=()=>{
  if(atDesk41()){modal.close();return}
  const r=keepsakeRoom();if(!r)return;
- const all=itemList(r),owners=[...new Set(all.map(x=>x.owner).filter(Boolean))];
- const list=all.slice().reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at);
- const choices=`<select aria-label="按持有人筛选" data-change="keepsakeFilter">${opt('*','全部物品','*')}${owners.map(id=>opt(id,getLabel(id))).join('')}${opt('','无人持有')}${opt('@borrow','已借出')}${opt('@broken','已损坏')}</select>`;
- const lead=`<div class="ksLine"><small>${esc(r.name)} · ${all.length} 件</small>${all.length?choices:''}</div>`;
- const body=all.length?`<div id="ksItems">${list.map(x=>keepsakeRow(r,x)).join('')}</div>`:`<div class="ksEmpty">${I('keepsake',34)}<h3>这里还没有信物</h3><p>给角色一件珍藏多年的礼物，或在某个地点藏一封信。每次转手都会留下记录。</p></div>`;
+ const all=itemList(r);
+ const lead=`<div class="ksLine"><small>${esc(r.name)}</small></div>`;
+ const body=all.length?`<div id="ksItems">${itemList41(r,deskView41(r),all,true)}</div>`:`<div class="ksEmpty">${I('keepsake',34)}<h3>这里还没有信物</h3><p>给角色一件珍藏多年的礼物，或在某个地点藏一封信。每次转手都会留下记录。</p></div>`;
  show('物品与信物',lead+body,(page==='space'?btn('返回','weaveHub','back'):btn('关闭','close'))+'<div class="spacer"></div>'+btn('新建物品','keepsakeEdit','plus','btn primary'),'medium ksModal')
-};
-changes.keepsakeFilter=el=>{
- const r=keepsakeRoom();if(!r)return;
- const v=el.value;
- const rows=itemList(r).filter(x=>v==='*'||v===x.owner||v==='@borrow'&&x.lender||v==='@broken'&&x.broken);
- $('#ksItems',modal).innerHTML=rows.reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at).map(x=>keepsakeRow(r,x)).join('')||'<p class="sub">没有符合条件的物品。</p>'
 };
 actions.keepsakeEdit=(id='')=>{
  const r=keepsakeRoom();if(!r)return;

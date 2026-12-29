@@ -19,8 +19,17 @@
 .section41 header p,.section41 .loomSample small,.goalLead41 small,.filter41 small{display:block;color:var(--muted);font-size:14px;margin-top:4px;line-height:1.65}
 .tools41{gap:8px;flex-wrap:wrap}
 .tools41 .btn,.filter41 select{font-size:14px;padding:8px 14px}
-.filter41{justify-content:space-between;margin-bottom:10px}
-.filter41 select{width:auto;max-width:74%;padding-right:34px}
+.filter41{align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.filter41 label{flex:1 1 110px;min-width:0;max-width:210px;font-size:13px;color:var(--muted)}
+.filter41 select{padding-right:32px;text-overflow:ellipsis;margin-top:4px}
+.filter41>div{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:39px;margin-left:auto}
+.filter41 small{margin:0;white-space:nowrap}
+@media(max-width:560px){
+ .filter41{row-gap:3px;margin-bottom:5px}
+ .filter41 label{max-width:none}
+ .filter41>div{width:100%;justify-content:space-between;min-height:35px}
+ .filter41 select{padding-inline:9px 29px}
+}
 .fold41{margin:13px 0;border-block:1px solid var(--line)}
 .fold41+.fold41{border-top:0;margin-top:-13px}
 .fold41>summary{font-size:14px;color:var(--lilac);cursor:pointer;padding:12px 0;line-height:1.65}
@@ -44,7 +53,23 @@
 .goal41 .intentCard>div:first-child{font-weight:600}
 .goal41 .intentCard>b{font-size:16px}
 .rules41 .checkline{padding-block:7px}
-.rules41 .sub{margin-top:10px}
+.rules41 .sub{margin:6px 0 0;font-size:14px;line-height:1.65}
+.rules41 fieldset{min-width:0;border:0;padding:0;margin:0}
+.rules41 legend{font-weight:600;padding:0}
+.mode411{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;margin-top:10px;cursor:pointer}
+.mode411:hover{border-color:#b8a8ee72}
+.mode411:has(:checked){border-color:#ba9bff94;background:#ad90ff12}
+.mode411:has(:checked) b{color:#dbcaff}
+.mode411 input{flex:none;width:17px;height:17px;margin:4px 0 0}
+.mode411 b{font-size:15px}
+.mode411 small,.mode411 em{display:block;margin-top:3px;font-size:14px;color:var(--muted);line-height:1.6}
+.mode411 em{color:var(--gold);font-style:normal}
+@media(max-width:560px){
+ .mode411{padding:10px 11px;gap:9px;margin-top:8px}
+ .mode411 small,.mode411 em,.rules41 .sub{font-size:13px}
+ .rules41 .checkline{padding-block:6px}
+ .rules41 .labelhead{margin-top:16px}
+}
 .bond41{justify-content:space-between;color:var(--gold);margin-bottom:14px}
 .loomPanel .loomSection:has(.collect41),.arcform:has(.collect41){flex-wrap:wrap;gap:8px}
 @container (max-width:755px){
