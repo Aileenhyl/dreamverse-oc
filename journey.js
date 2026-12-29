@@ -45,7 +45,7 @@ function assignSite(r,l){
  if(l.stage==='missed'&&!canMeet(r,l.a,l.b)){
   l.awaySite=siteFor(r,l.a)?.id||'';l.awayPlace=siteFor(r,l.a)?.name||'途中'
  }
- if(l.ensemble||l.yearKind||l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
+ if(l.house45||l.ensemble||l.yearKind||l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
  // Only a raised voice within one short connecting path can carry. Never
  // copy the source fact, outcome, private subtext or full line into memory.
  if(!l.spill&&(!['conflict','risk'].includes(l.tag)||Math.random()>.58))return;
@@ -63,6 +63,7 @@ function nearbyListeners(r,site){
 }
 function interruptKind(l){
  if(l.tide||l.mail39||l.rp39)return '';
+ if(l.house45)return '势力事件';
  if(l.ensemble||l.tieVerdict)return l.tag==='conflict'?'争执与险情':'感情转折';
  if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';
  if(l.weave)return '剧情线与物品';
@@ -75,7 +76,7 @@ function interruptKind(l){
  return ''
 }
 const importantBeat=l=>!!interruptKind(l);
-const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付','节日与纪念','剧情线与物品'];
+const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付','节日与纪念','剧情线与物品','势力事件'];
 const stopChoices=r=>(r.stopAt||'').split(',').filter(s=>stopLabels.includes(s));
 function visibleToView(r,l){
  if(!isAuthor()&&!visibleScene(l))return false;
@@ -167,7 +168,7 @@ actions.nextBeat=()=>{pauseClock(false);advanceClock(4320,{jump:true})};
 actions.clockOptions=()=>{
  const r=activeRoom(),chosen=stopChoices(r);
  show('时间与暂停',`<p class="sub">自动运行或一次推进半天、一天时，遇到勾选的事件会暂停。跟随与观察视角只响应当前能看见的事件。</p>
- <div class="walkStops">${stopLabels.map(label=>`<label class="checkline"><input type="checkbox" name="walkStop" value="${label}" ${chosen.includes(label)?'checked':''}>${label}</label>`).join('')}</div>
+ <div class="walkStops">${stopLabels.filter(label=>label!=='势力事件'||houses45().length).map(label=>`<label class="checkline"><input type="checkbox" name="walkStop" value="${label}" ${chosen.includes(label)?'checked':''}>${label}</label>`).join('')}</div>
  ${climateOptions(r)}
  <p class="sub">「下一件大事」会寻找任意重要事件，最多推进 3 天。自动运行满 24 小时或离开页面时也会暂停。</p>`,btn('取消','close')+btn('保存设置','saveStops','check','btn primary'),'medium')
 };

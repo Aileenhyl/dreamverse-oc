@@ -65,6 +65,7 @@ actions.editChar=id=>{
  <div class="two">${field('姓名 *','name',c,'角色叫什么？',0,26,'required')}${field('身份 / 职业','role',c,'如 星语祭司',0,36)}</div>
  <div class="three">${field('开篇年龄','age',c,'可填未知',0,20)}${field('性别','gender',c,'自定义',0,15,'list="genders"')}${field('种族','race',c,'如 人类',0,25)}</div>${choiceList('genders',['女','男','非二元','无性别','未知'])}
  ${field('性格','personality',c,'性格、行为习惯、待人方式…',2,600,'data-input="personaText"')}
+ ${affiliationFields45(c)}
  ${personaSettings(c)}
  ${temperSettings(c)}
  ${field('特殊设定','special',c,'天赋、能力、约束或其他自定义属性…',3,1600)}
@@ -84,17 +85,18 @@ actions.submitChar=id=>{
  let fields=formVals();if(!fields)return;
  let c=id?editing:{id:uid(),fav:false};
  if(readAgeFields(c,fields)===false||readIntent(c,fields)===false)return;
+ const affiliations=readAffiliations45(c,fields);if(affiliations===false)return;
  retainGoalKeys42(c);
  const traits=editedTraits();
  Object.assign(c,fields,readTemper(),{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
- if(!id)w.chars.push(c);invalidateHearts();invalidateMinds();
+ if(!id)w.chars.push(c);if(affiliations)w.houses45=affiliations;invalidateHearts();invalidateMinds();
  if(!id&&$('#enterAvatar39',modal)){modal.close();attachActor39(c);return}
  save();modal.close();
  if(page==='cast'){cardQuery='';cardMode='全部'}if(page==='space'&&spaceSetup&&!id)spaceSetup.cast.push(c.id);render()
  toast(id?'角色档案已保存':'已创建 '+c.name)
 };
-actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系也将删除，已收入故事集的文字会保留。',()=>{
- forgetLife(id);forgetAge(id);forgetIntent(id);for(const r of w.spaces||[])removeLoomActor(r,id);
+actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系及势力成员身份也将删除，已收入故事集的文字会保留。',()=>{
+ detachMember45(id);forgetLife(id);forgetAge(id);forgetIntent(id);for(const r of w.spaces||[])removeLoomActor(r,id);
  w.chars=w.chars.filter(c=>c.id!==id);w.rels=w.rels.filter(r=>r.a!==id&&r.b!==id);
  if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);if(w.stage40)w.stage40.cast=w.stage40.cast.filter(v=>v!==id);
  for(const r of w.spaces||[]){r.cast=r.cast.filter(cid=>cid!==id);r.people=r.people.filter(p=>p.id!==id);r.bonds=r.bonds.filter(b=>b.a!==id&&b.b!==id)} invalidateHearts();invalidateMinds();graphFocus='';save();modal.close();render();toast('角色已删除')
@@ -108,6 +110,7 @@ actions.char=id=>{
  show('角色档案',`<div class="charform charread"><div class="portrait-picker">${ava(c,'fullpic')}
  <div class="miniinfo">${[author?ageText(c,activeRoom()):c.age?c.age+(/^\d+$/.test(c.age)?' 岁':''):'',c.gender,c.race].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
  <div class="details"><h2>${esc(c.name)}</h2><div class="occupation">${esc(c.role||(author&&c.alias)||'原创角色')}</div>
+ ${affiliationCard45(c,author,activeRoom())}
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}

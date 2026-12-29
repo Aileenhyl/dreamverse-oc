@@ -77,7 +77,9 @@ function stepRoom(r,manual=null,group=null){
   if(!clocking.has(r))settleTogether(r);
   return
  }
- if(!manual){const multi=collectiveScene(r,members);if(multi){if(!clocking.has(r))settleTogether(r);return multi}}
+ if(!manual){
+  const groupScene=houses45().some(f=>f.auto!==false)&&Math.random()<.24&&autoCouncil45(r,members);
+  const multi=groupScene||collectiveScene(r,members);if(multi){if(!clocking.has(r))settleTogether(r);return multi}}
  const night=r.time%24<6||r.time%24>=22;
  for(let p of r.people)if(p.id!==player39(r))p.energy=maxMin(p.energy+(night?12:4));
  const actorWeight=c=>{
@@ -96,7 +98,7 @@ function stepRoom(r,manual=null,group=null){
  const adventure=/冒险|大胆|冲动|热情/.test(a.personality)||a.traits[2]>70;
  const gentle=/温柔|细腻|耐心|善良|体贴/.test(a.personality)||a.traits[1]<28;
  const tense=['大风','雷暴','浓雾'].includes(r.weather);
- const base=trustOf(r,a.id,b.id),otherTrust=trustOf(r,b.id,a.id);
+ const base=trustOf(r,a.id,b.id),otherTrust=trustOf(r,b.id,a.id),civic=civicBias45(r,a.id,b.id);
  const fa=feelings(r,a.id,b.id),fb=feelings(r,b.id,a.id);
  const mindA=psyche(r,a.id),mindB=psyche(r,b.id);
  const scenario=(!manual&&(tieProposal(r,a,b,fa,fb,prev)||impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)||localScene(venueSite,prev,r)))||weighted(pool,s=>{
@@ -110,6 +112,8 @@ function stepRoom(r,manual=null,group=null){
   if(s.tag==='bond')n*=.5+mindA.mind[3]/52+a.traits[8]/180;
   if(s.tag==='conflict')n*=.52+mindA.mind[1]/80+(a.traits[9]+a.traits[11])/320;
   if(s.tag==='risk'&&(adventure||tense))n*=2;
+  if(s.tag==='conflict')n*=1-civic*.06;
+  if(s.tag==='care'||s.tag==='bond')n*=1+civic*.045;
   if(s.tag==='conflict'&&(base<40||fa.hate>=35||fa.envy>=15))n*=2;
   if(s.tag==='care'&&fa.need>35)n*=1.5;
   if(s.tag==='bond'&&fa.close>40)n*=1.4;
@@ -121,7 +125,7 @@ function stepRoom(r,manual=null,group=null){
  });
  const tag=manual?.tag||scenario.tag;
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
- let chance=maxMin(socialBias(r,b.id,a.id)+tideChance(r,a.id,b.id,tag)+(base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
+ let chance=maxMin(civic+socialBias(r,b.id,a.id)+tideChance(r,a.id,b.id,tag)+(base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
  const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?(r.sceneName||r.name):pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);

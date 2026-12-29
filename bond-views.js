@@ -4,7 +4,9 @@ const graphSpace=()=>w.spaces?.find(t=>t.id===graphRoom)||activeRoom();
 const paceField=(v,fn)=>`<label class="field">关系演变速度<select data-change="${fn}">${opts(Object.keys(bondRates),v||'自然')}</select></label>`;
 function graphTools(live){
  const r=graphSpace();
- return `<div class="bondbar">${toggles(['初始关系','实时关系'],live?'实时关系':'初始关系','graphMode')}
+ const factions=graphMode==='势力关系',modes=toggles(['初始关系','实时关系','势力关系'],factions?graphMode:live?'实时关系':'初始关系','graphMode');
+ if(factions||w.chars.length<2)return `<div class="bondbar">${modes}</div>`;
+ return `<div class="bondbar">${modes}
  <div class="graphoptions">${live&&r?`<select aria-label="查看空间" data-change="graphRoom">${w.spaces.map(x=>opt(x.id,x.name,r.id)).join('')}</select>`:''}
  ${btn('羁绊设置','bondOptions','sliders','link')}</div></div>`
 }

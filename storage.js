@@ -98,14 +98,14 @@ async function init(){
  if(typeof location!=='undefined'&&location.hash==='#stage')actions.trial40()
 }
 document.addEventListener('DOMContentLoaded',init);
-function backupFor(worlds){return {format:'dreamverse-4.4',...dbPrefs(),worlds,current:worlds[0].id}}
+function backupFor(worlds){return {format:'dreamverse-4.5',...dbPrefs(),worlds,current:worlds[0].id}}
 actions.exportWorld=id=>{
  const o=whichWorld(id);dl('造梦纪-'+o.name+'.json',JSON.stringify(backupFor([o])),'application/json');modal.close();toast('已导出「'+o.name+'」')
 };
 actions.export=()=>{if(state.worlds.length)dl('造梦纪-全部世界-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backupFor(state.worlds)),'application/json')};
 actions.archive=()=>show('存档管理',`
  <div class="saveinfo">${I('save',26)}<div><b>${saveState} · 当前浏览器</b><p>${state.worlds.length} 个世界　${state.worlds.reduce((s,o)=>s+o.chars.length,0)} 位角色　${state.worlds.reduce((s,o)=>s+o.stories.length,0)} 篇故事</p></div></div>
- <p class="sub">支持 V1.0 至 V4.4 的 JSON 存档。一起导入的世界线会保留分支关系，与现有世界分开。正史、番外和未收录的草稿会一同备份。写回记录、秘密任务和知情范围随各空间保存。逐句对戏与整段演绎的草稿独立保存。扮演对话、身体状态与通讯记录会随世界备份，外部 AI 密钥不写入存档。社交设置和群像纪事会一起保存。旧档保留原有心声和六项心境，其余心境与心结由过往经历推算。心理特征、模拟设置、剧情线、伏笔、抉择、物品、角色计划、历法、生日、时间节点、地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
+ <p class="sub">支持 V1.0 至 V4.5 的 JSON 存档。势力设定、成员与各空间的势力事件会一起保存。一起导入的世界线会保留分支关系，与现有世界分开。正史、番外和未收录的草稿会一同备份。写回记录、秘密任务和知情范围随各空间保存。逐句对戏与整段演绎的草稿独立保存。扮演对话、身体状态与通讯记录会随世界备份，外部 AI 密钥不写入存档。社交设置和群像纪事会一起保存。旧档保留原有心声和六项心境，其余心境与心结由过往经历推算。心理特征、模拟设置、剧情线、伏笔、抉择、物品、角色计划、历法、生日、时间节点、地图、行踪、作息、心声、成长、羁绊、记忆、约定与心愿随空间一起备份。每个世界单独保存，导入时会保留已有世界。换浏览器或清除数据前请先导出备份。</p>
  <div class="archbtns">${btn('导入存档','import','upload','btn primary')}${state.worlds.length?btn('导出全部','export','download'):''}</div>
  ${state.worlds.length?'<h3 class="labelhead">单独导出</h3>':''}
  ${state.worlds.map(o=>`<button class="worldpick single" data-act="exportWorld" data-id="${o.id}">${img(o.cover)}<div><b>${esc(o.name)}</b><small>${o.chars.length} 位角色 · ${o.stories.length} 篇故事</small></div>${I('download')}</button>`).join('')}
@@ -113,15 +113,15 @@ actions.archive=()=>show('存档管理',`
 actions.restoreDemo=i=>{const o=seedBirthdays(structuredClone([seedWorld,...extraSeeds][i]));o.id=uid();if(state.worlds.some(m=>m.name===o.name))o.name=copyName(o.name,'副本');o.stories.forEach(s=>s.time=Date.now());addWorld(o);navigate('home');toast('已恢复 '+o.name)};
 actions.import=()=>$('#restore').click();
 function validBackup(data){
- if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4','dreamverse-3.5','dreamverse-3.6','dreamverse-3.7','dreamverse-3.8','dreamverse-3.9','dreamverse-4.0','dreamverse-4.1','dreamverse-4.1.1','dreamverse-4.2','dreamverse-4.3','dreamverse-4.4'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
+ if(!['dreamverse-1','dreamverse-2','dreamverse-3','dreamverse-3.1','dreamverse-3.2','dreamverse-3.3','dreamverse-3.4','dreamverse-3.5','dreamverse-3.6','dreamverse-3.7','dreamverse-3.8','dreamverse-3.9','dreamverse-4.0','dreamverse-4.1','dreamverse-4.1.1','dreamverse-4.2','dreamverse-4.3','dreamverse-4.4','dreamverse-4.5'].includes(data?.format)||!Array.isArray(data.worlds)||!data.worlds.length)return false;
  const str=v=>typeof v==='string',id=v=>str(v)&&/^[a-zA-Z0-9_-]{1,60}$/.test(v)&&!['constructor','prototype','__proto__'].includes(v);
  const list=(arr,f)=>Array.isArray(arr)&&arr.every(o=>o&&id(o.id)&&f(o))&&new Set(arr.map(o=>o.id)).size===arr.length;
  const plain=o=>Object.entries(o).every(([k,v])=>!['__proto__','constructor','prototype'].includes(k)&&['string','number','boolean'].includes(typeof v));
  const named=o=>str(o.name)&&o.name.trim();
  const ids=arr=>Array.isArray(arr)&&arr.every(id);
  return list(data.worlds,o=>{
- if(!validMirror44(o,id))return false;
- const {chars,rels,stories,draft,stage40,spaces,calendar,manuscripts41,...fields}=o;
+ if(!validMirror44(o,id)||!validHouses45(o,id))return false;
+ const {chars,rels,stories,draft,stage40,spaces,calendar,manuscripts41,houses45,pacts45,...fields}=o;
  if(manuscripts41!==undefined&&!validWriter41(manuscripts41,id))return false;
  if(stage40!==undefined&&!validStage40(stage40,id))return false;
  if(calendar!==undefined&&!validCalendar(calendar,id))return false;
@@ -136,7 +136,7 @@ function validBackup(data){
   if(!validSocial(r,id)||!validHeartRoom(r)||!validFeastRoom(r,id)||!validWeave(r,id)||!validItems(r,id)||!validIntentions(r,id))return false;
   if(nodes!==undefined&&(nested||!list(nodes,n=>validNode(n,r,id)&&validRoom({...n.body,log:[]},true))))return false;
   if((map!==undefined&&!validAtlas(map,id))||!validClock(r)||!validTrail(r,id)||('stopAt' in r&&!str(r.stopAt)))return false;
-  return named(r)&&plain(meta)&&ids(cast)&&(nested||cast.every(has))&&Number.isSafeInteger(r.time)&&r.time>=0&&Object.hasOwn(venues,r.venue)&&Object.hasOwn(styles,r.style)&&weatherTypes.includes(r.weather)&&Array.isArray(people)&&people.every(p=>plain(p)&&id(p.id)&&str(p.mood)&&Number.isFinite(p.energy))&&Array.isArray(bonds)&&bonds.every(b=>plain(b)&&id(b.a)&&id(b.b)&&Number.isFinite(b.trust))&&list(log,l=>{const {shifts,inner,...record}=l;return validFact43(l,id)&&validReceipt43(l,id)&&validPlayEvent39(l,id)&&validSocialEvent(l,id)&&validHeartEvent(l,id)&&validWeaveEvent(l,id)&&validFootEvent(l,id)&&(!('yearPin' in l)||typeof l.yearPin==='boolean')&&plain(record)&&validInnerRows(l,id)&&validShifts(l,id)&&id(l.a)&&(id(l.b)||(l.b===''&&(l.fact43===true||l.arc==='wish'||!!l.weave||!!l.tieVerdict)))&&validPlanEvent(l,id)&&str(l.title)&&str(l.body)&&str(l.summary)&&Number.isInteger(l.time)&&Number.isFinite(l.delta)&&Number.isFinite(l.trust)&&str(l.na)&&str(l.nb)&&(!l.c||id(l.c))&&(!l.ref||id(l.ref))&&(!l.impulse||(Object.hasOwn(impulseStories,l.impulse)&&str(l.impulse)))&&(!l.kind||Object.hasOwn(memoryKinds,l.kind))&&(!l.crowd||(str(l.crowd)&&ids(l.crowd.split(','))))&&['claim','alternative','fact','outcome','place'].every(k=>!(k in l)||str(l[k]))&&(l.kind!=='confide'||!!l.fact)&&(!['pass','distort'].includes(l.kind)||!!l.claim)})
+  return named(r)&&plain(meta)&&ids(cast)&&(nested||cast.every(has))&&Number.isSafeInteger(r.time)&&r.time>=0&&Object.hasOwn(venues,r.venue)&&Object.hasOwn(styles,r.style)&&weatherTypes.includes(r.weather)&&Array.isArray(people)&&people.every(p=>plain(p)&&id(p.id)&&str(p.mood)&&Number.isFinite(p.energy))&&Array.isArray(bonds)&&bonds.every(b=>plain(b)&&id(b.a)&&id(b.b)&&Number.isFinite(b.trust))&&list(log,l=>{const {shifts,inner,...record}=l;return validCouncil45(l,id)&&validFact43(l,id)&&validReceipt43(l,id)&&validPlayEvent39(l,id)&&validSocialEvent(l,id)&&validHeartEvent(l,id)&&validWeaveEvent(l,id)&&validFootEvent(l,id)&&(!('yearPin' in l)||typeof l.yearPin==='boolean')&&plain(record)&&validInnerRows(l,id)&&validShifts(l,id)&&id(l.a)&&(id(l.b)||(l.b===''&&(l.fact43===true||l.arc==='wish'||!!l.weave||!!l.tieVerdict)))&&validPlanEvent(l,id)&&str(l.title)&&str(l.body)&&str(l.summary)&&Number.isInteger(l.time)&&Number.isFinite(l.delta)&&Number.isFinite(l.trust)&&str(l.na)&&str(l.nb)&&(!l.c||id(l.c))&&(!l.ref||id(l.ref))&&(!l.impulse||(Object.hasOwn(impulseStories,l.impulse)&&str(l.impulse)))&&(!l.kind||Object.hasOwn(memoryKinds,l.kind))&&(!l.crowd||(str(l.crowd)&&ids(l.crowd.split(','))))&&['claim','alternative','fact','outcome','place'].every(k=>!(k in l)||str(l[k]))&&(l.kind!=='confide'||!!l.fact)&&(!['pass','distort'].includes(l.kind)||!!l.claim)})
  };
  if(spaces&&!list(spaces,r=>validRoom(r)))return false;
  return true

@@ -365,7 +365,7 @@ actions.model40=k=>{
  <label class="field">模型名称<input name="model" maxlength="160" value="${esc(engine40?.remote?.model||'')}" required></label>
  <label class="field">API 密钥（可选）<input name="token" type="password" autocomplete="off" maxlength="2048"></label>
  <p class="sub">使用可信、支持跨域的 HTTPS 接口和限额密钥。密钥仅用于本次对戏，不会写入存档。</p>
- <label class="checkline"><input type="checkbox" required>我同意把开场、地点、氛围、出场者姓名、当前角色的身份与口吻、关系和共同经历提示、最近的对白和旁白发送给上述服务，并了解可能产生的费用。</label></form>`,btn('取消','close')+btn('启用接口','custom40','check','btn primary'),'medium');
+ <label class="checkline"><input type="checkbox" required>我同意把开场、地点、氛围、出场者姓名、当前角色的身份与口吻、公开势力信息、关系和共同经历提示、最近的对白和旁白发送给上述服务，并了解可能产生的费用。</label></form>`,btn('取消','close')+btn('启用接口','custom40','check','btn primary'),'medium');
  closeStage40();if(k==='1')engine40={world:w,mode:engines39[1]};
  modal.close();render()
 };

@@ -20,7 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
- if(l.fact43)return l.fact;
+ if(l.fact43||l.house45)return l.fact;
  if(l.rp39||l.mail39)return l.body;
  if(l.ensemble||l.pairStep||l.tieVerdict||l.weave||l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;

@@ -172,11 +172,13 @@ const esSummary=s=>{
  return {n,m,skip:s.length-n-m,winner:n===m?'':n>m?'A':'B'}
 };
 const esReasons={
+ q:'考虑了自己所属势力的立场',
  a:'提出第一种做法',b:'提出另一种做法',t:'更信任对方的判断',c:'平常常在一起',i:'亲身接触留下好印象',
  h:'过往留有芥蒂',u:'最近曾被对方照应',r:'记得对方曾失约或敷衍',g:'想找个双方都能接受的办法',
  v:'习惯先观察',x:'怕再伤害到同伴',p:'想尽快迈出第一步',d:'想多确认一些细节',s:'担心事情失控',f:'有些疲倦',e:'考虑到眼下的处境'
 };
 const esThoughts={
+ q:'私下里我有自己的想法。可今天点了头，回去还得跟大家说清楚。',
  t:'我信得过那个人的判断。这次也想再信一回。',c:'平时一起走了那么多路，这一步，我不想落在后面。',i:'几次接触下来，我愿意把这件事也交给那个人试试。',
  h:'有些旧事还在心里硌着。一想到那件事，我就很难再点头。',u:'那回有人替我解了围，我一直记着。今天也想回护一次。',r:'上一次落空的事，我可还没忘。',g:'明明都在认真想办法。要是能往中间挪一点就好了。',v:'我还想听听大家怎么想。有些东西，等一会儿才能看清。',x:'所有人都在看着那个人。我知道那样站着是什么滋味。',p:'再等下去，我怕自己连这点勇气也没有了。',d:'还有一处没弄清楚。慢一点也好。',s:'我已经够心乱了。先让我安静一会儿。',f:'我想听，可是今天实在有些撑不住了。',e:'得看事情本身。我也该有自己的主意了。'
 };
@@ -288,6 +290,10 @@ function esRespond(r,k,id,a,b,p,prior){
  const t=p.traits,m=p.mind,j=p.temper||temperValues(who(id)),pa=getPerson(r,id);
  const left=esLean(r,id,a,p),right=esLean(r,id,b,p);
  const leaning=left.concat(right.map(([k,n])=>[k,-n]));
+ if(['vote','sides','debate','alliance','breakaway','pact','repair','venture'].includes(k)){
+  const pull=civicBias45(r,id,a,true)-civicBias45(r,id,b,true);
+  if(pull)leaning.push(['q',pull])
+ }
  const bold=['venture','vote','sides','debate','alliance'].includes(k);
  if(bold)leaning.push([t[2]>=50?'p':'d',(t[2]-50)*.29+(m[17]-49)*.13-m[9]*.16]);
  if(esAgainst(k))leaning.push(['x',-(j[6]*.09+t[10]*.11)]);

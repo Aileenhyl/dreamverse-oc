@@ -1,0 +1,136 @@
+/* Only the focused organisation has spokes. Position and line colour are
+   reinforced with text, so small screens need no pan or zoom. */
+#housesChart45{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(332px,1fr);align-items:start;gap:20px;overflow-wrap:anywhere}
+#housesChart45 :is(section,div,label,span){min-width:0}
+.hmGalaxy45,.hmInner45{padding:22px 24px}
+.hmGalaxy45{container-type:inline-size}
+.hmCaption45,.hmHeading45,.hmPages45,.hmControls45,.hmPicker45>span+span,.hmBanner45,.hmPact45,.hmInner45 li,.hmLoyal45,.hmLegend45,.hmLegend45 span,.hmHeading45 h3,.hmEmpty45>div{display:flex;align-items:center;gap:10px}
+.hmHeading45,.hmCaption45,.hmPicker45>span+span{justify-content:space-between}
+#housesChart45 small,.hmEmpty45 small,.hmMuted45{color:var(--muted);font-size:13px;line-height:1.65}
+.hmControls45{align-items:stretch;gap:14px}
+.hmPicker45{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.hmPicker45>span:first-child{font-size:13px;color:#c6bedf}
+.hmPicker45>span+span{position:relative;flex:1;cursor:pointer;min-height:42px;padding:8px 12px;line-height:1.5;background:#11112a;border:1px solid #9693c550;border-radius:10px}
+.hmPicker45>span+span:focus-within,.hmPicker45>span+span:hover{border-color:#b6a4fd}
+.hmPicker45 b{font-weight:500;font-size:15px}
+.hmPicker45 svg{color:#c8baff}
+.hmPicker45 select{position:absolute;inset:0;margin:0;height:100%;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.hmCaption45{margin-top:12px;min-height:28px;gap:5px}
+.hmPages45{gap:2px;flex:none;color:var(--muted);font:13px system-ui}
+.hmPages45 .iconbtn{width:30px;height:32px}
+.hmBadge45{display:grid;place-items:center;position:relative;width:var(--seal45,48px);height:var(--seal45,48px);flex:none;color:var(--ink45);border-radius:50%;background:#20203e;border:1px solid var(--ink45)}
+.hmBadge45{background:radial-gradient(circle at 40% 10%,color-mix(in srgb,var(--ink45) 24%,#171630),#191932 90%);color:color-mix(in srgb,var(--ink45) 85%,white);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink45) 8%,transparent),0 0 25px color-mix(in srgb,var(--ink45) 14%,transparent)}
+.hmBadge45 svg{width:57%;height:57%;display:block}
+.hmOrbit45{height:clamp(315px,62cqw,403px);position:relative;margin:0 auto 18px;background:radial-gradient(ellipse at center,#9279fd0d,transparent 67%)}
+.hmOrbit45.hmSize2{height:clamp(225px,45cqw,315px)}
+.hmOrbit45.hmSize1,.hmOrbit45.hmSize0{height:209px}
+.hmOrbit45>svg{position:absolute;inset:0;pointer-events:none}
+.hmCompass45,.hmCompass45:before,.hmCompass45:after{position:absolute;pointer-events:none;border:1px dashed #c4b1ff2d;border-radius:50%}
+.hmCompass45{height:84%;max-width:90%;aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#9b77ff0c,transparent)}
+.hmCompass45:before{content:"";inset:16%;border-style:solid;border-color:#c4b1ff14}
+.hmCompass45:after{content:"";inset:29%}
+.hmMark45,.hmOrbit45 button.hmMark45:active{position:absolute;transform:translate(-50%,-50%);width:30%;height:var(--seal45,48px);text-align:center}
+.hmMark45{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+.hmMark45 b,.hmMark45 small{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#181932e8;text-shadow:0 1px 3px #131028}
+.hmMark45 b{top:calc(100% + 6px);padding-inline:3px;line-height:1.4;font-size:15px;font-weight:600;color:#f2edff;border-radius:4px}
+.hmMark45 small{top:calc(100% + 28px);padding:0 7px;border-radius:8px}
+.hmOrbit45 button:hover .hmBadge45,.hmOrbit45 button:focus-visible .hmBadge45{background:#3d3866;color:white}
+.hmOrbit45 button:hover b{text-decoration:underline;text-underline-offset:3px}
+.hmCore45{--seal45:64px}
+.hmCore45 .hmBadge45:before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid currentColor;opacity:.46}
+.hmCore45 .hmBadge45:after{content:"";position:absolute;top:-9px;width:8px;height:8px;transform:rotate(45deg);background:currentColor;border:2px solid #1a1936;box-shadow:0 0 12px currentColor}
+.hmCore45 b{font-size:16px;top:calc(100% + 8px)}
+.hmCore45 small{top:calc(100% + 31px)}
+.hmLegend45{justify-content:center;gap:6px 18px;flex-wrap:wrap;padding-top:4px}
+.hmLegend45 span{font-size:13px;color:#d1cce6;gap:6px}
+.hmLegend45 span:before{content:"";border-top:2px solid var(--stance45);width:15px}
+.hmLegend45 span:nth-child(3):before{border-top-style:dotted}
+.hmLegend45 span:nth-child(n+4):before{border-top-style:dashed}
+.hmHeading45{padding:14px 0 10px;margin-top:14px;border-top:1px solid var(--line)}
+.hmHeading45 h3{font-weight:600;font-size:17px;gap:7px}
+.hmHeading45 .link{gap:6px}
+.hmPact45{width:100%;border-radius:9px;text-align:left;padding:10px 6px;gap:11px;line-height:1.55}
+.hmPact45:hover{background:#9d8cff13}
+.hmPact45 i{width:9px;height:9px;flex:none;border-radius:2px;transform:rotate(45deg)}
+.hmPact45 span,.hmInner45 li>div:first-of-type,.hmBanner45>div{display:grid;gap:2px;flex:1}
+.hmPact45 b,.hmInner45 li b{font-size:15px;font-weight:500}
+.hmPact45 small{white-space:pre-wrap;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.hmPact45 strong{font-size:14px;font-weight:500;white-space:nowrap}
+.hmPact45 svg{color:var(--muted)}
+.hmSheet45{overflow:hidden}
+.hmBanner45{gap:17px;padding:21px 24px;border-bottom:1px solid var(--line);background:linear-gradient(122deg,color-mix(in srgb,var(--ink45) 12%,transparent),transparent 72%)}
+.hmBanner45 h2{font-size:23px;letter-spacing:.04em}
+.hmBanner45 .iconbtn{align-self:flex-start}
+.hmInner45 p{font-size:15px;line-height:1.8;white-space:pre-wrap;color:#e4e2f4}
+.hmGoal45 p{margin-top:3px}
+.hmInner45>.hmHeading45:first-child{border:0;margin:0;padding-top:0}
+.hmDesc45{margin-top:10px;line-height:1.7}
+.hmDesc45 summary{font-size:14px;cursor:pointer;color:var(--lilac)}
+.hmDesc45 p{margin-top:6px}
+.hmInner45 ul{list-style:none;padding:0;margin:0}
+.hmInner45 li{padding:9px 0;gap:11px}
+.hmInner45 li .avatar{flex:none;width:40px;height:40px;border-radius:50%;object-position:50% 24%;border:1px solid #d6cbff54}
+.hmInner45 li i{font-style:normal;white-space:nowrap;font-size:12px;background:#bc91f318;color:#d1b3ff;border-radius:6px;padding:2px 5px;margin-left:6px;display:inline-block}
+.hmLoyal45{gap:6px;white-space:nowrap;flex-wrap:wrap;max-width:102px;font-variant-numeric:tabular-nums;justify-content:flex-end}
+.hmLoyal45 b{color:#e2d6ff}
+.hmLoyal45 em{font-style:normal;color:#95dfc0;font-size:13px}
+.hmLoyal45 .hmMinus45{color:#ffadbf}
+#hmHistory45 details{padding:11px 0}
+#hmHistory45 details+details{border-top:1px solid var(--line)}
+#hmHistory45 summary{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:2px 8px;cursor:pointer;align-items:center}
+#hmHistory45 summary::-webkit-details-marker{display:none}
+#hmHistory45 summary small,#hmHistory45 summary b,#hmHistory45 summary span{grid-column:1}
+#hmHistory45 summary b{font-size:15px;font-weight:500}
+#hmHistory45 summary span{color:#dac9ff;font-size:13px}
+#hmHistory45 summary svg{grid-column:2;grid-row:1/3;color:var(--lilac)}
+#hmHistory45 details[open] svg{transform:rotate(180deg)}
+#hmHistory45 p{margin-top:8px;font-size:14px}
+.hmEmpty45{padding:clamp(45px,7vw,85px) 18px;text-align:center}
+.hmEmpty45>div{gap:24px;justify-content:center;margin-bottom:24px}
+.hmEmpty45 i:nth-child(2){--seal45:65px}
+.hmEmpty45 h2{font-size:23px}
+.hmEmpty45 p{max-width:28em;font-size:15px;line-height:1.9;margin:12px auto;color:#c8c8df;text-wrap:pretty}
+.hmEmpty45 .btn{margin-top:14px}
+.hmEmpty45 small{display:block;margin-top:9px}
+@media(max-width:1020px){
+ #housesChart45{gap:14px;grid-template-columns:minmax(0,1.15fr) minmax(290px,1fr)}
+ .hmGalaxy45,.hmInner45,.hmBanner45{padding:17px}
+}
+@media(max-width:815px){
+ #housesChart45{grid-template-columns:minmax(0,1fr)}
+ .hmOrbit45{max-width:570px}
+}
+@media(max-width:440px){
+ .hmGalaxy45,.hmInner45,.hmBanner45{padding:14px}
+ .hmControls45,.hmBanner45{gap:10px}
+ .hmHeading45 h3{font-size:16px}
+ .hmBanner45 h2{font-size:20px}
+ .hmBanner45 .hmBadge45{--seal45:40px}
+ .hmPact45{gap:8px;padding:10px 2px}
+ .hmLoyal45{max-width:76px;gap:2px 5px}
+ .hmInner45 li .avatar{width:36px;height:36px}
+ .hmInner45 li{gap:8px}
+ .hmHeading45{flex-wrap:wrap;gap:2px 5px}
+}
+@container(max-width:460px){
+ .hmPicker45>span+span{padding:7px 8px;gap:5px}
+ .hmPicker45 b{font-size:14px}
+ .hmLegend45{gap:6px 10px}
+ .hmLegend45 span{font-size:12px;gap:4px}
+ .hmLegend45 span:before{width:10px}
+ .hmMark45{--seal45:39px}
+ .hmCore45{--seal45:51px}
+ .hmMark45 b{font-size:13px}
+ .hmMark45 small{top:calc(100% + 24px);font-size:12px!important}
+ .hmCore45 b{font-size:14px}
+ .hmCore45 small{top:calc(100% + 28px)}
+}
+@container(max-width:305px){
+ .hmLegend45{gap:5px 7px}
+ .hmLegend45 span:before{width:8px}
+ .hmLegend45 span{gap:3px}
+ .hmCaption45 small{font-size:12px!important}
+ .hmMark45 b{font-size:12px}
+ .hmMark45{--seal45:35px}
+ .hmCore45{--seal45:46px}
+}

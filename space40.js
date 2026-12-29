@@ -89,7 +89,7 @@ function mapSection40(r){
 }
 actions.atlasStart40=()=>{if(isAuthor()&&!activeRoom()?.map)chooseAtlas(activeRoom())};
 function eventOptions40(r){
- return isAuthor()?`<div class="formbar eventType types40"><b>普通事件</b><div class="row">${btn('托付秘密','confide','lock','link')}${ensembleButton(r)}</div></div>`:''
+ return isAuthor()?`<div class="formbar eventType types40"><b>普通事件</b><div class="row">${btn('托付秘密','confide','lock','link')}${ensembleButton(r)}${councilButton45(r)}</div></div>`:''
 }
 function roomSection40(r,view){
  if(view==='map')return mapSection40(r);

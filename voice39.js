@@ -241,7 +241,7 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
   }
   if(k==='同行'||k==='求助'||k==='劝说'){
    const together=k==='同行',coax=k==='劝说',again=last?.intent39===k&&!last.accept39&&r.time-last.time<3;
-   const score=c.score+(t[10]-50)*.14+(coax?(50-t[11])*.2:0);
+   const score=c.score+(t[10]-50)*.14+(coax?(50-t[11])*.2:0)+factionVoice45.appeal(c,v);
    const refuse=wary||again||score<(coax?50:together?43:39)||together&&/(?:不|拒绝|避免)[^。，；！？\n]{0,10}(?:同行|结伴)|独来独往/.test(rules);
    if(refuse||weary&&together)return result('没有点头',again?'答案还是一样。别再问了。':weary&&together?'我现在走不动了。等我休息好再说吧。':wary?'我得先弄清楚，你为什么偏偏找我？':coax?'我还是想按自己的办法来。':together?'今天不行。改天吧。':'先告诉我，这件事要付出什么？','想了想，还是摇了头。',again?'conflict':'calm',again?-2:0,false);
    if(together)return result('有人同行',curt?'好。我走前面。':bright?'好啊！先从哪儿出发？':'一起吧。路上你慢慢说。','走到你身旁，等你带路。','bond',2);
@@ -300,6 +300,8 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
   }
   if(/别人|听说|传闻|流言|据说|真的假的|真的吗|是真的吗/.test(x)&&!/^真的[？?吗啊呀。！]*$/.test(x))
    return normal(curt?'谁说的？先问清楚。':'这话是从哪儿传来的？我想先听听当事人怎么说。','略一皱眉。','消息的来处');
+  const affiliation=factionVoice45.ask(c,v);
+  if(affiliation)return normal(affiliation,'停顿了一下，认真看向你。','各自的立场');
   if(/我喜欢什么|我喜欢吃什么|我最爱吃什么|我的爱好|我爱吃什么|我喜欢做什么/.test(x)){
    const tag=/吃/.test(x)?/我(?:最|很|挺|特别)?(?:喜欢吃|爱吃)([^。！？，；、!?\n]{1,18})/:/我(?:最|很|挺|特别)?喜欢(?!你)([^。！？，；、!?\n]{1,18})/;
    const told=turns.find(l=>tag.test(l.say39)&&!/[？?]|什么/.test(l.say39));
@@ -428,6 +430,9 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
   if(/事|陪|有什么|说下去|我在听/.test(heard))make('你能陪我一会儿吗？','求助');
   if(!last)make('你好，今天过得怎么样？','询问','挥手');
   if(shared&&!turns.slice(0,3).some(l=>l.title==='共同的记忆'))make('还记得「'+trim(shared.title,14)+'」那天吗？','询问');
+  if(rows.length<4&&!clock&&!letter&&!turns.slice(0,4).some(l=>l.title==='各自的立场')){
+   const question=factionVoice45.suggest(A,who(b),r);if(question)make(question,'询问')
+  }
   const base=[['你在想什么？','询问'],['我们一起走走吧。','同行'],['今天最想做什么？','询问'],['你觉得我们算朋友了吗？','询问'],['需要我陪你一会儿吗？','安慰'],['今天的天气怎么样？','询问'],['你平常喜欢做什么？','询问']];
   for(let i=0;i<base.length&&rows.length<4;i++){
    const q=base[(i+turns.length)%base.length];if(!turns.slice(0,3).some(l=>l.say39===q[0]))make(...q)

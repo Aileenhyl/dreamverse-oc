@@ -142,7 +142,9 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.4 · 镜像</h3>
+ <h3 class="labelhead">造梦纪 V4.5 · 众生</h3>
+ <p class="sub">在「关系图谱 → 势力关系」创建国家、家族、学院或自定义组织，安排成员和对外关系。也可以先载入示例势力。进入「自由空间 → 投放事件 → 势力事件」安排一场会面，或让角色自己行动。回到图谱选择对应的空间，查看立场和忠诚度的变化。</p>
+ <h3 class="labelhead">镜像</h3>
  <p class="sub">以上帝视角进入世界，在顶部打开「世界线」。从现在、时间节点或某条纪事新建 IF 线，也可以用「AU 转换」让角色换一种身份重新相遇。选中树上的分支，记录结局、切换主线，或对比同一个人的两段人生。</p>
  <h3 class="labelhead">因果</h3>
  <p class="sub">打开故事集中的正史，点「写回自由空间」，选择谁亲历、谁听说，再决定物品、信任和调查线的变化。也可以在「自由空间 → 未完的事 → 秘密任务」里，为同一场戏的不同角色安排各自的目的。</p>

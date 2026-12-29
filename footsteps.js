@@ -72,7 +72,7 @@ function footPublicEntry(r,l){
 }
 function footAuthorEntry(r,l,first){
  if(l.fact43)return entryFact43(r,l,first);
- const tag=l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.house45?'势力事件':l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  const time=atMinute(worldMinutes(l)),open=roomState40(r).expanded.get(l.id)??first;
@@ -86,7 +86,7 @@ function footAuthorEntry(r,l,first){
  <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>
  <details class="entrybody" ${open?'open':''} data-id="${esc(l.id)}" data-log40="${esc(l.id)}" data-initial="${open}">
  <summary><span>事件后续</span>${I('down',15)}</summary>
- ${more?`<p>${esc(more)}</p>`:''}${absent}${aside}${impactRow(l)}
+ ${more?`<p>${esc(more)}</p>`:''}${absent}${aside}${civicImpact45(l)}${impactRow(l)}
  ${l.ensemble?ensembleLink(r,l):''}
  <div class="logactions actionsLog40">
  ${listenStrip(r,l,first)}

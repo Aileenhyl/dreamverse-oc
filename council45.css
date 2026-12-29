@@ -1,0 +1,48 @@
+.types40:has([data-act="council45"]) .row{flex-wrap:wrap;gap:7px 13px}
+.council45 .mbody{overflow-wrap:anywhere}
+.council45 label{display:block;min-width:0;color:#dcdcf1;font-size:14px}
+.council45 select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.councilSite45,.councilSite45>b,.councilSeat45>div,.councilSource45,.councilEffects45>div{display:flex;align-items:center;gap:8px}
+.councilSite45,.councilEffects45>div{justify-content:space-between}
+.council45 svg,.council45 .avatar,.councilSite45>span{flex:none}
+.councilSite45{margin-bottom:13px}
+.councilSite45>b{min-width:0;font-weight:500;color:#eeeafd}
+.councilSite45>label{flex:1}
+.councilSite45>span{padding:4px 10px;border-radius:12px;background:#efc78913;color:var(--gold);font-size:13px}
+.councilPair45{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.councilSeat45{--cc45:var(--lilac);padding:15px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,#bb91ff14,#be91ff03);min-width:0}
+.councilSeat45+.councilSeat45{--cc45:#90ded9;background:linear-gradient(120deg,#78d9e815,#78d9e803)}
+.councilSeat45>div{color:var(--cc45);font-weight:500;font-size:15px;line-height:1.45}
+.councilSeat45 small{display:block;color:#c3c2d9;font-weight:400;margin-top:3px}
+.councilSeat45 label{margin-top:10px}
+.councilSeat45 .avatar{border:1px solid var(--cc45);height:42px;width:42px;border-radius:50%;object-position:50% 24%}
+.councilHint45,.councilIntro45,.councilWhere45 p{font-size:13px;color:var(--muted);line-height:1.75;margin:10px 0 14px}
+.councilIntro45{color:#dfdaf4;padding:10px 13px;border-left:2px solid #aa94de88;background:#a489ed0e;font-size:14px}
+.councilWhere45 b{color:var(--light)}
+.councilHint45:last-child{margin-bottom:0}
+.councilSource45{margin-bottom:14px;font-size:14px;color:var(--gold)}
+.councilEffects45{margin-top:18px;border:1px solid var(--line);background:#100f2244;padding:16px;border-radius:14px}
+.councilEffects45 h3{font-size:15px;font-weight:500;margin-bottom:10px;color:var(--lilac)}
+.councilEffects45>div{font-size:14px;color:#dddced;margin-top:5px}
+.councilEffects45 .more45{color:#8fded2}
+.councilEffects45 .less45{color:#ef9eac}
+.councilEffects45 b{white-space:nowrap}
+@media(max-width:520px){
+ .types40:has([data-act="council45"]) .row{width:100%;justify-content:space-between;gap:7px}
+ .types40:has([data-act="council45"]) .row .link{font-size:13px;gap:4px}
+ .types40:has([data-act="council45"]) .row .link svg{width:16px}
+ .council45 .mbody{padding:15px 12px}
+ .councilPair45{gap:8px}
+ .councilSeat45{padding:10px 8px}
+ .councilSeat45>div{font-size:14px}
+ .councilSeat45 .avatar{height:35px;width:35px}
+ .councilSeat45 small{font-size:12px;margin-top:2px}
+ .councilSeat45 label{font-size:13px;margin-top:8px}
+ .councilSeat45 select{padding:8px 24px 8px 7px;background-position:right 5px center;font-size:14px}
+ .council45 .mfoot .btn{padding-inline:10px;font-size:14px}
+}
+@media(max-width:365px){
+ .types40:has([data-act="council45"]) .row .link svg{display:none}
+ .council45 .mfoot .btn{padding-inline:8px;font-size:13px}
+ .councilSeat45 select{font-size:13px}
+}

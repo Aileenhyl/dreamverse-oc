@@ -36,6 +36,7 @@ const {line40,stageContext40}=(()=>{
   const {a,b,style,manner,cold,stance,love,shared,safe}=c;
   return [silentRole(a)?'只写动作，不说话':style+'的口吻',stageManners[manner.key][0],
    b&&'对'+b.name+(cold?'心存戒备':love?'有好感，不揣测对方心意':stance.f.trust>=70?'比较信任':'尚在观察'),
+   factionVoice45.brief(a,b,c.room,d.lines?.findLast(l=>l.manual||l.kind==='cue')?.text||d.scene,c.cast),
    !love&&'不发展恋情',shared&&'共同经历过「'+shared+'」，只可点到为止'
   ].filter(v=>v&&safe(v)).join('。')
  }
@@ -280,10 +281,13 @@ const {line40,stageContext40}=(()=>{
   let words='',move='',special='',plain=false;
   function replies(...choices){words=choices.filter(Boolean).join('|')}
   const recalled=c.room&&!manual&&!n&&factRecallQuery43(setting)&&commonFact43(c.room,c.cast.map(p=>p.id),setting,safe);
+  const publicLine=factionVoice45.line(c,turnOnly?d.scene:setting,beatNo,manual);
   if(silentRole(a)){
    words='……';move=pick(['用手比了个稍等的动作。','抬眼看了看，微微摇头。','指尖悬在半空，过了一会儿才收了回去。'],mine.length+v)
   }else if(recalled&&!/沉默|不说话|一言不发|闭口/.test(setting)){
    words=factDialogue43(c.room,recalled,id)
+  }else if(publicLine&&!(manual&&factRecallQuery43(msg))){
+   words=publicLine
   }else if(manual&&n===0&&source.id!==id){
    const directAnswer=direct(c,msg,place);
    if(directAnswer)words=directAnswer;

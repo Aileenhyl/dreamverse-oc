@@ -1,0 +1,100 @@
+.charter45 .mbody,.joinList45,.myHouses45{overflow-wrap:anywhere}
+.houseFields45{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.houseFields45 .field{min-width:0;margin:0}
+.palette45,.palette45>div,.houseName45,.seedMembers45,.seedMembers45 span,.seatCheck45,.seatHead45,.myHouses45>div,.civicImpact45,.pactHeadline45{display:flex;align-items:center;gap:10px}
+.palette45{flex-wrap:wrap;gap:10px 24px;margin:18px 0;color:#dddaf0;font-size:14px}
+.palette45>div{gap:9px;flex-wrap:wrap}
+.palette45 label{display:grid;place-items:center;position:relative;background:var(--swatch);border-radius:50%;width:27px;height:27px;cursor:pointer}
+.palette45 input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%;height:100%}
+.palette45 label:has(:focus-visible),.palette45 label:has(:checked){outline:1px solid white;outline-offset:3px}
+.palette45 svg{opacity:0;color:#101124;stroke-width:3px;pointer-events:none}
+.palette45 label:has(:checked) svg{opacity:1}
+.toggleHouse45{color:var(--lilac);margin:16px 0 4px}
+.joinList45{border-top:1px solid var(--line);margin-top:15px;padding:13px 0}
+.joinList45 summary{cursor:pointer;color:var(--lilac);font-size:15px}
+.joinList45[open] .seats45{margin:15px 0 6px}
+.seats45 .search{margin-bottom:10px;width:100%}
+.seatHead45{justify-content:space-between;margin:0 0 9px;font-size:15px}
+.seatHead45 span,.seatHead45 output{font-size:14px;color:var(--gold)}
+.rosterHint45{color:var(--muted);line-height:1.75;margin:0 0 16px;font-size:14px}
+.seat45{margin-top:9px;background:#12122863;border:1px solid var(--line);border-radius:13px}
+.seat45:has(.seatCheck45 input:checked){background:#ab88ff0b;border-color:#b598f65c}
+.seatCheck45{min-width:0;cursor:pointer;padding:12px 14px;gap:11px}
+.seatCheck45 .avatar,.seedMembers45 .avatar{width:38px;height:38px;object-position:50% 18%;border-radius:50%;flex:none}
+.seatCheck45 span{display:block;flex:1;min-width:0}
+.seatCheck45 small{display:block;color:var(--muted);font-size:13px}
+.seatCheck45 b{display:block;font-weight:500;font-size:15px}
+.seats45 input[type=checkbox],.charter45 input[type=checkbox]{flex:none;width:17px;height:17px;accent-color:#bca6ff;cursor:pointer}
+.seatBody45{display:none;padding:0 14px 14px;gap:12px;grid-template-columns:1fr 1fr}
+.seat45:has(.seatCheck45 input:checked) .seatBody45{display:grid}
+.seatBody45>.field{min-width:0;margin:0}
+.seatBody45 .checkline{color:#dacffc;font-size:13px;grid-column:1/-1}
+.seatBody45 .field input[type=text]{font-size:14px;padding:9px}
+.loyalty45{font-size:14px;min-width:0}
+.loyalty45 output{float:right;color:var(--gold);font-size:13px}
+.loyalty45 input,#pactScore45{display:block;margin:14px 0 0;height:26px;cursor:pointer;accent-color:#baa4ff;width:100%}
+.seal45{width:36px;height:36px;display:grid;place-items:center;flex:none;color:var(--seal);border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--seal) 12%,#1c1934)}
+.houseName45{font-size:18px;margin-bottom:15px}
+.houseName45 b{min-width:0;font:600 20px/1.5 var(--serif)}
+.pactHeadline45{border:1px solid var(--line);background:#14142b7d;border-radius:14px;padding:20px;margin-bottom:20px;justify-content:space-evenly;gap:17px}
+.pactHeadline45>svg{flex:none;color:var(--muted)}
+.pactHeadline45 .houseName45{flex-direction:column;flex:1;text-align:center;margin:0;min-width:0}
+.pactHeadline45 .houseName45 b{font-size:18px}
+.stanceChoices45{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.stance45{--tone:#c0bed3;font-size:14px;background:#0f102369;color:var(--tone);border:1px solid var(--line);padding:9px 0;border-radius:9px}
+.stance45:nth-child(1){--tone:#ff9aaa}
+.stance45:nth-child(2){--tone:#ffd095}
+.stance45:nth-child(4){--tone:#99c9ff}
+.stance45:nth-child(5){--tone:#84dfc3}
+.stance45[aria-pressed=true],.stance45:hover{background:color-mix(in srgb,var(--tone) 15%,#17172e);border-color:var(--tone)}
+#pactScore45{margin-bottom:8px}
+.samples45 article{padding:16px;border:1px solid var(--line);background:#17172e88;border-radius:14px;margin:12px 0}
+.samples45 .houseName45{margin:0 0 6px}
+.samples45 .houseName45 b{font-size:18px}
+.samples45 p{color:#dcd7f5;font-size:14px}
+.seedMembers45{margin-top:10px;flex-wrap:wrap;gap:7px 14px}
+.seedMembers45 span{font-size:13px;color:#cac5e2;gap:6px}
+.seedMembers45 .avatar{width:27px;height:27px}
+.myHouses45{margin:14px 0 0}
+.myHouses45>small{color:var(--muted);font-size:13px}
+.myHouses45>div{margin:7px 0;padding:9px 12px;background:#a393ef0d;border-radius:11px;border:1px solid var(--line);gap:9px}
+.myHouses45>div>div{min-width:0;flex:1}
+.myHouses45 b{font-size:15px}
+.myHouses45 span{font-size:14px;color:#dcd6ef}
+.myHouses45 em{color:var(--lilac);font-size:12px;margin-left:6px;white-space:nowrap;font-style:normal}
+.myHouses45>div>small{color:var(--gold);flex:none}
+.civicImpact45{flex-wrap:wrap;font-size:13px;color:#dbd5ef;margin:10px 0;gap:4px 14px}
+.civicImpact45:empty{display:none}
+.civicImpact45 b{color:#8dddc9}
+.civicImpact45 .loss45{color:#f19eb1}
+.formbar.types40 .row{flex-wrap:wrap;gap:7px 14px}
+@media(max-width:670px){
+ .seatBody45 .field input[type=text]{font-size:16px}
+ .seatBody45{grid-template-columns:minmax(0,1fr);gap:8px}
+ .loyalty45 input{margin-top:4px}
+ .houseFields45{gap:10px}
+ .seatCheck45{padding:11px 12px}
+ .stanceChoices45{gap:4px}
+ .charter45 .mbody{padding-inline:16px}
+ .pactHeadline45{padding:15px 10px;gap:7px}
+}
+@media(max-width:525px){
+ .bondbar>.toggles{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .bondbar>.toggles .option{padding:10px 3px}
+ .formbar.types40 .row{justify-content:space-between;gap:5px;width:100%}
+ .formbar.types40 .row .link{font-size:14px;gap:4px;padding:5px 0}
+ .palette45 label{width:24px;height:24px}
+ .palette45>div{gap:7px}
+ .houseName45 b{font-size:17px}
+}
+@media(max-width:360px){
+ .palette45>div{gap:6px}
+ .palette45 label{width:23px;height:23px}
+ .formbar.types40 .row .link{font-size:13px}
+ .formbar.types40 .row .link svg{width:15px}
+ .charter45 .mbody{padding-inline:13px}
+ .charter45 .mfoot{padding-inline:10px}
+ .charter45 .mfoot .btn{font-size:13px;padding:9px 12px}
+ .houseFields45{grid-template-columns:minmax(0,1fr)}
+ .myHouses45>div{flex-wrap:wrap}
+}
