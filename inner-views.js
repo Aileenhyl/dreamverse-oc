@@ -51,16 +51,6 @@ function revealVoice(row){
  <p class="surfaceMove">${esc(row.gesture)}</p><blockquote>${esc(row.thought)}</blockquote>
  </div>`
 }
-function mindScale(values,e){
- const hidden=hideFeelings();
- return `<div class="mindScale ${hidden?'numbersOff':''}">${psycheKeys.map((k,i)=>{
-  const score=values[i],change=e?.delta[i]||0;
-  const text=score>=80?'很高':score>=60?'偏高':score>=40?'平稳':score>=20?'偏低':'很低';
-  return `<div class="mindCell" style="--tone:${psycheColors[i]}">
-   <div><span>${k}</span>${!hidden&&change?`<small>${change>0?'+':''}${change}</small>`:''}<b>${hidden?text:score}</b></div>
-   ${hidden?'':`<div class="mindTrack"><i style="width:${score}%"></i></div>`}</div>`
- }).join('')}</div>`
-}
 function growthHistory(p){
  const hidden=hideFeelings();
  const limits=[...p.pins].filter(i=>personaAxes[i]).map(i=>personaAxes[i]);
@@ -97,7 +87,8 @@ function insidePage(r,id,p){
  '<div class="noteempty">'+I('thought',26)+'<p>还没有留下心声。</p><small>让时间往前走一会儿，看看会遇见谁。</small></div>';
  const justNow=hereNow&&row&&worldMinutes(r)===worldMinutes(l);
  return when+account+`<div class="soulHeading"><h3>${hereNow?'当前心境':'当时的心境'}</h3><span>${atMinute(worldMinutes(hereNow?r:l))}</span></div>`+
- mindScale(hereNow?p.mind:row.after,hereNow&&!justNow?null:row)+
+ tideSummary(hereNow?p.mind:row.after,p,hereNow,r)+
+ mindScale(hereNow?p.mind:row.after,hereNow&&!justNow?null:row,{history:arr,end:i})+
  `<p class="soulHint">${!hideFeelings()&&(!hereNow||justNow)?'增减数字表示这件事带来的变化。':''}心情会随时间慢慢平复。</p>`+
  (hereNow?growthHistory(p):btn('回到此刻 · 查看成长','latestMoment','rise','link'))
 }

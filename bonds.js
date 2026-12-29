@@ -120,9 +120,10 @@ function feelings(r,a,b){
 }
 function recordEncounter(r,l){
  assignSite(r,l);
+ if(typeof stampHurt==='function')stampHurt(r,l);
  l.shifts=eventShifts(r,bondBook(r),l,false);
  r.log.unshift(l);
- l.inner=innerIndex(r).events.get(l.id);
+ l.inner=innerIndex(r).events.get(l.id).map(storeMindRow);
  noteTurningPoint(r,l);
  return l
 }
@@ -241,8 +242,8 @@ const motiveNames={quiet:'默默关心',seek:'主动靠近',rely:'寻求依靠',
 function heartScene(r,a,b,prev){
  const f=feelings(r,a.id,b.id),pool=[];
  const quiet=a.traits[0]<40||a.traits[3]<30||/内向|寡言|腼腆|含蓄/.test(a.personality);
- if(f.envy>=14)pool.push('envy','envy');
- if(f.trust<38||f.hate>=40)pool.push('doubt','doubt');
+ if(heartConflict(r)&&f.envy>=14)pool.push('envy','envy');
+ if(heartConflict(r)&&(f.trust<38||f.hate>=40))pool.push('doubt','doubt');
  if(f.hate<40&&f.trust>=38){
   if(f.love>=24)pool.push('love','love');
   if(f.need>=40)pool.push('rely');

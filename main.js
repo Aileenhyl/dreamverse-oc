@@ -67,6 +67,8 @@ window.addEventListener('popstate',e=>{
  navigate(o&&Object.hasOwn(tabs,e.state?.tab)?e.state.tab:'home',true)
 });
 function render(){
+ if(typeof moodShowcase!=='undefined'&&moodShowcase.active&&page==='home')return moodShow();
+ document.body.classList.remove('moodShow');
  const hub=page==='home';
  document.body.classList.toggle('hub',hub);
  $('#head').innerHTML=hub?`<div class="top wrap">
@@ -133,7 +135,9 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.6 · 伏笔</h3>
+ <h3 class="labelhead">造梦纪 V3.7 · 心潮</h3>
+ <p class="sub">在「自由空间」用作者视角点角色，查看心境、心结与情绪回顾。读取旧档时，会根据留存的经历推算新增心境与心结。在「调整空间」中设置心理模拟强度。角色档案可以调整心理特征与锁定项。</p>
+ ${btn('试演一场失约','moodDemo','thought','link')}
  <p class="sub">在「自由空间 → 未完的事」里埋下伏笔、管理物品和选择剧情模式。选「关键抉择」时，时间跳跃也会停在需要做决定的时刻。</p>
  <p class="sub">在「角色档案」填写目标、说话习惯和生日。「自由空间」里点日期打开日历，也可以跳到下一个节日、保存时间节点、回顾这一年。每个空间的时间独立流逝。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));

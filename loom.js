@@ -18,11 +18,12 @@ function weaveEvent(r,s){
  if(!here(r,a)||!canJoin(r,a)||b&&(!here(r,b)||a===b||!canMeet(r,a,b)))return;
  const tag=tagList.includes(s.tag)?s.tag:'mystery',change=b?maxMin(Math.round(s.delta||0),-12,12):0;
  const trust=b?trustAfter(r,a,b,change,true):0,delta=b?trust-trustOf(r,a,b):0;
- const kind=s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
+ const kind=s.tide?'reflection':s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
  const summary=s.summary||s.title,ending=s.ending||'',fact=s.fact||[summary,ending].filter(Boolean).join(' ');
  const l={id:uid(),time:r.time,weather:r.weather,place:r.name,manual:true,sealed:true,weave:kind,
  title:s.title,summary,body:[summary,ending].filter(Boolean).join('\n\n'),fact,tag,delta,trust,a,b,na:getLabel(a),nb:b?getLabel(b):'',
  outcome:warm?'warm':'cold',moodA:!warm?'迟疑':tag==='mystery'?'好奇':'安心',moodB:b?warm?'平静':'戒备':''};
+ if(s.tide)l.tide=s.tide;
  for(const k of ['lineId','beat','itemId','goalId','crossId','decision','truthTo','causeId'])if(s[k])l[k]=s[k];
  if(delta)setTrust(r,a,b,trust);
  for(const id of [a,b].filter(Boolean)){
@@ -32,6 +33,7 @@ function weaveEvent(r,s){
 }
 function loomThought(l,id){
  const first=id===l.a,good=l.outcome==='warm';
+ if(l.weave==='reflection')return tideSolos[l.tide][3];
  if(l.weave==='item')return !l.b?'这件东西的来路，我得好好记住。':good?'一件小东西，过了今天也有了不同的分量。':'手里的事出了点差池，我想再想想。';
  if(l.weave==='goal')return first?'终于向前走了一步。剩下的，我还得慢慢想。':'答应之前，得想清楚自己能做到多少。';
  switch(l.beat){
@@ -47,7 +49,7 @@ function loomThought(l,id){
 }
 function validWeaveEvent(l,id){
  if(!l.weave)return true;
- return ['line','item','goal'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
+ return ['line','item','goal','reflection'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
  (l.weave!=='line'||id(l.lineId)&&Object.hasOwn(loomBeats,l.beat))&&
  (!l.decision||Object.hasOwn(loomRoutes,l.decision))&&['lineId','itemId','goalId','causeId','crossId','truthTo'].every(k=>!l[k]||id(l[k]))
 }
@@ -193,7 +195,19 @@ function autoRoute(r,t){
  if(/绝不说谎|不说谎|必须坦白|从不说谎/.test(locks))return 'tell';
  if(/不泄露|不能说出|守口如瓶|必须保密/.test(locks+String(c.intentLimit||'')))return 'hide';
  const trust=f.trust+f.close*.16-f.hate*.35,stress=p.mind[1],direct=p.traits[3];
- return weighted(['tell','hide','ask','leave'],k=>({tell:Math.max(2,trust+direct*.6-36),hide:Math.max(5,75-trust*.58-direct*.22),ask:14+(100-p.traits[2])*.26,leave:Math.max(2,stress*.55+(100-direct)*.2-trust*.18)})[k])
+ // Only the keeper's own experience can tip an undecided response.
+ const [,question,anger,fear,,,belong,heard,control,,speak]=moodShift(p);
+ const echo=hurtContext(r,id,t.actor),scar=echo&&echo.trigger!=='place'?echo.severity:0;
+ const repair=echo&&['regret','guilt'].includes(echo.kind)?scar*.23:0;
+ const express=(p.temper[2]-50)*.15+speak*.35+heard*.18;
+ const caution=(p.temper[5]-50)*.14+fear*.26+scar*.13;
+ const weights={
+  tell:Math.max(2,trust+direct*.6-36+express+repair-caution),
+  hide:Math.max(5,75-trust*.58-direct*.22+caution-express*.5),
+  ask:Math.max(3,14+(100-p.traits[2])*.26+question*.4-control*.18),
+  leave:Math.max(2,stress*.55+(100-direct)*.2-trust*.18+anger*.25-belong*.2+caution*.6)
+ };
+ return weighted(['tell','hide','ask','leave'],k=>weights[k])
 }
 function lineRemember(t,l,beat){
  t.steps++;t.last=worldMinutes(l);t.lastId=l.id;t.pending='';t.resume='';
@@ -280,6 +294,7 @@ function weaveTick(r){
  }
  if([9,14,20].includes(h)&&goalTick(r))return;
  if([12,18].includes(h)&&itemTick(r))return;
+ if([10,16,21].includes(h))return tideSolo(r);
  if(r.autoLines===false||h!==15||lines.length>=3)return;
  const latest=storyLines(r).find(t=>t.origin==='自由探索');
  if(latest&&worldMinutes(r)-latest.start<6*1440)return;

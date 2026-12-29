@@ -7,7 +7,7 @@ Object.assign(paths,{
 const memoryRooms=id=>(w.spaces||[]).filter(r=>getPerson(r,id));
 const opt=(id,label,selected)=>`<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(label)}</option>`;
 const personOpts=(ids,value)=>ids.map(id=>opt(id,getLabel(id),value)).join('');
-const notebookTabs=['心声','记忆','日记','状态'];
+const notebookTabs=['心声','心结','回顾','记忆','日记','状态'];
 let journal;
 actions.participant=id=>{
  if(!isAuthor())return onlookerCard(id);
@@ -46,17 +46,19 @@ function showNotebook(){
  const days=[...new Set(mind.history.map(row=>getDay(row.event.time)))].reverse();
  const day=journal.day=days.includes(journal.day)?journal.day:days[0];
  const head=`<div class="membanner">${ava(c)}<div><h3>${esc(c.name)}　<small>${esc(ageText(c,r))}</small></h3><p>${esc(r.name)} · ${esc(currentExpression(r,pMind))} · 精力 ${p.energy}</p></div>${btn('人生大事记','lifetime','book','link',id,'data-room="'+esc(r.id)+'"')}</div>
- <div class="memfilters">${toggles(notebookTabs,tab,'memoryTab')}<select aria-label="角色视角" data-change="memoryPerson">${personOpts(available,id)}</select></div>
+ <div class="memfilters tideNav">${toggles(notebookTabs,tab,'memoryTab')}<select aria-label="角色视角" data-change="memoryPerson">${personOpts(available,id)}</select></div>
  ${rooms.length>1&&page!=='space'?`<label class="field">所在空间<select data-change="memoryRoom">${rooms.map(x=>opt(x.id,x.name,r.id)).join('')}</select></label>`:''}`;
  const emptyNote=`<div class="noteempty">${I('feather',29)}<p>这里还没有我的故事。</p><small>亲历、目击或听到的事，才会留下记忆。</small></div>`;
  let body;
  if(tab==='心声')body=insidePage(r,id,pMind);
+ else if(tab==='回顾')body=tideChart(r,id,pMind);
+ else if(tab==='心结')body=hurtPanel(r,id,pMind);
  else if(tab==='状态')body=personStatus(r,id);
  else if(!days.length)body=emptyNote;
  else if(tab==='日记')body=`<div class="memfilters"><select aria-label="日记日期" data-change="diaryDay">${days.map(n=>opt(n,dateLabel(+n-1),day)).join('')}</select>${btn('复制本页','copyPage','copy','link')}</div>
  <div class="journalpage prose">${esc(diaryPage(r,id,day))}</div>`;
  else body=personalEntries(mind,id,limit);
- show(tab==='心声'?'角色心声':'角色记忆',head+body,journal.source?btn('返回对照','hearEvent','back','btn soft',journal.source):'','medium notebook'+(tab==='心声'?' soulbook':''))
+ show(({心声:'角色心声',心结:'角色心结',回顾:'情绪回顾',状态:'角色状态',日记:'个人日记'})[tab]||'角色记忆',head+body,journal.source?btn('返回对照','hearEvent','back','btn soft',journal.source):'',(tab==='回顾'?'wide':'medium')+' notebook'+(tab==='心声'?' soulbook':''))
 }
 function originLink(r,l){
  if(!l.ref)return '';

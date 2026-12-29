@@ -66,6 +66,7 @@ actions.editChar=id=>{
  <div class="three">${field('开篇年龄','age',c,'可填未知',0,20)}${field('性别','gender',c,'自定义',0,15,'list="genders"')}${field('种族','race',c,'如 人类',0,25)}</div>${choiceList('genders',['女','男','非二元','无性别','未知'])}
  ${field('性格','personality',c,'性格、行为习惯、待人方式…',2,600,'data-input="personaText"')}
  ${personaSettings(c)}
+ ${temperSettings(c)}
  ${field('特殊设定','special',c,'天赋、能力、约束或其他自定义属性…',3,1600)}
  ${intentSettings(c)}
  ${ageSettings(c)}
@@ -85,7 +86,7 @@ actions.submitChar=id=>{
  let c=id?editing:{id:uid(),fav:false};
  if(readAgeFields(c,fields)===false||readIntent(c,fields)===false)return;
  const traits=editedTraits();
- Object.assign(c,fields,{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
+ Object.assign(c,fields,readTemper(),{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
  if(!id)w.chars.push(c);invalidateHearts();invalidateMinds();
  save();modal.close();
  if(page==='cast'){cardQuery='';cardMode='全部'}if(page==='space'&&spaceSetup&&!id)spaceSetup.cast.push(c.id);render()
@@ -109,6 +110,7 @@ actions.char=id=>{
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['目标与执念','goal'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}
+ ${temperSummary(c)}
  ${intentSummary(c,activeRoom())}${activeRoom()?itemSummary(c,activeRoom()):""}
  ${ageSummary(c,activeRoom())}
  ${lifeSummary(c)}

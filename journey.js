@@ -61,6 +61,8 @@ function nearbyListeners(r,site){
  return r.cast.filter(id=>canJoin(r,id)&&next.includes(getPerson(r,id).at))
 }
 function interruptKind(l){
+ if(l.tide)return '';
+ if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';
  if(l.weave)return '剧情线与物品';
  if(l.yearKind)return '节日与纪念';
  if(l.sealed||l.kind==='confide')return '秘密托付';

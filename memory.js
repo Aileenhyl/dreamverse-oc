@@ -61,8 +61,8 @@ function indexEvent(data,l){
   if(l.b)add(l.b,'direct',l.fact)
  }else if(!thread){
   const fact=knownFact(root);
-  add(l.a,line.secret&&!l.yearKind&&!l.weave?'owner':'direct',fact);
-  add(l.b,line.secret&&!l.yearKind&&!l.weave?'secret':'direct',fact,l.kind==='confide'?l.a:'');
+  add(l.a,line.secret&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'owner':'direct',fact);
+  add(l.b,line.secret&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'secret':'direct',fact,l.kind==='confide'?l.a:'');
   if(!line.secret){
    if(l.ear)add(l.ear,'fragment',l.fragment,l.a);
    if(l.c)add(l.c,'witness',fact);
@@ -95,7 +95,7 @@ const mindOf=(r,id)=>indexRoom(r).byPerson.get(id)||{known:new Map(),history:[]}
 const incident=(r,id)=>indexRoom(r).events.get(id);
 const wasThere=(r,id,root)=>mindOf(r,id).known.get(root);
 function memoryOptions(r,line){
- if(line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
+ if(tideTags[line.origin.impulse]||line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
  const present=id=>members.includes(id);
  const pair=(kind,a,b)=>{if(a!==b&&present(a)&&present(b)&&canMeet(r,a,b))pairs.push({kind,a,b,ref:o.id})};

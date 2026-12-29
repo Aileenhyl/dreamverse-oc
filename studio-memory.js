@@ -168,7 +168,8 @@ function stageBond(room,a,b){
  const barred=blocked.has('love'),quiet=masked||t[0]<40||t[3]<30||t[8]<31||/内向|寡言|腼腆|含蓄/.test(a.personality);
  const cool=f.trust<38||f.hate>=40;
  const drawn=!barred&&f.love>=24;
- const tone=f.hate>=40&&f.respect>=50?'rival':cool?(f.hate>=40?'hate':'doubt'):f.envy>=14?'envy':drawn?'love':
+ const trace=room&&hurtContext(room,a.id,b.id);
+ const tone=trace&&trace.severity>=28?(trace.trigger==='place'?'placeEcho':'scar'):f.hate>=40&&f.respect>=50?'rival':cool?(f.hate>=40?'hate':'doubt'):f.envy>=14?'envy':drawn?'love':
    f.need>=40?'need':f.respect>=50?'respect':f.close>=44?'close':f.trust>=72?'trust':
    f.like>=58?'like':f.trust<44||(!blocked.has('like')&&f.like<28)?'doubt':'';
  return {a,b,f,rel,blocked,barred,quiet,cool,drawn,tone}
@@ -177,6 +178,8 @@ function stageGesture(s,reply=false){
  if(!s?.tone||!authorStudio())return '';
  const {a:{name:n},b:{name:m},quiet,tone}=s;
  const lines={
+  scar:[n+'和'+m+'的目光一碰就分开了。过了一会儿，才又试着看向对方。',n+'朝'+m+'迈了半步，指尖却还紧紧勾着袖口。'],
+  placeEcho:[n+'到了这里，脚步便慢下来。',n+'在原处多停了片刻，才又抬起头。'],
   rival:[n+'还是不愿和'+m+'站在同一边，却把对方的每一步都看得极仔细。',n+'本想挑个错处。看了半晌，终于朝'+m+'点了点头。'],
   hate:[n+'侧了侧身，始终没把后背留给'+m+'。',n+'迎上'+m+'的目光，嘴角那一点笑早就收干净了。'],
   doubt:[n+'仔细看着'+m+'的神色，嘴里的话说到一半，留了一半。',n+'抬眼看了看'+m+'，没点头，先把事情在心里倒过来想了一遍。'],
@@ -205,7 +208,7 @@ function stagePrompt(d,room){
  if(!authorStudio())return '';
  const cast=castOf(d);
  if(cast.length<2)return '';
- const hints={rival:'仍有敌意，但敬重对方的本领',hate:'保持距离，先防备',doubt:'保留意见，先核实',envy:'在意对方的注意力，用停顿或酸涩的语气表现',love:'想单独相处，不确定对方的心意',need:'遇事下意识向对方求助',respect:'认真听取意见',close:'相处自在，有熟悉的小动作',like:'愿意主动帮忙',trust:'愿意把事情托付给对方'};
+ const hints={scar:'看见对方时略有迟疑，只用动作表现，勿猜测原因',placeEcho:'走到此处时短暂停步，不牵涉旁人',rival:'仍有敌意，但敬重对方的本领',hate:'保持距离，先防备',doubt:'保留意见，先核实',envy:'在意对方的注意力，用停顿或酸涩的语气表现',love:'想单独相处，不确定对方的心意',need:'遇事下意识向对方求助',respect:'认真听取意见',close:'相处自在，有熟悉的小动作',like:'愿意主动帮忙',trust:'愿意把事情托付给对方'};
  const limits=typeof heartNames!=='undefined'?heartNames:{like:'好感',trust:'信任',close:'亲密',need:'依赖',love:'爱慕',respect:'敬佩',envy:'嫉妒',hate:'敌意'};
  const text=['以下是各自的行为倾向。只写可见的动作和对话，不能读心、替对方回应或认定双方感情相同。'];
  function describe(s){
@@ -228,6 +231,9 @@ function stagePrompt(d,room){
 // Neither the diary nor the text of a private encounter enters these lines.
 const authorStudio=()=>typeof isAuthor!=='function'||isAuthor();
 const stageManners={
+ eager:['留意来人的动静，稍有响动就抬头','抬头望了一眼，又忍不住踮起脚尖','听见一点响动就转过头去，眉梢先抬了起来','走了几步又回头看，脚尖还朝着原来的方向'],
+ curious:['被眼前的细节吸引，先仔细观察','目光在同一处停了两回，这次又凑近了些','略偏了偏头，换了个角度又看了一眼','指尖在半空描了个小小的圈，视线跟着绕了一周'],
+ hurt:['收住原本的动作，留意对方有没有耐心等候','本已向前伸了手，又慢慢收了回来','抿了抿嘴，低头抚平了衣角的一道褶子','在原地站了一会儿，把脸转开了半边'],
  masked:['用动作藏好情绪，神态与停顿之间留一点反差','把袖口捋得平平整整，手放下了，指尖还在重复那两下','照常点头，等身旁安静下来，才慢慢吐出一口气','应了一声，声音很稳，手指却把衣角拧出了一道褶'],
  guilt:['试图补救，别擅自说出缘由','先把自己的那一份往前推了推，又多留出一个位置','伸手接下了最麻烦的那一件，没等谁来道谢就动了手','站到一旁，弯下腰，从头到尾又仔细检查了一遍'],
  strain:['动作急促，回应比平时短','把一句话说得又快又轻，到最后半个字声音忽然断了','刚迈出一步就停下来，双手用力握了握，又很快分开','接连抬了两回头，手在半空停了片刻，又收回身侧'],
@@ -251,14 +257,20 @@ function stageState(room,c){
  const last=p?.history?.at(-1);
  const [joy,stress,safe,alone,confidence,guilt]=p?.mind||[50,20,60,20,t[4],0];
  const masked=!!last?.masked&&room.time-last.l.time<=12;
- const burden=guilt>=17||stress>=43||safe<34||alone>=34||confidence<32||joy<33;
- let key=masked||burden&&t[8]<32?'masked':guilt>=17?'guilt':stress>=43?'strain':safe<34?'guard':alone>=34?'lonely':confidence<32?'doubt':joy<33?'low':
+ const [eager,curious,anger,fear,sad,hurt]=moodShift(p);
+ const burden=guilt>=17||stress>=43||safe<34||alone>=34||confidence<32||joy<33||hurt>=15||sad>=15||fear>=16||anger>=16;
+ let key=masked||burden&&t[8]<32?'masked':guilt>=17?'guilt':hurt>=15?'hurt':fear>=16||safe<34?'guard':
+  stress>=43||anger>=16?'strain':sad>=15||joy<33?'low':alone>=34?'lonely':confidence<32?'doubt':
+  curious>=14?'curious':eager>=14?'eager':
   joy>73&&t[0]>=55&&t[8]>40?'bright':confidence>74&&t[2]>=53?'bold':t[9]>71?'lead':t[11]>73?'firm':t[10]>70?'gentle':t[7]<28?'careful':
   t[8]<33||t[0]<30?'quiet':t[8]>74&&t[6]>=55||t[0]>77?'open':t[2]>73?'bold':t[2]<31?'careful':t[6]>65?'gentle':'calm';
  return {traits:t,key,masked,burden,confidence,growth:p?.growth?.at(-1)}
 }
 function stageMove(room,c,used){
- const {key}=stageState(room,c),moves=stageManners[key].slice(1);
+ const {key}=stageState(room,c);
+ const mix=key!=='masked'&&!silentRole(c)&&tideForStage(room,c);
+ if(mix&&!used?.has(mix.move)){used?.add(mix.move);return c.name+mix.move+'。'}
+ const moves=stageManners[key].slice(1).filter(line=>!silentRole(c)||!/说|应了|声音|开口/.test(line));
  let unique=moves.filter(m=>!used?.has(m));
  if(!unique.length){
   const {traits:t}=stageState(room,c);
@@ -284,6 +296,9 @@ function stageLine(room,c,other,topic='',used,first=false){
  const close=other&&stageBond(room,c,other);
  const caution=close?.cool||t[7]<27;
  const say={
+  eager:['“快到了吧？”','“我想再等一会儿。”'],
+  curious:['“等等，刚才那一下，能再来一遍吗？”','“我想再看一眼。”'],
+  hurt:['“你肯听我把话说完吗？”','“我还没说完。”'],
   masked:['“刚才说到哪儿了？接着说吧。”','“风有点大。你再说一遍。”'],
   guilt:['“这一步，让我再来一次吧。”','“还有什么可以补上的？我来。”'],
   strain:['“慢一点。先让我缓口气。”','“一件一件来，行吗？”'],
@@ -302,7 +317,7 @@ function stageLine(room,c,other,topic='',used,first=false){
   calm:['“好，先把眼前的事做完。”','“说下去，我听着。”']
  };
  const tone=caution?'careful':key==='calm'&&confidence>65?'bold':key;
- const shy=['masked','quiet','guard','doubt','careful','low','strain'].includes(tone);
+ const shy=['masked','quiet','guard','doubt','careful','low','strain','hurt'].includes(tone);
  const options=[
   [/一把伞|同一把伞|共伞/,['“这把伞……你先用？”','“往这边站站，别淋湿了。”','“你先走，我等一等。”','“我来撑，你看着脚下。”']],
   [/重逢|久别|再见面|多年未见/,['“好久不见。路上还顺利吗？”','“真的是你！我还怕认错了人。”','“嗯。好久不见。”','“要不要找个地方坐坐？”']],
@@ -312,7 +327,7 @@ function stageLine(room,c,other,topic='',used,first=false){
   [/庆祝|庆典|节日|生日|聚会/,['“人都到齐了吗？”','“来吧，今天一起热闹一下！”','“等一等，我也来。”','“好啊，算我一个！”']],
   [/告白|表白|喜欢你/,['“我有句话想和你单独说。”','“能借我几分钟吗？”','“我听着，你慢慢说。”','“好，去那边说吧。”']]
  ].find(([re])=>re.test(topic))?.[1];
- const line=options?.[(first?0:2)+(shy?0:1)];
+ const line=options?.[(first?0:2)+(shy?0:1)]||(!caution&&key!=='masked'&&tideForStage(room,c)?.words);
  const unused=say[tone].filter(x=>!used?.has(x));
  const words=line&&!used?.has(line)?line:unused.length?pick(unused):'';
  if(!words)return '';
@@ -327,7 +342,7 @@ function stageEnding(room,a,b){
  const pair=stageBond(room,x,y);
  if(pair.cool||stageBond(room,y,x).cool)return n+'朝'+m+'点了一下头。两人谁也没有追上去，脚步声一前一后，渐渐分开了。';
  if(p.key==='masked')return y.name+'走出几步，停下来。'+x.name+'低头整理着衣摆，再抬起脸时，旁边的人还在原地。';
- if(['strain','guard','doubt','low'].includes(p.key))return y.name+'往前走了半步，又把脚收了回来。过了好一会儿，'+x.name+'才伸手向前指了指。';
+ if(['strain','guard','doubt','low','hurt'].includes(p.key))return y.name+'往前走了半步，又把脚收了回来。过了好一会儿，'+x.name+'才伸手向前指了指。';
  if(p.key==='guilt')return x.name+'弯下腰去。'+y.name+'起初站在一边看着，末了，也把袖口挽了起来。';
  if(p.key==='lonely')return y.name+'在前面停了一下。'+x.name+'小跑几步跟上，两个人并排走出了好一段路。';
  if(['bold','lead','firm'].includes(other.key))return m+'当先迈出一步，回过头朝'+n+'招了招手。脚步声从一串变成了两串。';
@@ -340,6 +355,9 @@ function stageEnding(room,a,b){
 function stageReflection(room,c){
  const {key,traits}=stageState(room,c),n=c.name;
  const lines={
+  eager:[n+'把接下来要做的事又想了一遍，连最后一个小细节也不肯落下。'],
+  curious:['只多看一眼。'+n+'这样想着，脚下却又挪近了半步。'],
+  hurt:[n+'想了好一会儿。心里最在意的那句话，原来一直没能让人听见。'],
   masked:['已经把话说得够轻快了吧？'+n+'直到这时才松开掌心。',n+'在心里默数了三下，才敢把脸转回去。'],
   guilt:['要是当时肯早一点开口呢？这个念头又绕了回来。',n+'把那几句解释咽了回去。这一次，得先做点什么。'],
   strain:['细碎的响动一下子全涌了过来。'+n+'闭了闭眼，只想把最要紧的一件事先理清。',n+'把呼吸放得很慢，数到第四下，才终于听清身旁的声音。'],

@@ -1,0 +1,27 @@
+.temperConfig{container-type:inline-size;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.temperConfig summary{line-height:1.65}
+.temperConfig[open] summary{margin-bottom:10px}
+.temperConfig .personaButtons{gap:8px;justify-content:space-between}
+.temperConfig .personaButtons .link{font-size:14px}
+.temperConfig .personaSliders{gap:16px 22px}
+.temperConfig .personaSection+.personaSection{margin-top:3px}
+.temperItem,.temperLabel{min-width:0}
+.temperItem>div{display:flex;align-items:center;gap:8px}
+.temperItem small{font-size:12px;line-height:1.65;color:var(--muted);display:block;margin-top:4px}
+.temperLabel{display:block;flex:1;line-height:1.6}
+.temperConfig .traitTitle{font-size:14px}
+.temperConfig .traitTitle span{font-size:14px;color:var(--lilac);font-variant-numeric:tabular-nums}
+.temperLabel input:disabled{opacity:.71}
+.temperPin{width:34px;min-height:36px;flex:none;border-radius:8px;border:1px solid var(--line);color:#b8b7d0}
+.temperPin:hover{background:#ad9bff1c;color:white}
+.temperPin[aria-pressed=true]{color:var(--gold);background:#eeb36614;border-color:#f3c6815e}
+.temperRead .temperItem>div>svg{color:var(--gold)}
+.temperRead .personaSection:first-of-type{padding-top:2px}
+.temperRead .temperItem small{margin-top:5px}
+@container(max-width:470px){
+ .temperConfig .personaSliders{grid-template-columns:1fr;row-gap:13px}
+ .temperItem>div{gap:13px}
+ .temperItem small{font-size:13px}
+ .temperPin{min-height:40px;width:40px}
+ .temperConfig .personaKey{display:block;margin-left:0}
+}

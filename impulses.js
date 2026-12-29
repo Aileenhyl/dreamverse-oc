@@ -45,32 +45,46 @@ function seekRepair(p,b){
  const latest=p.history.slice(-12).reverse().find(e=>e.l.a===e.id&&e.l.b===b&&['missed','mended','apology','snap'].includes(e.l.impulse||e.code));
  return latest&&['missed','snap'].includes(latest.l.impulse||latest.code)
 }
+// A shift from the actor's own resting level biases a choice. Moving back
+// to that level leaves the original personality and relationship rules intact.
+function moodShift(p){
+ if(p?.mind?.length!==18)return Array(12).fill(0);
+ const base=defaultMind(p.traits);
+ return p.mind.slice(6).map((n,i)=>maxMin(n-base[i+6],-40,40))
+}
 function impulseScene(r,a,b,prev,p,f){
+ // These particular scenes all require both parties to speak.
+ if(silentRole(a)||silentRole(b))return;
+ const [,curious,anger,fear,sad,hurt,belong,,control,hope,speak,drive]=moodShift(p);
+ const limits=[a.locks,a.intentLimit].filter(Boolean).join('，');
  const [joy,stress,safe,lonely,confidence,guilt]=p.mind,t=p.traits;
  const types=[];
  const include=(k,weight)=>{if(!prev.slice(0,9).some(e=>e.impulse===k&&e.a===a.id))types.push({k,weight})};
- if(guilt>=17&&seekRepair(p,b.id))include('apology',9);
- if(stress>=43){
-  if(stress>=63&&t[5]<52&&t[2]>42&&!/不发火|不发脾气|不大声|不吼|从不提高|永远温柔/.test(a.locks||''))include('snap',5);
-  include('pause',4)
+ const canFight=tideChoices(r,a,b,p,f,include,limits);
+ if(guilt>=17&&!/不道歉|不认错|不主动/.test(limits)&&seekRepair(p,b.id))include('apology',9);
+ if(stress>=43||anger>=18||sad>=17||hurt>=18){
+  if(canFight&&stress+anger*.45>=63&&t[5]<52&&t[2]>42&&!/不发火|不发脾气|不大声|不吼|从不提高|永远温柔|不提高|不生气/.test(limits))include('snap',5);
+  include('pause',speak<0?5:3)
  }
- if(lonely>=30&&f.trust>=40&&f.hate<=35)include('company',4);
- if(safe<36&&f.trust<60)include('guarded',4);
- if(confidence>=65&&joy>50&&t[9]>=42)include('lead',2);
+ if((lonely>=30||belong<=-10&&speak>=0)&&f.trust>=40&&f.hate<=35&&!/独来独往|不主动|不与.*同行/.test(limits))include('company',2+(p.temper?.[7]??50)/25);
+ if((safe<36||fear>=17||control<=-14)&&f.trust<60)include('guarded',curious>=10?5:3);
+ if(confidence>=65&&joy>50&&t[9]>=42&&!/不主动|不带头/.test(limits))include('lead',maxMin(2+(hope+drive)/18,1,4));
  const cue=seenStrain(r,a.id,b.id);
- if(cue&&f.hate<35&&(t[10]+t[6]>109||f.like>64))include('notice',5);
- if(!types.length||Math.random()>Math.min(.84,.22+Math.max(...types.map(x=>x.weight))*.072))return;
+ if(cue&&f.hate<35&&((p.temper?.[6]??t[10])+t[6]>109||f.like>64))include('notice',5);
+ if(!types.length||Math.random()>Math.min(.88,({light:.06,normal:.22,deep:.32})[heartMode(r)]+Math.max(...types.map(x=>x.weight))*.072))return;
  const {k}=weighted(types,x=>x.weight);
  let pool=impulseStories[k].filter(item=>!prev.some(e=>e.title===item[0]));
  if(k==='notice'&&cue!=='沉默')pool=pool.slice(0,1).filter(item=>item[0]==='想坐一会儿吗');
  if(!pool.length)return;
  const [title,start,warm,cold]=pick(pool);
- const tag=({apology:'bond',company:'bond',pause:'calm',lead:'calm',guarded:'mystery',snap:'conflict',notice:'care'})[k];
+ const tag=({apology:'bond',company:'bond',pause:'calm',lead:'calm',guarded:'mystery',snap:'conflict',notice:'care'})[k]||tideTags[k];
  return {title,start,warm,cold,tag,impulse:k}
 }
 function mindWillingness(p){
  const [joy,stress,safe,lonely,confidence]=p.mind;
- return maxMin(1+(joy-55)/160-(stress-18)/115+(safe-55)/225+(lonely-20)/82+(confidence-50)/225,.35,2.2)
+ const [eager,,,,sad,,,,,hope,speak,drive]=moodShift(p);
+ const readiness=maxMin((drive+speak)/170+(eager+hope-sad)/310,-.28,.28);
+ return maxMin(1+readiness+(joy-55)/160-(stress-18)/115+(safe-55)/225+(lonely-20)/82+(confidence-50)/225,.35,2.2)
 }
 function mindResponse(p,tag){
  const [joy,stress,safe,lonely,confidence]=p.mind,t=p.traits;
@@ -78,5 +92,12 @@ function mindResponse(p,tag){
  if(tag==='risk')n+=(confidence-50)/4;
  if(tag==='conflict')n+=(50-t[11])/4+(t[5]-50)/5-(t[9]-50)/7;
  if(tag==='care'||tag==='bond')n+=(t[6]-50)/6+(lonely-20)/8;
- return maxMin(n,-24,17)
+ const [eager,curious,anger,fear,,hurt,belong,understood,control,hope,speak,drive]=moodShift(p);
+ let bias=0;
+ if(tag==='risk')bias=(control+drive)/11-fear/5;
+ if(tag==='mystery')bias=curious/5+(drive-fear)/12;
+ if(tag==='conflict')bias=(understood+speak)/12-(anger+hurt)/6;
+ if(tag==='care'||tag==='bond')bias=(belong+understood+speak-hurt)/13;
+ if(tag==='calm')bias=(hope+eager)/15;
+ return maxMin(n+maxMin(bias,-7,7),-24,17)
 }

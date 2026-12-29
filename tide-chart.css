@@ -1,0 +1,90 @@
+/* Chart controls share the notebook's compact palette and type scale. */
+.tideChart{min-width:0;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.tideChart h4{margin:0;font-size:16px;line-height:1.6}
+.tideHeading,.tideAxes,.tideSet,.tideLimits,.tideLegend,.tideWalk,.tideShift,.tideChart h3,.tideChartSummary h4{display:flex;align-items:center;gap:9px}
+.tideHeading,.tideLimits,.tideSet{justify-content:space-between}
+.tideChart h3{font-size:17px}
+.tideChart small,.tideHint,.tideDates,.tideLimits{color:var(--muted);font-size:13px}
+.tideSpans{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 9px;padding:4px;border-radius:11px;background:#0d0d22b5}
+.tideSpans button{font-size:14px;border-radius:8px;min-height:35px;color:#ccc9e6}
+.tideSpans button:hover,.tideWalk .iconbtn:hover{background-color:#bdabff17;color:white}
+.tideSpans button[aria-pressed=true]{color:#eee9ff;background:#37305b;box-shadow:inset 0 0 0 1px #c5a9ff2b}
+.tideDates{margin-bottom:12px;line-height:1.7}
+.tideCustom{padding:13px;margin:12px 0;background-color:#14142b;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tideYmd{display:grid;grid-template-columns:auto 1.36fr 1fr 1fr;gap:7px;align-items:center;font-size:14px;color:#d1ccea}
+.tideYmd label{display:flex;align-items:center;gap:5px;min-width:0}
+.tideYmd .textin{font-size:15px;padding:6px 4px;text-align:center;color:var(--light);background-color:#22213c;appearance:textfield;border-color:#aba7da54;border-radius:7px;margin:0}
+.tideYmd input::-webkit-inner-spin-button,.tideYmd input::-webkit-outer-spin-button{appearance:none;margin:0}
+.tideSet{grid-column:1/-1}
+.tideSet .btn{font-size:14px;padding:7px 12px;flex:none}
+.tideAxes{gap:15px}
+.tideAxes label{min-width:0;flex:1;display:flex;align-items:center;gap:9px}
+.tideAxes label>span{font-size:14px;color:#d9d3f7;display:inline-flex;align-items:center;gap:7px;flex:none}
+.tideAxes label>span:before,.tideLegend span:before{content:"";display:inline-block;flex:none;height:3px;width:15px;background:var(--t-ink);border-radius:4px}
+.tideChart select{min-width:0;width:100%;margin:0;padding:8px 30px 8px 11px;font-size:15px;text-overflow:ellipsis}
+.tideFrame{margin:15px 0 10px;padding:23px 22px 8px 47px;background:linear-gradient(160deg,#12112a,#12132699);border:1px solid #b6a8ed1e;border-radius:13px}
+.tidePlot{position:relative;height:174px}
+.tidePlot svg{position:absolute;inset:0;display:block;pointer-events:none}
+.tideLine,.tideRecovery{stroke:currentColor;stroke-width:2.2;vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tideRecovery{stroke-dasharray:4 5;opacity:.77;stroke-width:1.8}
+.tideFill{fill:currentColor;opacity:.066}
+.tideGrid,.tideV{position:absolute;inset-inline:0;height:1px;background:#b3b3e61f}
+.tideGrid span{position:absolute;right:calc(100% + 10px);top:0;transform:translateY(-50%);color:#b6b6d6;font-size:12px;white-space:nowrap}
+.tideV{top:0;bottom:0;background:none;border-left:1px dashed var(--t-ink);height:100%;opacity:.45}
+.tideDot,.tideNow{position:absolute;translate:-50% -50%;color:var(--t-ink);border-radius:50%;width:26px;height:26px}
+.tideDot:before,.tideNow:before{content:"";border-radius:50%;width:7px;height:7px;background:#191830;border:2px solid currentColor;box-sizing:border-box}
+.tideDot:hover:before,.tideDot[aria-pressed=true]:before{background:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 20%,transparent),0 0 10px color-mix(in srgb,currentColor 26%,transparent);width:10px;height:10px}
+.tideDot[aria-pressed=true]{z-index:1}
+.tideDot:focus-visible{outline:1px solid var(--t-ink);outline-offset:0}
+.tideNow{left:100%;display:grid;place-items:center;pointer-events:none}
+.tideNow:before{border-radius:1px;transform:rotate(45deg)}
+.tideLimits{margin-top:15px;gap:4px;align-items:flex-start;line-height:1.5}
+.tideLimits span:last-child{text-align:right}
+.tideLimits span:nth-child(2){text-align:center}
+.tideLegend,.tideShift{flex-wrap:wrap;column-gap:16px;row-gap:6px}
+.tideLegend span,.tideShift span{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--t-ink)}
+.tideLegend small:last-child{margin-left:auto}
+.tideHint{margin:6px 0 14px}
+.tideWalk .iconbtn{flex:none;height:37px;width:37px;background:#bfa9ff0a;border:1px solid var(--line);border-radius:10px}
+.tideWalk .iconbtn:disabled{opacity:.3}
+.tideMoment article{margin:12px 0;padding:15px 18px;border-radius:13px;background-color:#b8a7f80a;border:1px solid var(--line)}
+.tideMoment h4{color:var(--light)}
+.tideMoment .link{font-size:14px;flex:none}
+.tideMoment p,.tideChartSummary p,.tideBlank p{font-size:15px;white-space:pre-wrap;line-height:1.85;margin:8px 0 0;color:#e0dff3}
+.tideMoment blockquote{font-size:15px;line-height:1.8;border-left:2px solid #d6b8f981;padding:5px 13px;margin:9px 0 0;color:#e3d5f5;white-space:pre-wrap}
+.tideShift{margin:4px 0}
+.tideChartSummary{padding:8px 0 0}
+.tideChartSummary h4{color:var(--gold);font-size:16px;font-weight:500}
+.tideBlank{text-align:center;padding:28px 14px;margin-block:16px;border-radius:13px;border:1px solid var(--line)}
+.tideBlank svg{color:var(--lilac);margin-bottom:9px}
+.tideBlank p{color:var(--muted);font-size:14px}
+@media(max-width:790px){
+ .tideCustom{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:580px){
+ .tideAxes{gap:9px}
+ .tideAxes label{flex-direction:column;align-items:stretch;gap:4px}
+ .tideChart select{font-size:15px}
+ .tidePlot{height:142px}
+ .tideFrame{padding:20px 14px 9px 41px}
+ .tideLegend small:last-child{margin-left:0;flex-basis:100%}
+ .tideLimits,.tideGrid span{font-size:12px}
+ .tideLimits span:nth-child(2):empty{display:none}
+ .tideLimits span{max-width:48%}
+ .tideSpans{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .tideMoment article,.tideCustom{padding:12px}
+ .tideWalk{gap:6px}
+ .tideWalk .iconbtn{width:33px;height:35px}
+ .tideYmd{gap:5px}
+ .tideSet .btn{padding:7px 10px}
+ .tideMoment .link svg,.tideSet svg{display:none}
+ .tideLegend,.tideShift{column-gap:10px}
+}
+@media(max-width:370px){
+ .tideCustom{padding:9px 7px}
+ .tideYmd label{gap:3px}
+ .tideYmd input.textin{padding:6px 2px;font-size:14px}
+ .tideMoment article{padding:10px}
+ .tideMoment .link{font-size:13px}
+}
+

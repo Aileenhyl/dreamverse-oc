@@ -1,0 +1,36 @@
+.tideSettings{margin:18px 0 24px;border:1px solid var(--line);border-radius:15px;background:rgba(126,110,194,.055);padding:0 17px;font-size:15px}
+.tideSettings summary{padding:14px 0;font-size:16px;font-weight:600;cursor:pointer}
+.tideSettings summary span{float:right;color:#cbbeff;font-size:14px;font-weight:400}
+.tideChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:2px 0 15px}
+.tideChoices label,.tideOption{display:flex;align-items:flex-start;gap:9px;line-height:1.55;cursor:pointer}
+.tideChoices label{border:1px solid var(--line);padding:13px;border-radius:12px;background:#0f10233d}
+.tideChoices label:has(input:checked){background:#8370cd24;border-color:#ad9bfa99;color:#e2dcff}
+.tideSettings small{display:block;color:#b4b2ce;line-height:1.5;font-size:13px;margin:4px 0 0}
+.tideSettings input[type=radio],.tideSettings input[type=checkbox]{margin:3px 0 0;flex:0 0 auto;width:17px;height:17px;accent-color:#a999ee}
+.tideOption{padding:12px 1px;border-top:1px solid var(--line)}
+.tideOption:last-child{padding-bottom:17px}
+.tideMix,.tideMix>div{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.tideMix{margin:0 0 13px;justify-content:space-between}
+.tideMix>div{flex:1 1 auto;min-width:0}
+.tideMix details{max-width:100%;background:#9381e81a;border:1px solid #a893ee40;border-radius:12px;color:#d8caff}
+.tideMix details[open]{width:100%}
+.tideMix summary{cursor:pointer;font-size:14px;line-height:1.55;padding:6px 11px;letter-spacing:.02em}
+.tideMix summary::marker{font-size:11px}
+.tideMix details p{font-size:14px;line-height:1.7;color:#e1dff2;margin:0;padding:1px 13px 11px}
+.tideMix small{display:block;color:#bdb6de;font-size:13px;margin-top:4px}
+.tideMix .link{font-size:14px;flex:none;color:#f3b2be}
+.notebook .memfilters.tideNav .toggles .option{padding:8px 12px}
+@media(max-width:720px){
+ .notebook .memfilters.tideNav{gap:9px;flex-direction:column;align-items:stretch}
+ .notebook .memfilters.tideNav .toggles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+ .notebook .memfilters.tideNav .toggles .option{padding:9px 0;min-width:0;white-space:nowrap;font-size:clamp(13px,3.5vw,14px)}
+ .notebook .memfilters.tideNav select{min-width:0;max-width:100%;width:100%;flex:none}
+ .tideChoices{grid-template-columns:1fr;gap:7px}
+ .tideChoices label{padding:10px 12px}
+ .tideChoices small{margin-top:1px}
+ .tideSettings{padding:0 12px}
+}
+.notebook .membanner{box-shadow:inset 0 0 0 200px #10112a33}
+.notebook .membanner>.link{padding:6px 11px;background:#15142bd9;color:#e1d9ff;border-radius:9px;border:1px solid #d9caf744}
+.notebook .membanner>.link:hover{background:#373054}
+.notebook .membanner p{color:#f1efff;text-shadow:0 1px 4px #0b0926,0 1px 2px #0b0926}

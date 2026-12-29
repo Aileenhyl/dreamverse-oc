@@ -1,0 +1,63 @@
+/* Journal and the pair's compact, directional summary. */
+.hurtPanel,.hurtPair{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.hurtPanel summary,.hurtPanel details[open] summary{margin-bottom:0}
+.hurtHeading,.hurtHeading small,.hurtCard>summary,.hurtMeter,.hurtPair>h4,.hurtPair>div{display:flex;align-items:center;gap:10px}
+.hurtHeading{justify-content:space-between;flex-wrap:wrap;margin:19px 0 3px}
+.hurtHeading h3{font-size:17px}
+.hurtHeading small{color:var(--muted);font-size:12px;gap:4px}
+.hurtPanel>p,.hurtEmpty p{color:#c0bfd5}
+.hurtEmpty{padding:28px 20px 34px;text-align:center;background:radial-gradient(ellipse at 50% 15%,#b996fa12,transparent 66%);border-radius:16px}
+.hurtEmpty>svg{color:#d4baf8}
+.hurtEmpty h3{margin:8px 0 4px;font:21px var(--serif)}
+.hurtEmpty p{max-width:26em;margin:auto}
+.hurtCard{--hue:#ec9fb7;border-radius:15px;border:1px solid #fdb2cb32;background:radial-gradient(ellipse at top left,#9a46981a,transparent 65%),#1b1a34;margin-top:12px}
+.hurtCard.healing{--hue:#f3c598;border-color:#f6c8a637}
+.hurtCard.settled{--hue:#92dece;border-color:#91e8e531;background:#7ceadd06}
+.hurtCard>summary{list-style:none;padding:14px 17px;border-radius:14px}
+.hurtCard>summary:hover{background:#ffffff08}
+.hurtCard>summary::-webkit-details-marker{display:none}
+.hurtMark{display:grid;place-items:center;border:1px solid #fbe3ff29;background:#fff1f40a;width:36px;height:36px;border-radius:50%;color:var(--hue);flex:none}
+.hurtTitle{display:grid;min-width:0;gap:1px;flex:1}
+.hurtTitle b{font-size:16px;color:#faf4ff}
+.hurtTitle small{color:#bfbcda;font-size:13px}
+.hurtBadge{border-radius:7px;background:#fff3fb0d;padding:2px 8px;color:var(--hue);font-size:13px}
+.hurtCard>summary>svg{flex:none;color:#c7c1e1}
+.hurtCard[open]>summary>svg{transform:rotate(180deg)}
+.hurtInside{padding:0 18px 10px;color:#dfdbf1}
+.hurtWhen{padding:11px 0 1px;border-top:1px solid var(--line);color:#c5bfdc}
+.hurtMeter{margin:12px 0}
+.hurtMeter b{font-weight:500;color:var(--hue);font-variant-numeric:tabular-nums}
+.hurtTrack{height:5px;flex:1;background:#d8cbfa1a;border-radius:5px}
+.hurtTrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c49af2,var(--hue))}
+.hurtInside dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:13px 0}
+.hurtInside dt{color:var(--lilac)}
+.hurtInside dd{margin:0}
+.hurtInside .link{display:flex;align-items:center;margin-top:6px;gap:5px;font-size:14px}
+.hurtLatest{color:var(--hue);font-size:13px}
+.hurtHistory,.hurtHistory details{margin-top:10px}
+.hurtHistory summary,.hurtPast>summary{padding:10px 0 3px;font-size:14px}
+.hurtHistory ol{list-style:none;padding:0;margin-top:6px}
+.hurtHistory li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-size:13px;padding:4px 0}
+.hurtHistory b,.hurtHistory time{font-variant-numeric:tabular-nums;font-weight:400}
+.hurtHistory time{color:var(--muted)}
+.hurtHistory .mend b{color:#8cdacf}
+.hurtHistory .ache b{color:#efabc2}
+.hurtPair{margin:14px 0 12px;padding:12px 16px;background:#caa3ff08;border:1px solid var(--line);border-radius:14px}
+.hurtPair>h4{gap:6px;color:#e9caed;font-size:15px}
+.hurtPair>div{padding:5px 0 2px;flex-wrap:wrap;gap:3px 10px}
+.hurtPair>div b{font-size:14px;font-weight:500}
+.hurtPair>div span{flex:1;color:#d9d2ed}
+.hurtPair small{font-size:13px;color:var(--gold)}
+.hurtPair .link{font-size:14px}
+@media(max-width:580px){
+ .hurtInside{padding:0 13px 9px}
+ .hurtCard>summary{padding:12px;gap:7px}
+ .hurtMark{display:none}
+ .hurtTitle b{font-size:15px}
+ .hurtInside dl{gap:6px 9px}
+ .hurtHistory li{grid-template-columns:1fr auto}
+ .hurtHistory time{grid-column:1/-1;font-size:12px}
+ .hurtPair>div b{width:100%}
+ .hurtPair>div+div{border-top:1px solid var(--line);margin-top:5px}
+ .hurtPair{padding:10px 12px}
+}

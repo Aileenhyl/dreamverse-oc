@@ -24,7 +24,7 @@ function weighted(arr,score){
 }
 function buildSetup(r){
  let venue=r?.venue||Object.keys(venues).find(k=>venues[k].theme===w.theme)||'own';
- return {id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
+ return {...heartOptions(r),id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
 }
 function resetSpaceView(){spaceSetup=null;eventLimit=8;selectedDay='all';speed=1;footView='';resetFootFilters()}
 function makePerson(id,time){return {id,energy:85,mood:'平静',last:time-4}}
@@ -35,6 +35,7 @@ function startRoom(form){
   (w.spaces||(w.spaces=[])).unshift(r)
  }
  if(r.name!==form.name)delete r.sceneName;
+ applyHeartOptions(r,form);
  Object.assign(r,{name:form.name,cast:[...form.cast],venue:form.venue,weather:form.weather,style:form.style,bondPace:form.bondPace||"自然"});
  for(let id of r.cast)if(!getPerson(r,id))r.people.push(makePerson(id,r.time));
  w.spaceId=r.id;
@@ -109,7 +110,7 @@ function stepRoom(r,manual=null,group=null){
  });
  const tag=manual?.tag||scenario.tag;
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
- let chance=maxMin((base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
+ let chance=maxMin(tideChance(r,a.id,b.id,tag)+(base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
  const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?(r.sceneName||r.name):pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);
@@ -151,7 +152,7 @@ function stepRoom(r,manual=null,group=null){
  pa.mood=mood[tagList.indexOf(tag)];pb.mood=warm?pick(['愉快','安心','好奇']):pick(['疑惑','失落','戒备']);
  pa.energy=maxMin(pa.energy-(tag==='risk'?16:9));pb.energy=maxMin(pb.energy-7);
  const l={id:uid(),time:r.time,title,summary,body:summary+'\n\n'+ending,tag,weather:r.weather,a:a.id,b:b.id,na:a.name,nb:b.name,delta,trust,manual:!!manual,place:r.name,outcome:warm?'warm':'cold',moodA:pa.mood,moodB:pb.mood};
- if(scenario.impulse){l.impulse=scenario.impulse;l.fact=endMark(summary)}
+ if(scenario.impulse){l.impulse=scenario.impulse;l.fact=endMark(summary);if(tideTags[l.impulse]){l.sealed=true;l.fact=l.body}}
  if(scenario.motive){l.motive=scenario.motive;l.fact=sub(warm?scenario.warmFact:scenario.coldFact)}
  if(manual?.visibility==='all')l.crowd=members.join(',');
  if(manual?.spill&&manual.visibility==='spill'){l.spill=manual.spill;if(manual.hearer)l.ear=manual.hearer;}
@@ -193,6 +194,7 @@ function roomConfig(){
  ${field('空间名称','name',f,'填写房间或地点名称',0,36,'data-input="roomName"')}
  <label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
  <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
+ ${heartSetupField(f)}
  <div class="formbar"><h3>参与角色 <span class="count">${f.cast.length}</span></h3>
  <div class="row">${available.length>=2?btn(available.length===f.cast.length?'清空':'全选','allRoom','','link'):''}${btn('创建角色','editChar','plus','link')}</div></div>
  ${available.length?`<div class="roomactors">${available.map(c=>`<button class="member ${f.cast.includes(c.id)?'chosen':''}" data-act="roomActor" data-id="${c.id}" aria-pressed="${f.cast.includes(c.id)}">${ava(c)}<div><b>${esc(c.name)}</b><span>${esc(c.role||'角色')}</span></div>${f.cast.includes(c.id)?I('check',16):''}</button>`).join('')}</div>`:''}
@@ -212,7 +214,7 @@ function spacePage(){
  let p=psyche(r,c.id),mind=mindOf(r,c.id);
  const expr=currentExpression(r,p),desc=isAuthor()?mind.known.size+' 件往事 · '+p.history.length+' 则心声':'查看公开互动';
  return `<button class="rosterperson" data-act="participant" data-id="${c.id}">${ava(c)}<div><b>${esc(c.name)}</b><span>${desc}</span></div><em>${esc(expr)}</em></button>`
- }).join('')}<p class="sub">${isAuthor()?'点头像读心声、日记和成长记录。':'这里只看得见角色的言行。'}离开空间或运行 24 小时后自动暂停。</p></div></div>`
+ }).join('')}<p class="sub">${isAuthor()?'点头像查看心境、心结和情绪回顾。':'这里只看得见角色的言行。'}离开空间或运行 24 小时后自动暂停。</p></div></div>`
 }
 actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.id&&f.name===suggestedName(venues[f.venue].name)||!f.name)f.name=k==='own'?'':suggestedName(venues[k].name);f.venue=k;render()};
 inputs.roomName=el=>spaceSetup.name=el.value;

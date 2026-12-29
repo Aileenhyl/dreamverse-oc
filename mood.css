@@ -1,0 +1,150 @@
+.moodScale [hidden]{display:none!important}
+.moodScale{min-width:0}
+.moodTabs,.moodTime,.moodCast{display:flex;align-items:center;gap:4px}
+.moodTabs{margin:0 0 13px;padding:4px;border-radius:11px;background:#0d0d22b5}
+.moodTabs button,.moodTime button,.moodCast button{padding:7px 9px;color:#bdbad7;line-height:1.6;border-radius:8px;font-size:14px;white-space:nowrap}
+.moodTabs button{flex:1}
+.moodTabs button[aria-pressed=true],.moodTime button[aria-pressed=true],.moodCast button[aria-pressed=true]{color:#ede9ff;background:#37305b;box-shadow:inset 0 0 0 1px #c5a9ff2b}
+.moodTabs button:hover,.moodTime button:hover,.moodCast button:hover{background:#ffffff12;color:white}
+.moodGroup h4{display:none;margin:13px 0;font-weight:500;font-size:14px;color:var(--lilac)}
+.moodScale[data-tab="3"] h4{display:block}
+.moodScale[data-tab="3"] .moodGroup+.moodGroup{margin-top:15px;border-top:1px solid var(--line)}
+button.mindCell{display:block;text-align:left;min-width:0;width:100%;border-radius:5px;line-height:1.5;font-size:14px}
+.mindCell:hover,.mindCell[aria-expanded=true]{box-shadow:0 0 0 5px #c5acff0d;background:#c5acff0d}
+.mindCell[aria-expanded=true] span{color:var(--tone)}
+.moodScale .mindCell small{font-size:13px;line-height:1.4;font-weight:500;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,transparent);border-radius:4px;padding:0 4px}
+.moodScale .mindCell b{font-variant-numeric:tabular-nums}
+.moodTip,.moodInspect>div,.moodSkyline,.moodIntro,.moodTimeline,.moodTitle,.moodThought h3{display:flex;align-items:center}
+.moodTip{color:var(--muted);font-size:13px;margin-top:17px;gap:6px}
+.moodInspect{margin-top:17px;background:#0d0f258c;padding:14px 16px;border:1px solid #b698ff27;border-radius:12px;font-size:14px}
+.moodInspect>div{justify-content:space-between}
+.moodInspect p{margin:6px 0;line-height:1.75;color:#ddd9ee}
+.moodInspect h5{font-size:13px;color:var(--muted);margin:12px 0 4px;font-weight:400}
+.moodInspect ul{margin:0;padding:0;list-style:none}
+.moodInspect li{display:flex;align-items:baseline;gap:10px;padding:3px 0}
+.moodInspect li time,.moodInspect small{font-size:13px;color:var(--muted)}
+.moodInspect li b{margin-left:auto;font-weight:500}
+.moodScale:has(.mindCell[aria-expanded=true]) .moodTip{display:none}
+.footMind .moodScale .mindScale{grid-template-columns:repeat(2,minmax(0,1fr))}
+.footMind .moodTabs button{padding:7px 3px}
+.footMind .moodScale{container-type:inline-size;margin-top:10px}
+@container(max-width:365px){
+ .moodScale .mindCell>div:first-child{gap:4px}
+ .moodTabs button{padding:7px 2px}
+ .moodScale .mindScale{column-gap:14px}
+}
+.moodShow{background:radial-gradient(ellipse at top,#23204390,transparent 68%),#0d0e1f}
+.moodShow .wrap{width:min(1100px,90%)}
+.moodShow #head{background:transparent;border-bottom-color:#a7a4cd1a}
+.moodShow .top{height:74px}
+.moodShow .brand{font-size:23px}
+.moodShow .brand img{width:42px;height:42px}
+.moodShow .top .btn{font-size:14px;padding:9px 16px}
+.moodApp{padding:clamp(20px,3.1vh,38px) 0 28px}
+.moodIntro{gap:14px;margin-bottom:18px}
+.moodIntro h1{font-size:clamp(27px,2.6vw,36px);letter-spacing:2px}
+.moodIntro span{color:#cfbef9;font-size:13px;padding:3px 10px;border:1px solid #cba4ff38;background:#b9a4ff0b;border-radius:20px}
+.moodStory{border-radius:19px;background:linear-gradient(90deg,#16162e 0%,#16162ee8 25%,#19193594 58%,#17162c10 87%),url(art/observatory.webp) center 46%/cover;border:1px solid #c0aafb30;position:relative;isolation:isolate;overflow:hidden}
+.moodChapter{padding:25px 32px 22px;width:min(100%,635px)}
+.moodSkyline{font-size:14px;color:var(--gold);gap:10px;letter-spacing:.3px}
+.moodSkyline i{width:1px;height:12px;margin:0 3px;background:#ebdab85e}
+.moodChapter h2{font-size:25px;margin:10px 0 6px}
+.moodChapter p{line-height:1.88;color:#ebe8fe;text-shadow:0 1px 6px #11122c}
+.moodTimeline{margin-top:16px;gap:0}
+.moodTimeline button{font-size:15px;gap:8px;min-height:36px;color:#d3cde6}
+.moodTimeline button:hover,.moodTimeline button[aria-pressed=true]{color:#ffe5bd}
+.moodTimeline button i{width:9px;height:9px;transform:rotate(45deg);border:1px solid currentColor}
+.moodTimeline button[aria-pressed=true] i{background:var(--gold);box-shadow:0 0 12px #ffd59d87}
+.moodTimeline button+button:before{content:'';background:#b4abd269;display:block;width:40px;height:1px;margin:0 10px 0 15px}
+.moodDuo{margin-top:20px;display:grid;grid-template-columns:34fr 62fr;gap:20px;align-items:start}
+.moodVoice,.moodBoard{background:linear-gradient(125deg,#1e1e39,#17172d);border-radius:18px;border:1px solid var(--line);min-width:0}
+.moodVoice{overflow:hidden;align-self:stretch;display:flex;flex-direction:column}
+.moodCast{padding:12px;gap:9px}
+.moodCast button{flex:1;gap:10px;font-size:16px;padding:6px 12px}
+.moodCast button .avatar{width:32px;height:32px}
+.moodPic{position:relative;min-height:158px;flex:1;max-height:280px;isolation:isolate}
+.moodPic img,.moodPic:after{height:100%;width:100%;position:absolute;inset:0}
+.moodPic img{object-position:50% 20%;z-index:-2}
+.moodPic:after{content:'';z-index:-1;background:linear-gradient(90deg,#12122a80,transparent 60%),linear-gradient(0deg,#1c1b35,transparent 50%)}
+.moodPic>div{position:absolute;bottom:10px;left:24px;text-shadow:0 1px 6px #080815}
+.moodPic span{font-size:13px;color:#ffe8bd;letter-spacing:2px}
+.moodPic h2{font-size:24px}
+.moodThought{padding:13px 23px 20px}
+.moodThought h3{gap:8px;color:#d8cdf6;font-weight:500;font-size:15px}
+.moodThought h3 span{margin-left:auto;background:#bda3ff13;border-radius:6px;padding:3px 8px;font-size:14px}
+.moodThought blockquote{font:16px/1.8 var(--serif);margin:10px 0 0;color:#f6f1ff}
+.moodBoard{padding:24px 28px 20px;align-self:stretch}
+.moodTitle{justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.moodTitle h2{font-size:21px}
+.moodTime button{padding:5px 10px}
+.moodBoard .moodTabs{margin-bottom:20px}
+.moodBoard .moodTabs button{font-size:15px}
+.moodBoard .mindScale{row-gap:18px;column-gap:36px}
+.moodBoard .mindCell,.moodBoard .mindCell b{font-size:16px}
+.moodBoard .mindTrack{height:6px;margin-top:8px}
+.moodBoard .moodTip{margin-top:24px}
+.moodNote{color:#b6b4d1;font-size:14px;padding-top:13px;margin-top:14px;border-top:1px solid var(--line)}
+.moodFoot{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+@media(max-width:920px){
+ .moodShow .wrap{width:94%}
+ .moodBoard{padding:20px}
+ .moodBoard .mindScale{column-gap:18px}
+ .moodThought{padding:12px 17px 18px}
+ .moodCast button{padding:6px 4px;gap:6px}
+ .moodTime button{padding:5px 6px}
+ .moodPic img{object-position:50% 12%}
+}
+@media(max-width:760px){
+ .moodDuo{grid-template-columns:1fr;gap:14px;margin-top:14px}
+ .moodShow .wrap{width:92%}
+ .moodShow .top{height:61px}
+ .moodShow .brand{font-size:21px}
+ .moodShow .brand img{width:36px}
+ .moodShow .top .btn{padding:7px 11px;font-size:14px}
+ .moodApp{padding-top:14px}
+ .moodIntro{margin-bottom:12px}
+ .moodStory{background-position:68% center}
+ .moodChapter{background:#11102859;padding:17px 18px 12px}
+ .moodSkyline{font-size:13px;gap:6px;letter-spacing:0}
+ .moodSkyline svg{display:none}
+ .moodChapter h2{font-size:21px}
+ .moodChapter p{line-height:1.65}
+ .moodTimeline{margin-top:8px}
+ .moodVoice{display:grid;grid-template-columns:28% 1fr}
+ .moodCast{grid-column:1/-1;padding:8px;gap:6px}
+ .moodCast button .avatar{height:27px;width:27px}
+ .moodPic{min-height:125px}
+ .moodPic:after{background:linear-gradient(0deg,#161630a1,transparent 40%)}
+ .moodPic>div{bottom:6px;left:9px}
+ .moodPic span{font-size:12px}
+ .moodPic h2{display:none}
+ .moodThought{padding:10px 15px}
+ .moodThought blockquote{font-size:15px;line-height:1.65;margin-top:6px}
+ .moodTitle{margin-bottom:13px}
+ .moodTitle h2{font-size:18px}
+ .moodBoard .moodTabs{margin-bottom:16px}
+ .moodBoard .moodTabs button{font-size:14px;padding:7px 3px}
+ .moodBoard .mindCell,.moodBoard .mindCell b{font-size:15px}
+ .moodBoard .mindScale{row-gap:15px}
+ .moodBoard .moodTip{margin-top:18px}
+ .moodBoard{padding:16px}
+}
+@media(max-width:540px){
+ .moodTabs button{font-size:14px;padding:7px 2px}
+ .moodScale .mindCell>div:first-child{gap:4px}
+ .moodScale .mindCell small{font-size:12px;padding:0 3px}
+ .moodTime button{font-size:13px}
+ .moodTitle{gap:7px}
+ .moodTime{width:100%}
+ .moodTime button{flex:1}
+ .moodInspect li{flex-wrap:wrap;gap:3px 7px}
+}
+@media(max-width:375px){
+ .moodBoard .mindCell,.moodBoard .mindCell b{font-size:14px}
+ .moodBoard .mindScale{column-gap:11px}
+ .moodScale .mindCell>div:first-child{gap:3px}
+ .moodBoard .moodTabs button,.moodTabs button{font-size:13px}
+ .moodChapter{padding-left:13px;padding-right:13px}
+ .moodTimeline button+button:before{width:22px}
+ .moodSkyline{font-size:12px}
+}

@@ -67,7 +67,7 @@ function footPublicEntry(r,l){
 }
 function footAuthorEntry(r,l,first){
  const saved=w.stories.find(s=>s.id===l.storyId);
- const tag=l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  return `<article class="entry" id="evt-${esc(l.id)}">
@@ -139,7 +139,7 @@ function footProfile(r,id,cast){
  const pin=I('footPin',16)+esc(location);
  const here=name?`<button class="footHere" data-act="footLocate" data-id="${esc(target)}" title="在地图上定位" aria-label="在地图上定位${esc(name)}">${pin}${I('down',13)}</button>`:`<div class="footHere">${pin}</div>`;
  const mode=author&&r.map&&p.activity?`<div class="footDoing"><b>${esc(p.activity)}</b>${p.to&&!p.at&&p.eta>worldMinutes(r)?'<small>预计 '+esc(atMinute(p.eta))+' 到达</small>':''}${p.why?'<p>'+esc(p.why)+'</p>':''}</div>`:'';
- const inner=author?`<section class="footMind"><div class="footHead"><h3>当前心境</h3>${btn('心声与日记','participant','thought','link',id)}</div>${mindScale(psyche(r,id).mind)}</section>`:'';
+ const inner=author?`<section class="footMind"><div class="footHead"><h3>当前心境</h3>${btn('心声与日记','participant','thought','link',id)}</div>${mindScale(psyche(r,id).mind,null,{history:psyche(r,id).history})}</section>`:'';
  return `<aside class="panel footProfile">
  <div class="footLead"><button data-act="participant" data-id="${esc(id)}" aria-label="${esc('查看'+c.name+(author?'的心声':'的公开互动'))}">${ava(c)}</button>
  <div><label>跟随角色<select data-change="footActor" aria-label="跟随角色">${personOpts(cast,id)}</select></label>

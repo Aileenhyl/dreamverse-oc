@@ -165,6 +165,7 @@ const composeInnerVoice=(()=>{
   // Give the two speakers opposite gesture variants in a shared beat.
   const variant=watch?index:lineIndex(l.a,surface)+ordinal+Math.floor(Math.max(0,l.time||0)/6)+(b?3:0);
   const gesture=name+gestures[variant%gestures.length];
+  if(!watch&&tideVoices[l.impulse])return {gesture,thought:tideVoices[l.impulse][a?0:1]};
   if(l.weave&&code!=='envy')return {gesture,thought:loomThought(l,id)};
   if(l.yearKind&&code!=='envy')return {gesture,thought:feastThought(l,id,masked)};
   let k=code;
