@@ -323,11 +323,10 @@ function circleSummary(r,id){
 function circleGuide(r,book,enabled){
  const first=[...book.intros.values()].reverse().find(p=>p.ids.every(id=>r.cast.includes(id)&&who(id))&&r.time-p.time<=30*24);
  const enough=r.cast.length>=3;
- const button=!enabled||!enough?btn('调整空间','changeGraphSpace','sliders','btn soft',r.id):btn(first?'再聚一次':'安排一场群像','clubMeet','users','btn primary',first?.event||'');
  return `<section class="panel clubGuide"><div class="clubGuideArt">${first?first.ids.slice(0,5).map(id=>ava(who(id))).join(''):I('net',42)}</div>
  <div><h3>${first?'他们刚刚熟络起来':'还没有固定的伙伴'}</h3>
  ${first?`<p>${first.ids.map(id=>esc(circleLabel(id))).join('、')}在「${esc(trim(first.title,16))}」中相聚过。</p>`:''}
- <p>${!enabled?'在「调整空间」的「社交设置」中开启自主结盟后，新的相处才会影响圈子。':!enough?'先让至少三位角色加入同一个空间，再安排一次聚会。':'让同一批人三十天内愉快地相聚两次，或在群像中成功结盟。地图中的伙伴需要先到同一地点。'}</p></div>${button}</section>`
+ <p>${!enabled?'在「调整空间」的「社交设置」中开启自主结盟后，新的相处才会影响圈子。':!enough?'先让至少三位角色加入同一个空间，再安排一次聚会。':'让同一批人三十天内愉快地相聚两次，或在群像中成功结盟。地图中的伙伴需要先到同一地点。'}</p></div></section>`
 }
 function circlesPanel(r){
  if(!r||!isAuthor())return '';
@@ -340,12 +339,11 @@ function circlesPanel(r){
  const header=`<div class="clubHead"><h3>社交圈 <span class="count">${active.length}</span>${past.length?`<small>曾经的圈子 ${past.length}</small>`:''}</h3>${selector}</div>`;
  const guide=active.length?'':circleGuide(r,book,enabled);
  if(!g)return `<div class="clubs">${header}${guide}</div>`;
- const meet=(!g.closed&&enabled)?btn('召集伙伴','clubMeet','users','btn soft',String(g.number)):'';
  return `<div class="clubs">${header}${guide}${!enabled&&active.length?'<p class="sub clubPaused">自主结盟已暂停。旧记录保留，暂停期间的相处不计入社交圈。</p>':''}
  <div class="clubLayout">
  <section class="panel clubSky">
  <div class="clubName"><div><small>${I(g.private?'lock':'net',15)} ${esc(g.closed||g.type)} · ${esc(dateLabel(Math.floor(g.created/24)))} 结成</small>
- <h2>${esc(g.name)}</h2></div>${meet}</div>
+ <h2>${esc(g.name)}</h2></div></div>
  ${circlePortrait(g)}${circleMeters(g)}<p class="clubHint">${esc(circleAbout(g))}</p>
  </section>
  <section class="panel clubBook"><h3>${g.closed?'最后的成员':'圈中伙伴'}</h3>${circleRoster(r,g)}
@@ -356,11 +354,3 @@ changes.clubPick=el=>{
  const r=graphSpace();if(!r||!isAuthor())return;
  circleViews.set(r,+el.value);render()
 };
-actions.clubMeet=id=>{
- const r=graphSpace();if(!r||!isAuthor())return;
- const book=circleBook(r);
- const party=book.active.find(g=>String(g.number)===id)||[...book.intros.values()].find(p=>p.event===id);
- actions.enterGraphSpace();
- if(activeRoom()===r&&fullChronicle()&&typeof openEnsemble==='function')openEnsemble(r,party?.ids)
-};
-

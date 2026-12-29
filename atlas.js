@@ -227,7 +227,7 @@ function atlasView(r){
  <div class="atHeader"><h3>${mapThemes[r.map.theme]}<small>${n} 处地点</small></h3>${isAuthor()?btn('添加地点','atlasEdit','plus','link'):''}</div>
  ${atlasGraph(r,p.id,trace)}
  <div class="atTools"><label>${I('atlasRoute',17)} 移动轨迹<select aria-label="查看角色移动轨迹" data-change="atlasTrace"><option value="">选择角色</option>${list}</select></label>
- ${s.trace?btn('跟随角色','atlasFollow','user','link',s.trace):'<span class="atHelp">点击地点查看详情</span>'}</div>
+ <span class="atHelp">点击地点查看详情</span></div>
  ${s.trace?`<div class="atTrace">${trace.map(t=>`<button type="button" data-act="atlasSelect" data-id="${esc(t.place)}" ${atlasSite(r,t.place)?'':'disabled'}><span>${esc(t.name)}</span><small>${esc(atMinute(t.t))}</small></button>`).join('')||'<span>抵达新地点后，足迹就会记在这里。</span>'}</div>`:''}
  </div>
  <aside class="atAside panel">${atlasDetails(r,p)}</aside></section>`
@@ -236,14 +236,14 @@ function atlasDetails(r,p){
  const people=atlasHere(r,p.id),sealed=p.allowed==='-',open=!sealed&&lifeOpen(p,worldMinutes(r),r),editor=isAuthor();
  const actors=people.map(u=>{
   const c=who(u.id);
-  return `<button type="button" class="atPerson" data-act="atlasFollow" data-id="${c.id}">${ava(c)}<span><b>${esc(c.name)}</b><small>${esc(editor?u.activity||'在此停留':'查看公开行踪')}</small></span><em>跟随</em>${I('next',12)}</button>`
+  return `<div class="atPerson resident40">${ava(c)}<span><b>${esc(c.name)}</b><small>${esc(editor?u.activity||'在此停留':'停留中')}</small></span></div>`
  }).join('');
  const roads=atlasNeighbors(r,p.id);
  return `<div class="atPlace"><div class="atKicker">${I(atlasIcon(p),17)} ${p.type}${p.id===r.map.places[0].id?' · 起点':''}${p.mood?' · '+esc(p.mood):''}</div>
  <div class="atName"><h3>${esc(p.name)}</h3>${editor?ib('编辑地点','atlasEdit','edit',p.id):''}</div>
  <div class="atMeta"><span class="${open?'':'shut'}">${I('clock',15)} ${sealed?'暂时封闭':esc(atlasHours(p))+(open?'':' · 未开放')}</span>${p.season?'<span>'+esc(p.season)+'开放'+(r.seasonal===false?' · 限制已关闭':'')+'</span>':''}${p.allowed&&!sealed?' <span>'+I('lock',14)+' 限定进入</span>':''}</div>
  ${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.rule&&editor?`<p class="atRule">${I('spark',15)}${esc(p.rule)}</p>`:''}
- <div class="atButtons">${editor?btn('安排前往','atlasOrder','atlasGo','btn soft',p.id,sealed?'disabled':''):''}${btn('查看纪事','atlasLog','book','link',p.id)}</div>
+ <div class="atButtons">${editor?btn('安排前往','atlasOrder','atlasGo','btn soft',p.id,sealed?'disabled':''):''}</div>
  <div class="atSubtitle"><b>此刻在场</b><small>${people.length}${p.cap?' / '+p.cap:''} 人</small></div>
  ${actors||'<p class="atQuiet">这里暂时没有人。</p>'}
  <div class="atSubtitle"><b>相邻地点</b><small>${seasonWalk(r,10)>10?'雪天慢行 · 已计入耗时':'步行时间'}</small></div>
@@ -270,8 +270,6 @@ changes.atlasTrace=el=>{
  atlasPaint(r);
  $('.atTrace button:last-child')?.scrollIntoView?.({block:'nearest',inline:'end'})
 };
-actions.atlasFollow=cid=>{pauseClock(false);modal.close();setFootView('follow',cid)};
-actions.atlasLog=id=>{pauseClock(false);modal.close();setFootView('log','',id)};
 actions.atlasOrder=id=>{
  const r=activeRoom(),p=atlasSite(r,id);
  if(!isAuthor()||!p)return;

@@ -16,17 +16,19 @@ function defaultSpace(){
  return {...buildSetup(),name:suggestedName(presetTitle(template)),template}
 }
 function currentFootView(r){
- if(!footView||footView==='map'&&!r.map)footView=r.map?'map':'log';
+ if(!['log','follow','map','plans'].includes(footView)||footView==='plans'&&!isAuthor()){
+  footView='log';restoreSection40(r,'log')
+ }
  return footView
 }
 function setFootView(view,cid='',placeId=''){
+ const r=activeRoom();if(!r||view==='plans'&&!isAuthor())return;
+ if(view===footView&&!cid&&!placeId){render();return}
  pauseClock(false);
- const r=activeRoom();if(!r)return;
- if(view==='map'&&!r.map){if(isAuthor())chooseAtlas(r);else toast('上帝视角可以为这个空间启用地图');return}
+ saveSection40(r);
  if(view==='map'&&placeId)atlasFocus(r,placeId);
- resetFootFilters(cid,placeId);footView=view;
- render();
- if(window.scrollY>255)$('#walkViews')?.scrollIntoView({block:'center'})
+ restoreSection40(r,view,cid,placeId);footView=view;
+ render()
 }
 actions.journeyTab=v=>setFootView(v);
 const journeyArt={city:'modern',campus:'gallery',east:'eastern',fantasy:'sky',waste:'cyber',future:'cyber',palace:'inn',island:'cafe',blank:'diary'};
@@ -39,7 +41,7 @@ function themeGrid(selected,act){
 function chooseAtlas(r,k=preferredMap()){
  show('为「'+r.name+'」启用地图',`<p class="sub">已有纪事和记忆会保留。角色从同一个起点出发，之后按各自的作息前往不同地点。每张地图都可以编辑。</p>
  <div id="atlasChoices">${themeGrid(k,'chooseLand')}</div>
- <p class="sub">这会将当前空间升级为地图模式。也可以另建一个独立空间，保留当前的单场景。</p>`,btn('另建空间','setupRoom','plus','btn')+btn('启用地图','openLand','roam','btn primary',k),'wide landPicker')
+ <p class="sub">这会将当前空间升级为地图模式。也可以另建一个独立空间，保留当前的单场景。</p>`,btn('取消','close')+btn('启用地图','openLand','roam','btn primary',k),'wide landPicker')
 }
 actions.chooseLand=k=>{
  $('#atlasChoices').innerHTML=themeGrid(k,'chooseLand');
@@ -49,43 +51,37 @@ actions.openLand=k=>{
  const r=activeRoom();if(!isAuthor()||r.map||!Object.hasOwn(mapThemes,k))return;
  r.map=makeAtlas(k,r.name);ensureLife(r);modal.close();save();setFootView('map');toast('已启用地图 · 原有纪事和角色记忆已保留')
 };
-function spaceModeForm(f){
- const base=w.spaces?.find(x=>x.id===f.id);
- if(base?.map)return `<div class="walkCurrent">${I('roam',22)} <b>${mapThemes[base.map.theme]}</b> · ${base.map.places.length} 处地点 <span>地点和路线可在地图里编辑</span></div>`;
- const mapped=!!f.template;
- return `<div class="walkSetup"><h3>空间模式</h3><div class="toggles">${btn('地图探索','spatialMode','roam','option'+(mapped?' chosen':''),'map')}${btn('单场景','spatialMode','planet','option'+(!mapped?' chosen':''),'single')}</div></div>
- <p class="sub walkIntro">${mapped?'角色会按作息在各地行动，相遇时发生故事。选择起始地图后，地点和路线都可以修改。':'所有人留在同一场景，可以随时互动。'}</p>
- ${mapped?themeGrid(f.template,'spatialTheme'):''}`
-}
-actions.spatialMode=key=>actions.spatialTheme(key==='single'?'':preferredMap());
+actions.spatialMode=key=>{
+ if((key==='map')!==!!spaceSetup.template)actions.spatialTheme(key==='single'?'':preferredMap())
+};
 actions.spatialTheme=k=>{
  const f=spaceSetup,old=f.template?presetTitle(f.template):venues[f.venue].name;
  if(!f.name||f.name===old||!f.id&&f.name===suggestedName(old))f.name=suggestedName(k?presetTitle(k):venues[f.venue].name);
- f.template=k;render()
+ f.template=k;modal.close();render()
 };
 function journeyControls(r){
  const off=r.cast.length<2?'disabled':'';
- return `<div class="timeMain">
- ${btn(clockTimer?'暂停':'自动运行','run',clockTimer?'pause':'run','btn primary','',off)}
- ${btn(speed+'×','simSpeed','','clockRate','','aria-label="切换运行速度，当前 '+speed+' 倍"')}
- ${btn('下一件大事','nextBeat','next','clockNext','',off+' title="推进至下一件重要事件，最多 3 天"')}
- ${btn('时间跳跃','timeJump','calendar','clockNext jumpYear','',off)}
- ${ib('时间与暂停','clockOptions','sliders','','iconbtn'+(stopChoices(r).length?' stopsSet':''))}</div>
- <div class="walkTicks">${[[10,'10 分钟'],[30,'30 分钟'],[60,'1 小时'],[720,'半天'],[1440,'1 天']].map(([n,text])=>btn(text,'walkTime','','walkTick',n,off)).join('')}</div>
- ${footView==='follow'?'':btn('投放事件','intervene','wand','btn soft','',off)}`
+ const play=clockTimer?'暂停':'自动运行';
+ return `<div class="group40">
+ ${btn(play,'run',clockTimer?'pause':'run','auto40','',off)}
+ ${btn(speed+'×','simSpeed','','rate40','','title="切换运行速度" aria-label="切换运行速度，当前 '+speed+' 倍"')}</div>
+ <div class="group40">${btn('推进 1 小时','walkTime','clock','advance40','60',off)}
+ ${ib('更多时间选项','clock40','down','','moreTime40')}</div>`
 }
 function journeyHeader(r,view){
- const night=r.time%24>=19||r.time%24<6;
- const picture=r.map?art(journeyArt[r.map.theme]):r.venue==='own'?artSrc(w.cover):art(r.venue);
- const latest=view==='map'&&r.log.find(l=>isAuthor()||visibleScene(l));
- const selector=[['map','地图','roam'],['log','纪事','book'],['follow','跟随','trail']];
- return `<div class="pagehead journeyHead ${view==='map'?'onMap':''}"><div class="spacetitle"><h1>自由空间</h1><button class="spacepicker" data-act="rooms">${I('layers',17)}${esc(trim(r.name,14))}${I('down',14)}</button></div><div class="row spaceEntry39">${btn('扮演','choose39','moon','btn primary')}${btn('调整空间','setupRoom','sliders','btn soft',r.id)}</div></div>
- <div class="spacebanner walkBanner"><img src="${picture}" alt="">${yearBanner(r,night)}
- <div id="walkViews">${selector.map(([key,name,icon])=>btn(name,'journeyTab',icon,'walkView'+(view===key?' selected':''),key,'aria-pressed="'+(view===key)+'"')).join('')}</div></div>
- <div class="panel simcontrols walkControls" id="simControls">${controlButtons(r)}</div>
- ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}
- ${view==='follow'?'':isAuthor()?planBar(r)+socialBanner(r):observeNotice()}
- ${latest?`<button type="button" class="walkLatest" data-act="journeyTab" data-id="log"><span>${I('feather',16)}最新纪事</span><time>${atMinute(worldMinutes(latest))}</time><b>${esc(latest.place)} · ${esc(isAuthor()?latest.title:trim(latest.summary,28))}</b>${I('next',13)}</button>`:''}`
+ const selector=[['log','纪事','book'],['follow','角色','users'],['map','地图','roam']];
+ if(isAuthor())selector.push(['plans','未完的事','weave']);
+ const pending=isAuthor()&&view!=='follow'&&waitingLine(r);
+ return `<div class="banner40">
+ <img class="scenery40" src="${roomArt40(r)}" alt="">
+ <div class="top40"><h1><button type="button" title="切换或新建空间" data-act="rooms"><span>${esc(r.name)}</span>${I('down',20)}</button></h1>
+ <div class="actions40">${btn('扮演','choose39','moon','btn glass')}${ib('调整空间','setupRoom','sliders',r.id,'btn glass adjust40')}</div></div>
+ ${roomDate40(r)}
+ <div class="bottom40"><div class="roomclock"><p>${clockTimer?'自动运行中 · 每 '+(6/speed)+' 秒推进 1 小时':'时间已暂停'}　·　${r.cast.length} 人在场</p></div>
+ <div id="simControls">${controlButtons(r)}</div></div>
+ </div>
+ <div id="walkViews" role="group" aria-label="空间内容">${selector.map(([key,name,icon])=>btn(name,'journeyTab',icon,'section40'+(key==='plans'&&pending?' pending40':''),key,'aria-pressed="'+(view===key)+'"')).join('')}</div>
+ ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}`
 }
 function meetOptions(r,ids,chosen,withId=''){
  if(!r.map)return personOpts(ids,chosen);
@@ -103,9 +99,9 @@ function mapPairFields(r,site,a='',b=''){
 }
 function mapIntervention(r){
  const groups=availableGroups(r),sites=groups.map(g=>siteFor(r,g[0]));
- if(!groups.length)return show('投放事件',`<p class="sub">目前没有两位清醒的角色在同一地点。可以先在地图里安排他们碰面，或让时间继续向前。</p>`,btn('取消','close')+btn('查看地图','findMap','roam','btn primary'),'medium');
+ if(!groups.length)return show('投放事件',`<p class="sub">目前没有两位清醒的角色在同一地点。可以先在地图里安排他们碰面，或让时间继续向前。</p>`,btn('知道了','close'),'medium');
  const site=sites.find(x=>x.id===atlasState(r).focus)?.id||sites[0].id;
- const heading=isAuthor()?`<div class="formbar eventType"><b>普通事件</b>${btn('托付秘密','confide','lock','link')}</div>`:'';
+ const heading=eventOptions40(r);
  show(isAuthor()?'投放事件':'投放公开事件',`<form id="editor">${heading}
  <label class="field">发生地点<select name="site" data-change="stageSite">${sites.map((p,i)=>opt(p.id,p.name+' · '+groups[i].length+' 人可互动',site)).join('')}</select></label>
  <div id="onSitePair">${mapPairFields(r,site)}</div>
@@ -116,7 +112,6 @@ function mapIntervention(r){
  ${isAuthor()?`<div id="falseVersion">${field('别人可能听成什么？（可选）','alternative',{},'例如，有人在门口留下了一封告白信。',2,240)}</div>
  <div id="spillFields" hidden>${field('传到附近的半句话','spill',{},'例如，别让他知道',0,45)}<p class="sub" id="earHint"></p></div>`:'<p class="sub">只有当前在这个地点的清醒角色会知道这件事。</p>'}</form>`,btn('取消','close')+btn('投放并推进 1 小时','triggerEvent','wand','btn primary'))
 }
-actions.findMap=()=>{modal.close();setFootView('map')};
 changes.stageSite=e=>{$('#onSitePair').innerHTML=mapPairFields(activeRoom(),e.value);changes.stageHear()};
 changes.stageHear=()=>{
  if(!isAuthor())return;

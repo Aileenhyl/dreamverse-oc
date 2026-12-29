@@ -112,20 +112,18 @@ actions.trace=id=>{
  const history=line.events.slice(1);
  const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
- const all=[...new Set([root.a,root.b,...line.holders.keys()])].filter(who);
  show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${root.mayLeak?'<small>本次允许受托人单独向一人透露。</small>':line.secret&&(root.yearKind||root.weave||root.ensemble||root.tieVerdict||root.pairStep||root.impulse)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
  ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}
  ${out.length?'<details><summary>已离场的知情人 · '+out.length+'</summary>'+out.map(cid=>personKnowledge(line,cid)).join('')+'</details>':''}
  ${!line.secret&&listeners.length>=2?btn('因这件事许下约定','linkPledge','clock','link linkPledge',root.id):''}
- ${trail}`,(all.length?btn('带入演绎','writeThread','feather','btn soft'):'')+next,'medium tracebox')
+ ${trail}`,next,'medium tracebox')
 };
 function completedMemory(l){
  if(!l)return toast(activeRoom()?.map?'请让相关角色先在同一地点碰面，确认他们都醒着。':'这条后续已无法触发');
  settleTogether(activeRoom());
- pauseClock(false);selectedDay='all';eventLimit=8;save();modal.close();if(activeRoom().map)setFootView('log');else render();
- $('.logpanel')?.scrollIntoView?.({block:'nearest',behavior:state.reduce?'auto':'smooth'});
+ pauseClock(false);save();modal.close();render();
  toast('已推进 1 小时 · '+l.title)
 }
 actions.advanceBranch=()=>{
@@ -134,11 +132,6 @@ actions.advanceBranch=()=>{
  const selected=choices[Number($('#branchPair').value)],style=$('#tellStyle',modal)?.value;
  if(style==='lie'&&!canLie(who(selected.a)))return toast('角色的底线不允许有意编造');
  completedMemory(enactMemory(r,{...selected,style},true))
-};
-actions.writeThread=()=>{
- const {r,line}=directing,o=line.origin;
- const cast=[...new Set([o.a,o.b,...line.holders.keys()])].filter(who);
- newDraft(cast,null,{memorySpace:r.id,memoryRef:o.id,event:'后来，他们又在'+r.name+'相遇了。'})
 };
 changes.visibility=e=>{$('#falseVersion').hidden=e.value!=='pair'};
 actions.confide=()=>{
@@ -168,4 +161,3 @@ actions.tell=()=>{
  if(!f.note)return toast('请填写要托付的秘密');
  completedMemory(privateEvent(activeRoom(),f.owner,f.listener,f.note,!!$('#secretRisk')?.checked))
 };
-

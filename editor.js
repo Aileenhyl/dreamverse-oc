@@ -96,7 +96,7 @@ actions.submitChar=id=>{
 actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系也将删除，已收入故事集的文字会保留。',()=>{
  forgetLife(id);forgetAge(id);forgetIntent(id);for(const r of w.spaces||[])removeLoomActor(r,id);
  w.chars=w.chars.filter(c=>c.id!==id);w.rels=w.rels.filter(r=>r.a!==id&&r.b!==id);
- if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);
+ if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);if(w.stage40)w.stage40.cast=w.stage40.cast.filter(v=>v!==id);
  for(const r of w.spaces||[]){r.cast=r.cast.filter(cid=>cid!==id);r.people=r.people.filter(p=>p.id!==id);r.bonds=r.bonds.filter(b=>b.a!==id&&b.b!==id)} invalidateHearts();invalidateMinds();graphFocus='';save();modal.close();render();toast('角色已删除')
 });
 const infoPair=(label,t)=>t?`<div class="infopair"><small>${label}</small><p>${esc(t)}</p></div>`:'';
@@ -104,7 +104,7 @@ actions.char=id=>{
  const c=who(id);if(!c)return;
  const author=isAuthor();
  const rels=author?w.rels.filter(r=>r.a===id||r.b===id):[];
- const footer=author?(memoryRooms(id).length?btn('记忆','participant','book','btn soft',id):'')+btn('编辑角色','editChar','edit','btn',id)+btn('参与演绎','actChar','spark','btn primary',id):btn('切换视角','viewMode','eye','btn soft');
+ const footer=author?(memoryRooms(id).length?btn('记忆','participant','book','btn soft',id):'')+btn('编辑角色','editChar','edit','btn',id):btn('切换视角','viewMode','eye','btn soft');
  show('角色档案',`<div class="charform charread"><div class="portrait-picker">${ava(c,'fullpic')}
  <div class="miniinfo">${[author?ageText(c,activeRoom()):c.age?c.age+(/^\d+$/.test(c.age)?' 岁':''):'',c.gender,c.race].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
  <div class="details"><h2>${esc(c.name)}</h2><div class="occupation">${esc(c.role||(author&&c.alias)||'原创角色')}</div>

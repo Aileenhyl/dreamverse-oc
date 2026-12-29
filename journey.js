@@ -153,7 +153,6 @@ function advanceClock(minutes,options={}){
  if(!result.elapsed)return;
  if(result.stop||shouldDecide(r))pauseClock(false);
  if(options.jump||result.stop)resetFootFilters(footView==='follow'?followingActor(r):'');
- selectedDay='all';eventLimit=8;
  save();
  if(page==='space'&&!spaceSetup)render();
  if(shouldDecide(r)){showDecision(r,waitingLine(r));return result}

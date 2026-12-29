@@ -5,7 +5,7 @@ function network(){
  if(!who(graphFocus))graphFocus='';
  const all=w.rels.filter(r=>!graphFocus||r.a===graphFocus||r.b===graphFocus);
  const live=(graphMode||'初始关系')==='实时关系';
- const top=innerTitle('关系图谱',w.chars.length<2?'':live?btn('进入空间','enterGraphSpace','planet','btn soft'):btn('添加关系','editRel','plus','btn primary'))+(w.chars.length>=2?graphTools(live):'');
+ const top=innerTitle('关系图谱',w.chars.length<2||live?'':btn('添加关系','editRel','plus','btn primary'))+(w.chars.length>=2?graphTools(live):'');
  if(w.chars.length<2)return top+empty('net','创建至少两位角色，就能为他们建立关系。',btn('创建角色','editChar','plus','btn primary'));
  if(live)return liveGraph(top);
  const chars=graphFocus?[who(graphFocus),...w.chars.filter(c=>c.id!==graphFocus&&all.some(r=>r.a===c.id||r.b===c.id))]:w.chars;

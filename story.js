@@ -21,7 +21,7 @@ const castOf=d=>d.cast.map(who).filter(Boolean);
 function studio(){
  if(!authorStudio())return observerStudio();
  const d=getDraft(),past=parentStory(d),working=aiBusy&&w.id===aiWorld;
- const h=innerTitle('剧情演绎',btn('新建演绎','resetDraft','plus','btn soft','',''+(working?'disabled':'')));
+ const h='';
  if(!w.chars.length)return innerTitle('剧情演绎')+empty('users','先给这个世界添加一位角色。',btn('创建角色','editChar','plus','btn primary'));
  d.cast=d.cast.filter(who);
  if(!d.cast.length&&!d.body&&d.auto){d.cast=w.chars.slice(0,2).map(c=>c.id);delete d.auto;}
@@ -61,15 +61,14 @@ function editDraft(cb){
 }
 function newDraft(cast,story,settings={}){
  if(!authorStudio()){
-  stageTrials.set(w,{...initDraft((cast||[]).filter(who)),event:''});navigate('studio');return
+  classic40();stageTrials.set(w,{...initDraft((cast||[]).filter(who)),event:''});navigate('studio');return
  }
- const replace=()=>{aiInfo='';w.draft=Object.assign(initDraft(cast,story),settings);save();navigate('studio')};
+ const replace=()=>{classic40();aiInfo='';w.draft=Object.assign(initDraft(cast,story),settings);save();navigate('studio')};
  if(aiBusy){toast('请先停止当前演绎');return}
  if(w.draft&&(w.draft.body&&!w.draft.savedId||w.draft.event&&!w.draft.body&&w.draft.event!==scenes[0].prompt))return confirmDo('开始新的演绎？','当前草稿会被替换，故事集中的内容不受影响。',replace,'开始新演绎');
  replace()
 }
 actions.resetDraft=()=>newDraft([]);
-actions.actChar=id=>newDraft([id]);
 actions.clearParent=()=>editDraft(d=>{d.parent='';render()});
 actions.actor=id=>editDraft(d=>{
  if(d.cast.includes(id))d.cast=d.cast.filter(v=>v!==id);else d.cast.push(id);
@@ -300,12 +299,12 @@ actions.keep=type=>{
 };
 function storyRows(arr){
  if(!authorStudio())return '';
- return arr.length?`<div class="storylist">${arr.map(s=>`<article><button class="storylink" data-act="read" data-id="${s.id}"><div class="storythumb">${img(w.cover)}${I('book',24)}</div><div class="storydesc"><div class="row"><strong>${esc(s.title)}</strong><span class="tag ${s.canon?'canon':''}">${s.canon?'正史':'番外'}</span></div><p>${storyWhen(s)?esc(storyWhen(s))+' · ':''}${esc(s.names.join('、')||'独立故事')} · ${esc(s.mood||'自然')}</p></div><time>${new Date(s.time).toLocaleDateString('zh-CN')}</time></button>${ib(s.fav?'取消收藏':'收藏故事','starStory','star',s.id,'iconbtn'+(s.fav?' lit':''))}</article>`).join('')}</div>`:empty('book',w.stories.length?'没有符合条件的故事':'演绎后保存的故事会出现在这里。',w.stories.length?'':btn('开始演绎','go','spark','btn primary','studio'))
+ return arr.length?`<div class="storylist">${arr.map(s=>`<article><button class="storylink" data-act="read" data-id="${s.id}"><div class="storythumb">${img(w.cover)}${I('book',24)}</div><div class="storydesc"><div class="row"><strong>${esc(s.title)}</strong><span class="tag ${s.canon?'canon':''}">${s.canon?'正史':'番外'}</span></div><p>${storyWhen(s)?esc(storyWhen(s))+' · ':''}${esc(s.names.join('、')||'独立故事')} · ${esc(s.mood||'自然')}</p></div><time>${new Date(s.time).toLocaleDateString('zh-CN')}</time></button>${ib(s.fav?'取消收藏':'收藏故事','starStory','star',s.id,'iconbtn'+(s.fav?' lit':''))}</article>`).join('')}</div>`:empty('book',w.stories.length?'没有符合条件的故事':'演绎后保存的故事会出现在这里。')
 }
 const bookResults=()=>storyRows(w.stories.filter(s=>bookDateMatch(s)&&(bookMode==='全部'||(bookMode==='已收藏'?s.fav:(bookMode==='正史')===s.canon))&&[s.title,s.body,...s.names].join(' ').toLowerCase().includes(bookQuery.toLowerCase())));
 function books(){
  if(!authorStudio())return innerTitle('故事集')+empty('book','故事集包含作者视角的内容。切回上帝视角后，便能阅读与编辑。',btn('切换视角','viewMode','eye','btn soft'));
- return innerTitle('故事集',btn('开始演绎','go','spark','btn primary','studio'))+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${lineShelf()}${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
+ return innerTitle('故事集')+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${lineShelf()}${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
 inputs.bookQuery=el=>{bookQuery=el.value;$('#bookResults').innerHTML=bookResults()};
 actions.bookMode=v=>{bookMode=v;render()};
 const findStory=id=>w.stories.find(s=>s.id===id);
@@ -314,21 +313,21 @@ actions.read=id=>{
  if(!authorStudio())return;
  let s=findStory(id);
  show(s.title,`<div class="storymeta"><span class="tag">${s.canon?'正史':'番外'}</span> ${esc(s.names.join('、'))} · ${esc(s.mood)} · ${esc(s.engine)}${storyWhen(s)?' · '+esc(storyWhen(s)):''}</div>
- ${storyLineLink(s)}<div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+btn('续写','continue','feather','btn primary',id),'medium reader')
+ ${storyLineLink(s)}<div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+(page==='books'?btn('续写','continue','feather','btn primary',id):''),'medium reader')
 };
 actions.continue=id=>{if(!authorStudio())return;let s=findStory(id);newDraft(s.cast.filter(who),s)};
 actions.canon=id=>{if(!authorStudio())return;let s=findStory(id);s.canon=!s.canon;save();render();actions.read(id);toast(s.canon?'已写入正史':'已改为番外')};
 actions.copyStory=id=>{if(!authorStudio())return;let s=findStory(id);copyText(s.title+'\n\n'+s.body)};
 actions.downloadStory=id=>{if(!authorStudio())return;let s=findStory(id);dl(s.title+'.txt',s.title+'\n\n'+s.body)};
 actions.delStory=id=>authorStudio()&&confirmDo('删除这篇故事？','删除后无法从故事集中找回。',()=>{
- w.stories=w.stories.filter(s=>s.id!==id);if(w.draft?.savedId===id)w.draft.savedId='';save();modal.close();render();toast('故事已删除')
+ w.stories=w.stories.filter(s=>s.id!==id);if(w.draft?.savedId===id)w.draft.savedId='';if(w.stage40?.savedId===id)w.stage40.savedId='';save();modal.close();render();toast('故事已删除')
 });
 
 // Rehearsal mode only shows movements and spoken lines. Its draft lives
 // outside the world data and never reads hidden events or previous stories.
 function observerStudio(){
  const d=rehearsal();
- const top=innerTitle('剧情演绎',btn('切换视角','viewMode','eye','btn soft'));
+ const top='';
  if(!w.chars.length)return top+empty('users','先给这个世界添加一位角色。',btn('创建角色','editChar','plus','btn primary'));
  const r=activeRoom();
  return top+`<div class="workbench"><div class="panel composer">
@@ -363,4 +362,3 @@ function rehearseNow(){
  Object.assign(d,observeScene(d));render();
  if(innerWidth<870)$('#paper')?.scrollIntoView({block:'start',behavior:state.reduce?'auto':'smooth'})
 }
-

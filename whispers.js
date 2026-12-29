@@ -115,7 +115,7 @@ function whisperPath(r,line){
  return `<section class="whisperFlow"><article class="whisperStart"><small>${atMinute(worldMinutes(o))} · ${line.secret?'私下托付':'原始事件'}</small><h3>${esc(o.title)}</h3><p>${esc(trim(knownFact(o),320))}</p><div>${people}</div></article>
  ${rows.join('')||'<p class="sub">还没有新的传递记录。</p>'}</section>
  <section class="whisperWho"><h3>当前知情范围</h3><ul>${status}</ul>${line.secret?'<p class="sub">'+(o.mayLeak?'仅允许受托人额外透露给一人。':'这次托付严格保密。')+'</p>':''}
- ${btn('去纪事安排后续','whisperDirect','next','btn soft',o.id)}</section>`
+ </section>`
 }
 function whispersPanel(r){
  if(!isAuthor())return '';
@@ -128,12 +128,7 @@ function whispersPanel(r){
  const sample=selected&&!optList.slice(0,149).includes(selected)?[selected,...optList.slice(0,149)]:optList.slice(0,150);
  return `<section class="panel whisperPanel"><div class="whisperHeading"><h3>消息流向</h3>${toggles(Object.keys(choices),view.filter,'whisperFilter')}</div>
  <p class="sub">仅作者可见 · 可信度表示听者当时有多相信这句话。${!whisperLimits(r)?'新传言已关闭，可以继续求证。':''}</p>
- ${selected?`<div class="whisperPicker"><select aria-label="追踪的消息" data-change="whisperPick">${sample.map(t=>opt(t.origin.id,atMinute(worldMinutes(t.origin))+' · '+trim(t.origin.title,23),selected.origin.id)).join('')}</select><small>${optList.length>150?'最近 150 条 / ':''}共 ${optList.length} 条</small></div><div class="whisperBody">${whisperPath(r,selected)}</div>`:`<div class="noteempty">${I('feather',24)}<p>${({'待澄清':'暂时没有未澄清的误传。','秘密':'可以在自由空间的「投放事件」中托付一个秘密。','已传递':'暂时没有传言。在「全部」里选择一件事来安排转述。'})[view.filter]||'先在空间中安排一次相遇吧。'}</p>${btn('前往空间','enterGraphSpace','planet','btn soft')}</div>`}</section>`
+ ${selected?`<div class="whisperPicker"><select aria-label="追踪的消息" data-change="whisperPick">${sample.map(t=>opt(t.origin.id,atMinute(worldMinutes(t.origin))+' · '+trim(t.origin.title,23),selected.origin.id)).join('')}</select><small>${optList.length>150?'最近 150 条 / ':''}共 ${optList.length} 条</small></div><div class="whisperBody">${whisperPath(r,selected)}</div>`:`<div class="noteempty">${I('feather',24)}<p>${({'待澄清':'暂时没有未澄清的误传。','秘密':'可以在自由空间的「投放事件」中托付一个秘密。','已传递':'暂时没有传言。可在自由空间的纪事中安排转述。'})[view.filter]||'先在空间中安排一次相遇吧。'}</p></div>`}</section>`
 }
 actions.whisperFilter=k=>{const v=whisperView.get(graphSpace());if(!v||!isAuthor())return;v.filter=k;v.touched=true;v.id='';render()};
 changes.whisperPick=e=>{const v=whisperView.get(graphSpace());if(v){v.id=e.value;render()}};
-actions.whisperDirect=id=>{
- if(!isAuthor())return;
- const r=graphSpace();if(!r||!incident(r,id))return;
- w.spaceId=r.id;resetSpaceView();footView='log';navigate('space');actions.trace(id)
-};

@@ -491,7 +491,7 @@ function openEnsemble(r,ids=[]){
    return people.length?`<div class="esSite"><b>${esc(s.name)}</b><span>${people.map(id=>esc(getLabel(id))).join('、')}</span></div>`:''
   }).join('');
   return show('多人剧情',`<div class="esIntro">${I('users',24)}<p>${hint}</p></div>${roster}`,
-    btn('取消','close')+(small?btn('调整空间','setupRoom','settings','btn primary',r.id):btn('前往地图','esGoMap','roam','btn primary')),'medium esDialog')
+    btn('知道了','close'),'medium esDialog')
  }
  const match=g=>ids.filter(id=>g.includes(id));
  const index=groups.reduce((best,g,i)=>match(g).length>match(groups[best]).length?i:best,0);
@@ -505,7 +505,41 @@ function openEnsemble(r,ids=[]){
  esEditor()
 }
 actions.ensembleOpen=()=>openEnsemble(esHost());
-actions.esGoMap=()=>{if(!esHost()?.map)return;modal.close();setFootView('map')};
+// Pick a past cast without leaving the event editor or changing its prompt.
+function parties40(d){
+ const r=d.r,book=circleBook(r),groups=[],seen=new Set();
+ const add=(ids,label)=>{
+  const party=ids.filter(id=>who(id)&&r.cast.includes(id));
+  const key=party.slice().sort().join(',');
+  if(party.length<3||seen.has(key))return;
+  seen.add(key);groups.push({ids:party,label:label+' · '+party.map(id=>getLabel(id)).join('、')})
+ };
+ for(const item of book.active)add(item.ids,item.name);
+ for(const l of r.log){
+  if(l.ensemble)add(ensembleIds(l),trim(l.title,20));
+  if(groups.length>=14)break
+ }
+ return groups
+}
+function partySelector40(d){
+ const groups=parties40(d);
+ if(!groups.length)return '';
+ return `<label class="field replayGroup40">再聚一次<select data-change="party40" aria-label="再聚一次"><option value="">选用社交圈或最近的阵容</option>${groups.map((g,i)=>opt(String(i),g.label,'')).join('')}</select></label>`
+}
+changes.party40=el=>{
+ const d=ensembleDraft;if(!d||d.r!==esHost()||el.value==='')return;
+ const party=parties40(d)[+el.value];if(!party)return;
+ const matches=d.groups.map(g=>party.ids.filter(id=>g.includes(id)));
+ const best=matches.reduce((a,g,i)=>g.length>matches[a].length?i:a,0);
+ if(matches[best].length<3){el.value='';return toast('同一地点清醒的成员不足三人，保留原选角。')}
+ d.index=best;d.cast=matches[best].slice(0,6);
+ const first=d.cast.findIndex(id=>esLegal(d.type,id,'A'));
+ if(first>0)d.cast.unshift(d.cast.splice(first,1)[0]);
+ d.note=d.cast.length===party.ids.length?'已沿用原阵容。':'已选中同一地点的 '+d.cast.length+' 人，每场最多 6 人。';
+ esEditor()
+};
+
+
 function esEditor(){
  const d=ensembleDraft;if(!d||esHost()!==d.r)return;
  const {r,groups,index,type,cast}=d,g=groups[index],book=ensembleLibrary[type],okay=esPossible(r,type,cast);
@@ -521,6 +555,7 @@ function esEditor(){
  const body=`<div class="esChooser"><label class="field">群像类型<select data-change="esType">${choose}</select></label>${site}</div>
  <div class="esPrompt"><span>${I(type==='vote'?'check':'feather',16)}${esc(book.title)}</span>${esc(book.topic)}</div>
  ${type==='vote'?`<div class="esChoices">${field('first','第一项')}${field('second','第二项')}</div>`:''}
+ ${partySelector40(d)}
  <div class="esCastHead"><b>出场角色 <span>${cast.length} / 6</span></b>${btn('重选顺序','esClear','','link')}</div>
  <p class="esHint">按点选顺序安排 3 至 6 人。前两位${type==='vote'?'分别提出两项并各投一票，其他人可支持或弃权。':'引出事件，其余角色会自行回应。'}</p>
  <div class="esCast">${members}</div>
@@ -555,7 +590,7 @@ actions.esPerform=()=>{
  if(!esPossible(r,d.type,d.cast))return toast('请重新选择可用的角色或剧情');
  pauseClock(false);spendEncounter(r,d.cast);
  const l=ensembleScene(r,d.cast,{...d,manual:true});
- settleTogether(r);modal.close();ensembleDraft=null;save();setFootView('log');
+ settleTogether(r);modal.close();ensembleDraft=null;save();render();
  if(l)actions.ensembleDetail(l.id);else toast('时间已推进，角色状态有变，未能开场')
 };
 function esChoiceText(l,i){

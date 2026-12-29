@@ -47,7 +47,7 @@ function checkText39(str,v){
  if(!v.accepted||v.letter)return '';
  return line
 }
-async function produce39(s,prompt){
+async function produce39(s,prompt,stage=false){
  let end,timer;const controller=new AbortController();
  const exit=()=>{controller.abort();worker39?.terminate();worker39=null;end?.(Error('已取消'))};
  s.cancel=exit;
@@ -62,11 +62,11 @@ async function produce39(s,prompt){
    return (await response.json()).choices?.[0]?.message?.content
   })():new Promise((ok,no)=>{
    if(typeof Worker!=='function'||!navigator.gpu)return no(Error('设备未启用 WebGPU'));
-   const wk=worker39||(worker39=new Worker('./ai.js?v=3.9',{type:'module'}));
+   const wk=worker39||(worker39=new Worker('./ai.js?v=4.0',{type:'module'}));
    wk.onerror=()=>no(Error('本机模型无法启动'));
    let progress=0;
    wk.onmessage=({data})=>{
-    if(s!==session39||s.cancel!==exit)return;
+    if((!stage&&s!==session39)||s.cancel!==exit)return;
     if(data.error)return no(Error(data.error));
     if(data.finish)return ok(data.body);
     const note=$('#waitText39');

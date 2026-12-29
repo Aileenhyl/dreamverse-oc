@@ -199,47 +199,61 @@ function roomConfig(){
  const has=w.spaces?.length;
  const available=w.chars;
  return innerTitle(f.id?'调整空间':has?'新建空间':'自由空间',has?btn('取消','cancelSpace','','btn'):'')+`
- <div class="panel setup">${spaceModeForm(f)}<div class="venuegrid" ${f.template?'hidden':''}>${Object.entries(venues).map(([k,v])=>
- `<button class="venue ${f.venue===k?'chosen':''}" data-act="venue" data-id="${k}" aria-pressed="${f.venue===k}">
- <img src="${k==='own'?artSrc(w.cover):art(k)}" alt=""><span>${v.name}</span>${f.venue===k?I('check',16):''}</button>`).join('')}</div>
- <div class="settinggrid bondgrid">
+ <div class="panel setup40">${roomCover40(f)}
+ <section class="setupBody40">
  ${field('空间名称','name',f,'填写房间或地点名称',0,36,'data-input="roomName"')}
- <label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
- <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
- ${heartSetupField(f)}${socialPanel(f)}${bodyPanel39(f)}
  <div class="formbar"><h3>参与角色 <span class="count">${f.cast.length}</span></h3>
  <div class="row">${available.length>=2?btn(available.length===f.cast.length?'清空':'全选','allRoom','','link'):''}${btn('创建角色','editChar','plus','link')}</div></div>
  ${available.length?`<div class="roomactors">${available.map(c=>`<button class="member ${f.cast.includes(c.id)?'chosen':''}" data-act="roomActor" data-id="${c.id}" aria-pressed="${f.cast.includes(c.id)}">${ava(c)}<div><b>${esc(c.name)}</b><span>${esc(c.role||'角色')}</span></div>${f.cast.includes(c.id)?I('check',16):''}</button>`).join('')}</div>`:''}
- <div class="setupfooter"><p>至少选择两位角色。每个空间单独保存角色的记忆、情绪与羁绊。</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></div>`
+ <details class="options40" ${f.optionsOpen?'open':''}><summary>${I('sliders',17)}模拟设置<span>剧情、天气、心理与生活</span>${I('down',16)}</summary>
+ <div class="params40"><label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
+ <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
+ ${heartSetupField(f)}${socialPanel(f)}${bodyPanel39(f)}</details>
+ <div class="setupfooter"><p>${f.cast.length<2?'请至少选择两位角色':'记忆与羁绊在此空间独立保存'}</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></section></div>`
 }
 function controlButtons(r){return journeyControls(r)}
 function roomLog(r){return footLog(r)}
 function spacePage(){
  const r=activeRoom();
  if(!r||spaceSetup){if(!spaceSetup)spaceSetup=defaultSpace();return roomConfig()}
- const view=currentFootView(r);
- const header=journeyHeader(r,view);
- if(view==='map')return header+atlasView(r);
- if(view==='follow')return header+footFollow(r);
- return header+`<div class="simlayout">${roomLog(r)}
- <div class="panel roster"><div class="rosterhead"><h3>${isAuthor()?'角色心声':'此刻在场'}</h3>${isAuthor()?btn("实时关系","roomNetwork","net","link"):btn("观察中","viewMode","eye","link")}</div>${r.cast.map(who).filter(Boolean).map(c=>{
- let p=psyche(r,c.id),mind=mindOf(r,c.id);
- const expr=currentExpression(r,p),desc=isAuthor()?mind.known.size+' 件往事 · '+p.history.length+' 则心声':'查看公开互动';
- return `<button class="rosterperson" data-act="participant" data-id="${c.id}">${ava(c)}<div><b>${esc(c.name)}</b><span>${desc}</span></div><em>${esc(expr)}</em></button>`
- }).join('')}<p class="sub">${isAuthor()?'点头像查看心境、心结和情绪回顾。':'这里只看得见角色的言行。'}离开空间或运行 24 小时后自动暂停。</p></div></div>`
+ const view=currentFootView(r),content=roomSection40(r,view);
+ saveSection40(r);
+ return `<div class="roomScope40">${journeyHeader(r,view)}${content}</div>`
 }
-actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.id&&f.name===suggestedName(venues[f.venue].name)||!f.name)f.name=k==='own'?'':suggestedName(venues[k].name);f.venue=k;render()};
+actions.venue=k=>{const f=spaceSetup;if(f.name===venues[f.venue].name||!f.id&&f.name===suggestedName(venues[f.venue].name)||!f.name)f.name=k==='own'?'':suggestedName(venues[k].name);f.venue=k;modal.close();render()};
 inputs.roomName=el=>spaceSetup.name=el.value;
 changes.roomPace=el=>spaceSetup.bondPace=el.value;
 changes.roomStyle=el=>spaceSetup.style=el.value;
 changes.roomWeather=el=>spaceSetup.weather=el.value;
-actions.roomActor=id=>{const f=spaceSetup;f.cast=f.cast.includes(id)?f.cast.filter(cid=>cid!==id):[...f.cast,id];render()};
-actions.allRoom=()=>{let f=spaceSetup;f.cast=f.cast.length===w.chars.length?[]:w.chars.map(c=>c.id);render()};
+function updateRoomCast40(cast){
+ spaceSetup.cast=cast;
+ const panel=$('.setupBody40');
+ if(!panel?.matches)return render();
+ for(const el of $$('[data-act="roomActor"]',panel)){
+  const picked=cast.includes(el.dataset.id);
+  if(el.classList.contains('chosen')===picked)continue;
+  el.classList.toggle('chosen',picked);el.setAttribute('aria-pressed',String(picked));
+  if(picked)el.insertAdjacentHTML('beforeend',I('check',16));
+  else $('svg',el)?.remove()
+ }
+ $('.count',panel).textContent=cast.length;
+ const all=$('[data-act="allRoom"]',panel);
+ if(all)all.textContent=cast.length===w.chars.length?'清空':'全选';
+ $('.setupfooter p',panel).textContent=cast.length<2?'请至少选择两位角色':'记忆与羁绊在此空间独立保存';
+ $('[data-act="startSim"]',panel).disabled=cast.length<2
+}
+actions.roomActor=id=>{
+ const ids=spaceSetup.cast;
+ updateRoomCast40(ids.includes(id)?ids.filter(cid=>cid!==id):[...ids,id])
+};
+actions.allRoom=()=>updateRoomCast40(spaceSetup.cast.length===w.chars.length?[]:w.chars.map(c=>c.id));
 actions.startSim=()=>{
  let f=spaceSetup;if(!f?.name.trim()){toast('请填写空间名称');return}
  f.name=f.name.trim();if(f.cast.length<2)return toast('至少选择两位角色');
  if(w.spaces?.some(r=>r.id!==f.id&&r.name===f.name))return toast('空间已存在，请使用其他名称');
- startRoom(f);save();resetSpaceView();render();window.scrollTo(0,0);toast(f.id?'已保存空间':f.template?'地图已展开，推进时间查看角色行踪':'已触发第一场互动')
+ startRoom(f);save();
+ if(f.id)spaceSetup=null;else resetSpaceView();
+ render();window.scrollTo(0,0);toast(f.id?'已保存空间':'已开始模拟')
 };
 actions.cancelSpace=()=>{spaceSetup=null;render()};
 actions.setupRoom=id=>{
@@ -247,11 +261,11 @@ actions.setupRoom=id=>{
  if(!r&&w.spaces?.some(v=>v.name===spaceSetup.name))spaceSetup.name+=' '+(w.spaces.length+1);
  render();window.scrollTo(0,0)
 };
-actions.rooms=()=>show('空间列表',w.spaces.map(r=>`<div class="worldrow">
- <button class="worldpick" data-act="openRoom" data-id="${r.id}"><img src="${r.venue==='own'?artSrc(w.cover):art(r.venue)}" alt="">
+actions.rooms=()=>show('切换空间',w.spaces.map(r=>`<div class="worldrow">
+ <button class="worldpick" data-act="openRoom" data-id="${r.id}"><img src="${roomArt40(r)}" alt="">
  <div><b>${esc(r.name)}</b><small>${simTime(r.time,r.minute)} · ${r.cast.length} 人</small></div>${activeRoom()===r?I('check'):''}</button>
  ${ib('删除空间','deleteRoom','trash',r.id)}</div>`).join(''),btn('新建空间','setupRoom','plus','btn primary'));
-actions.openRoom=id=>{w.spaceId=id;modal.close();save();resetSpaceView();render()};
+actions.openRoom=id=>{if(id===activeRoom()?.id)return modal.close();w.spaceId=id;modal.close();save();resetSpaceView();render()};
 actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的所有记录，收入故事集的文章会保留。',()=>{
  w.spaces=w.spaces.filter(r=>r.id!==id);if(id===w.spaceId)w.spaceId=w.spaces[0]?.id||'';save();resetSpaceView();modal.close();render()
 });
@@ -265,7 +279,7 @@ actions.intervene=()=>{
  if(!isAuthor())return publicIntervention();
  const r=activeRoom(),options='<option value="">随机</option>'+r.cast.map(id=>'<option value="'+id+'">'+esc(who(id).name)+'</option>').join('');
  show('投放事件',`<form id="editor">
- <div class="formbar eventType"><b>普通事件</b>${btn('托付秘密','confide','lock','link')}</div>
+ ${eventOptions40(r)}
  <div class="two"><label class="field">发起角色<select name="a">${options}</select></label><label class="field">互动对象<select name="b">${options}</select></label></div>
  <div class="two"><label class="field">事件类型<select name="tag">${tagList.map((k,i)=>'<option value="'+k+'">'+tags[i]+'</option>').join('')}</select></label><label class="field">天气<select name="weather">${opts(weatherTypes,r.weather)}</select></label></div>
  <label class="field">谁会知道？<select name="visibility" data-change="visibility"><option value="pair">两人亲历 · 之后可以转述</option><option value="all">全员在场 · 当时所有人都知道</option><option value="sealed">仅限两人 · 约定保密</option></select></label>
@@ -277,7 +291,7 @@ actions.eventIdea=()=>{let i=Math.floor(Math.random()*interventions.length);$('[
 actions.triggerEvent=()=>{
  let f=formVals();if(!f)return;if(f.a&&f.a===f.b)return toast('请指定两位不同的角色');if(!f.text)return toast('请填写事件');
  if(activeRoom().map&&!checkMapEvent(activeRoom(),f))return;
- activeRoom().weather=f.weather;modal.close();moveTime(1,f);if(activeRoom().map&&isAuthor())setFootView('log');toast('已触发事件')
+ activeRoom().weather=f.weather;modal.close();const result=moveTime(1,f);if(result?.count)toast('已触发事件')
 };
 const eventById=id=>activeRoom().log.find(l=>l.id===id);
 actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · '+simTime(l.time,l.minute)+'\n\n'+l.body)};

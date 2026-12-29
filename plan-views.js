@@ -179,7 +179,7 @@ actions.planInfo=id=>{
  show(title,`<div class="vowbanner"><div><span>${esc(planState(r,line))}</span><h3>${esc(o.subject)}</h3>${o.deadline?'<p>'+atMinute(whenDue(o))+'</p>':''}</div></div>
  <div class="planKnows">${known}</div><div class="arcnext">${hint}</div>
  <div class="formbar arcform"><b>事情的经过</b>${collection}</div>${related}${chain}`,
- btn('全部','plans','','btn')+(people.length?btn('带入演绎','arcWrite','feather','btn soft'):'')+action,'medium planbox arcbox')
+ btn('全部','plans','','btn')+action,'medium planbox arcbox')
 };
 actions.arcMove=stage=>{
  const {r,line}=currentArc;if(r!==activeRoom())return;
@@ -206,9 +206,3 @@ actions.arcSave=()=>{
  const s={id:uid(),storyDay:roomDay(last),title,cast,names:cast.map(id=>getLabel(id)),body,spaceId:r.id,originId:o.id,arcEnd:last.id,event:o.subject,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  w.stories.unshift(s);save();render();actions.planInfo(o.id);toast('已把截至此刻的经过存进故事集')
 };
-
-actions.arcWrite=()=>{
- const {r,line}=currentArc,o=line.origin,cast=[...line.holders.keys()].filter(who);
- if(cast.length)newDraft(cast,null,{memorySpace:r.id,memoryRef:o.id,event:cast.length===1?'夜深了，'+getLabel(cast[0])+'又翻开那本随身携带的笔记。':'后来，他们又在'+r.name+'相遇了。'})
-};
-

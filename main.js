@@ -43,6 +43,7 @@ const castHeader=()=>`<div class="castbanner">${img(w.cover)}<div><h2>${esc(w.na
 let worldQuery='',sortMode='默认顺序',homeTop=0;
 const whichWorld=id=>state.worlds.find(o=>o.id===id);
 function navigate(target,viaBack=false){
+ if(page==='studio'&&(viaBack||target!=='studio'))closeStage40();
  if(session39&&(viaBack||target!=='space'))release39();
  if(modal.open)modal.close();
  if(confirmBox.open)confirmBox.close();
@@ -68,6 +69,7 @@ window.addEventListener('popstate',e=>{
  navigate(o&&Object.hasOwn(tabs,e.state?.tab)?e.state.tab:'home',true)
 });
 function render(){
+ syncStage40();
  document.body.classList.toggle('inPlay39',!!player39(activeRoom()));
  if(player39(activeRoom()))return renderPlay39();
  if(typeof moodShowcase!=='undefined'&&moodShowcase.active&&page==='home')return moodShow();
@@ -82,7 +84,7 @@ function render(){
  <nav>${Object.entries(tabs).map(([id,[icon,label]])=>btn(label,'go',icon,'navitem'+(page===id?' active':''),id,page===id?'aria-current="page"':'')).join('')}</nav>
  <div class="worldtools33">${viewSwitch()}<button class="setworld"  aria-label="世界设定" title="世界设定" data-act="editWorld" data-id="${w.id}">${I('sliders')}<span>世界设定</span></button></div></div>`;
  $app.className=hub?'wrap gallery':'wrap inner';
- $app.innerHTML=({home,cast:castPage,net:network,space:spacePage,studio:studio,books:books})[page]();
+ $app.innerHTML=({home,cast:castPage,net:network,space:spacePage,studio:studio40,books:books})[page]();
  document.title=hub?'造梦纪 · 我的世界':'造梦纪 · '+tabs[page][1]+' | '+w.name;
 }
 function home(){
@@ -138,11 +140,13 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.9 · 入梦</h3>
+ <h3 class="labelhead">造梦纪 V4.0 · 对戏</h3>
+ <p class="sub">在「剧情演绎」选角色、写开场。逐句观看，随时加入旁白或对白。之前的草稿在「整段演绎」里。自由空间的纪事、角色、地图和未完的事各有固定位置。</p>
+ <h3 class="labelhead">入梦</h3>
  <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>
  ${btn('试演「第九声之前」','intro39','moon','link')}
  <h3 class="labelhead">暗流</h3>
- <p class="sub">在自由空间点「多人剧情」，安排三至六人同场演出。在「关系图谱 → 实时关系」查看社交圈、流言、主观印象和名声，或回顾以往的关系。旧档的印象与圈子从已有纪事推算。</p>
+ <p class="sub">在自由空间的「投放事件」中选择「多人剧情」，安排三至六人同场演出。在「关系图谱 → 实时关系」查看社交圈、流言、主观印象和名声，或回顾以往的关系。旧档的印象与圈子从已有纪事推算。</p>
  ${btn('试演「灯塔熄灭之后」','troupeIntro','users','link')}
  <h3 class="labelhead">心潮</h3>
  <p class="sub">在「自由空间」用作者视角点角色，查看心境、心结与情绪回顾。读取旧档时，会根据留存的经历推算新增心境与心结。在「调整空间」中设置心理模拟强度。角色档案可以调整心理特征与锁定项。</p>

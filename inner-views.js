@@ -11,13 +11,13 @@ actions.viewMode=()=>{
  show('切换视角',`<p class="modeWorld">${esc(w.name)}</p>
  ${choice(true,'spark','上帝视角','读心声、日记与秘密，查看双方的关系变化，决定下一段剧情。')}
  ${choice(false,'eye','观察视角','看角色的动作和对白，猜一猜他们在想什么。私下事件、真实感受和作者稿件会隐藏。')}
- <button class="chooseMode" data-act="choose39">${I('moon',23)}<div><b>扮演视角</b><p>选择一位角色，用自己的话回应，只读本人知道的事。</p></div></button>
  <p class="sub">视角只影响这个世界的展示。角色仍会各自记忆和成长，你随时可以切回来。${aiBusy?'切换将停止当前本机演绎。':''}</p>`,btn('取消','close'),'medium modeDialog')
 };
 actions.applyMode=key=>{
  const observe=key==='watch';
  if(observe!==!isAuthor()){
   if(observe)stopModel();
+  if(page==='space')resetFootFilters();
   w.observer=observe;cardQuery='';graphFocus='';graphPage=0;selectedDay='all';eventLimit=8;save()
  }
  modal.close();render();toast(observe?'已切换到观察视角':'已切换到上帝视角')
@@ -128,14 +128,14 @@ function onlookerCard(id){
  const r=activeRoom();if(!r||!who(id))return;
  const rows=r.log.filter(l=>visibleScene(l)&&l.ear!==id&&innerCast(l).includes(id)).slice(0,8);
  show('最近的言行',`<div class="membanner">${ava(who(id))}<div><h3>${esc(getLabel(id))}</h3><p>${esc(r.name)} · ${esc(currentExpression(r,psyche(r,id)))}</p></div></div>
- <div class="thread">${rows.map(l=>outsideStory(r,l)).join('')||'<p class="sub">还没有看见这个人的公开活动。</p>'}</div>`,btn('切换视角','viewMode','eye','btn soft'),'medium notebook')
+ <div class="thread">${rows.map(l=>outsideStory(r,l)).join('')||'<p class="sub">还没有看见这个人的公开活动。</p>'}</div>`,btn('完成','close'),'medium notebook')
 }
 function observeNotice(){
  return `<div class="watchNote">${I('eye',17)}<span>观察中 · 只看公开言行，私下的故事仍在继续。</span>${btn('切换视角','viewMode','','link')}</div>`
 }
 function publicRelations(){
- const r=graphSpace(),title=innerTitle('关系图谱',btn('切换视角','viewMode','eye','btn soft'));
- if(!r)return title+empty('net','进入自由空间后，可以从这里回看两个人的公开互动。',btn('自由空间','go','planet','btn primary','space'));
+ const r=graphSpace(),title=innerTitle('关系图谱');
+ if(!r)return title+empty('net','进入自由空间后，可以从这里回看两个人的公开互动。');
  const pairs=new Map();
  for(const l of r.log){
   if(!visibleScene(l)||!who(l.a)||!who(l.b))continue;
@@ -151,7 +151,7 @@ function publicRelations(){
  return title+`<div class="watchNetwork"><h3>公开互动</h3><select aria-label="查看空间" data-change="graphRoom">${w.spaces.map(x=>opt(x.id,x.name,r.id)).join('')}</select></div>
  <p class="sub">观察视角只记录两个人一起出现过的场合。点开看看他们说过什么。</p>
  <div class="publicPairs">${choices.map(o=>`<button class="panel publicPair" data-act="sightings" data-id="${o.key}"><div class="pair">${ava(who(o.a))}${ava(who(o.b))}</div><b>${esc(getLabel(o.a))} 与 ${esc(getLabel(o.b))}</b><span>${o.events.length} 次</span>${I('next',15)}</button>`).join('')}</div>
- ${!choices.length?empty('net','还没有观察到公开互动。',btn('进入空间','enterGraphSpace','planet','btn soft')):''}`
+ ${!choices.length?empty('net','还没有观察到公开互动。'):''}`
 }
 function publicIntervention(){
  const r=activeRoom();

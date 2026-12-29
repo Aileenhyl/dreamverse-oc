@@ -10,7 +10,6 @@ function graphTools(live){
 }
 actions.graphMode=t=>{socialView='全部关系';graphMode=t;graphFocus='';graphPage=0;render()};
 changes.graphRoom=el=>{graphRoom=el.value;graphFocus='';graphPage=0;render()};
-actions.roomNetwork=()=>{socialView='全部关系';graphMode='实时关系';graphFocus='';graphPage=0;graphRoom=activeRoom().id;navigate('net')};
 actions.bondOptions=()=>{
  const r=graphSpace();
  show('羁绊设置',`<div class="settingline"><label for="shyMode">隐藏情感数值</label><input type="checkbox" id="shyMode" ${hideFeelings()?'checked':''}></div>
@@ -115,7 +114,7 @@ document.addEventListener('keydown',e=>{
 });
 function liveGraph(top){
  let r=graphSpace();
- if(!r)return top+empty('net','开启自由空间后，两人的每次相遇都会在这里留下痕迹。',btn('前往自由空间','go','planet','btn primary','space'));
+ if(!r)return top+empty('net','开启自由空间后，两人的每次相遇都会在这里留下痕迹。');
  top+=socialNav(r);
  const pane=socialSubview(r);
  if(pane)return top+pane;
@@ -124,7 +123,7 @@ function liveGraph(top){
  const ids=r.people.map(p=>p.id).filter(who);
  if(!ids.includes(graphFocus))graphFocus='';
  if(r.isPast&&ids.length<2)return top+empty('users','这时还没有两人相遇的记录。');
- if(ids.length<2)return top+empty('users','至少需要两位角色参与这个空间。',btn('调整空间','changeGraphSpace','sliders','btn primary',r.id));
+ if(ids.length<2)return top+empty('users','至少需要两位角色参与这个空间。');
  const pairs=liveRelations(r,ids).filter(socialMatch);
  const other=ids.filter(id=>id!==graphFocus),per=graphFocus?8:9;
  const pages=Math.ceil(other.length/per);
@@ -155,7 +154,6 @@ function liveGraph(top){
  ${pairs.map(bondPairButton).join('')||'<p class="sub">这个视图中还没有符合条件的关系。</p>'}
  </div></div>`
 }
-actions.changeGraphSpace=id=>{w.spaceId=id;resetSpaceView();navigate('space');actions.setupRoom(id)};
 function personalHearts(r,id){
  const ids=r.people.map(p=>p.id).filter(x=>who(x)&&x!==id);
  return `<h3 class="labelhead">我眼中的他们</h3>${ids.map(x=>{
@@ -211,19 +209,12 @@ function showPair(){
  const events=heartHistory(r,a,b,solo);
  const panels=portraitHeart(r,a,b,solo)+(solo?'':portraitHeart(r,b,a));
  const left=solo?btn('返回状态','backStatus','back'):btn('关闭','close');
- const right=solo||r.isPast?'':btn('带入演绎','actPair','feather','btn primary');
  show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${r.isPast?'历史回顾 · ':''}${esc(r.name)} · ${atMinute(worldMinutes(r))}${solo?'':' · 作者视角'}</div>
  <div class="heartcolumns ${solo?'solo':''}">${panels}</div>
  ${!r.isPast&&typeof impressionPair==='function'?impressionPair(r,a,b,solo):''}
  ${!r.isPast&&!solo?hurtPair(r,a,b)+relationLines(r,a,b)+goalRelation(r,a,b)+pairYears(r,a,b):''}
  <h3 class="labelhead">关系变化 <span class="count">${events.length}</span></h3>
  ${events.length?`<div class="thread heartTrail">${events.slice(0,limit).map(turnInHeart).join('')}</div>`:'<p class="sub">还没有改变这段关系的经历。</p>'}
- ${events.length>limit?btn('更早的变化','moreHearts','down','btn widebtn'):''}`,left+right,solo?'medium heartDetail':'wide heartDetail')
+ ${events.length>limit?btn('更早的变化','moreHearts','down','btn widebtn'):''}`,left,solo?'medium heartDetail':'wide heartDetail')
 }
 actions.moreHearts=()=>{const pos=$('.mbody',modal).scrollTop;pairView.limit+=12;showPair();$('.mbody',modal).scrollTop=pos};
-actions.actPair=()=>{
- const {r,a,b}=pairView;
- const e=heartHistory(r,a,b,false).find(({l})=>{const line=incident(r,l.id);return line?.holders.has(a)&&line.holders.has(b)});
- newDraft([a,b],null,{memorySpace:r.id,memoryRef:e?.l.ref||e?.l.id||'',event:'再次见面时，'+getLabel(a)+'想起上次没能说完的话。'})
-};
-actions.enterGraphSpace=()=>{const r=graphSpace();if(r)w.spaceId=r.id;resetSpaceView();navigate('space')};

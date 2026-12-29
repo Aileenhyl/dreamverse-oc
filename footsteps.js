@@ -19,11 +19,16 @@ function applyFootFilter(key,value){
 }
 changes.footActor=e=>applyFootFilter('actor',e.value);
 changes.footPlace=e=>applyFootFilter('site',e.value);
+actions.filter40=()=>{
+ const r=activeRoom();if(!r)return;
+ const v=roomState40(r);v.filtersOpen=!v.filtersOpen;
+ const b=$('[data-act="filter40"]');
+ if(b&&b.setAttribute){
+  b.setAttribute('aria-expanded',String(v.filtersOpen));$('#footFilters40').hidden=!v.filtersOpen
+ }
+};
 actions.footImportant=()=>applyFootFilter('important',!footFilters.important);
 actions.footWalks=()=>applyFootFilter('walks',!footFilters.walks);
-actions.footLocate=site=>{
- if(activeRoom()?.map?.places.some(p=>p.id===site))setFootView('map','',site)
-};
 actions.footClear=()=>{pauseClock(false);resetFootFilters();render()};
 actions.footClearDay=()=>{pauseClock(false);resetFootFilters(followingActor(activeRoom()));render()};
 const footDay=n=>String(Math.floor(n/1440)+1);
@@ -70,13 +75,24 @@ function footAuthorEntry(r,l,first){
  const tag=l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
- return `<article class="entry" id="evt-${esc(l.id)}">
- <div class="logmeta"><time>${esc(atMinute(worldMinutes(l)))}</time>${footPin(l.place)}<span>${esc(l.weather)}</span><span class="tag ${l.manual?'canon':''}">${esc(tag)}</span>${importantBeat(l)?'<span class="footNotable">'+I('diamond',12)+'重要</span>':''}</div>
- <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>${absent}${aside}
- ${impactRow(l)}${listenStrip(r,l,first)}${l.ensemble?ensembleLink(r,l):""}
- <details class="entrybody" ${first?'open':''} data-id="${esc(l.id)}"><summary>事件后续</summary>
- <p>${esc(l.body.slice(l.summary.length).trim())}</p>
- <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${eventLoomButton(r,l)}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
+ const time=atMinute(worldMinutes(l)),open=roomState40(r).expanded.get(l.id)??first;
+ const savedAction=saved?`<span class="saved40">${I('check',15)}已存为${saved.canon?'正史':'番外'}</span>`:btn('存为番外','saveEvent','bookmark','link',l.id);
+ const actors=[...new Set((l.ensemble?ensembleIds(l):[l.a,l.b,l.c]).filter(who))].slice(0,4).map(id=>ava(who(id))).join('');
+ const more=l.body.slice(l.summary.length).trim();
+ return `<article class="entry logEntry40" id="evt-${esc(l.id)}">
+ <aside class="stamp40"><time>${time.slice(-5)}</time><span>${esc(time.slice(0,-6))}</span>${footPin(l.place)}</aside>
+ <div class="words40">
+ <div class="byline40">${actors?`<div class="actors40">${actors}</div>`:''}<span>${esc(tag)}</span>${importantBeat(l)?'<span class="footNotable">'+I('diamond',11)+'重要</span>':''}<small>${esc(l.weather)}</small></div>
+ <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>
+ <details class="entrybody" ${open?'open':''} data-id="${esc(l.id)}" data-log40="${esc(l.id)}" data-initial="${open}">
+ <summary><span>事件后续</span>${I('down',15)}</summary>
+ ${more?`<p>${esc(more)}</p>`:''}${absent}${aside}${impactRow(l)}
+ ${l.ensemble?ensembleLink(r,l):''}
+ <div class="logactions actionsLog40">
+ ${listenStrip(r,l,first)}
+ ${l.arc?'':knowledgeButton(r,l)}
+ ${savedAction}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}
+ </div></details></div></article>`
 }
 function footLog(r){
  const author=isAuthor(),all=author?r.log:r.log.filter(visibleScene);
@@ -104,14 +120,20 @@ function footLog(r){
  const select=(label,key,items,value,any)=>`<select aria-label="${label}" data-change="${key}">${opt('',any,value)}${[...items].map(([id,name])=>opt(id,name,value)).join('')}</select>`;
  const shown=entries.slice(0,eventLimit).map((l,i)=>author?footAuthorEntry(r,l,i===0):footPublicEntry(r,l)).join('');
  const blank=filtered?footEmpty('没有符合这些条件的纪事。','footClear'):footEmpty(author?'还没有留下纪事，推进一会儿时间吧。':'还没有看见公开互动。');
+ const open=roomState40(r).filtersOpen,amount=[actor,site,important,selectedDay!=='all'].filter(Boolean).length;
+ const heading=author?'空间纪事':'公开纪事';
  return `<section class="panel logpanel footLog">
- <div class="footHead"><h3>${author?'空间纪事':'看见的片段'} <span class="count">${entries.length}</span></h3>
+ <div class="feedBar40">
+ <h3>${heading} <span class="count">${entries.length}</span></h3>
+ <button data-act="filter40" type="button" aria-expanded="${open}" aria-controls="footFilters40" class="filter40">${I('sliders',16)}筛选${amount?' · '+amount:''}${I('down',14)}</button>
+ <div class="footFilters" id="footFilters40" ${open?'':'hidden'}>${day}${select('按角色查看','footActor',actors,actor,'全部角色')}${select('按地点查看','footPlace',places,site,'全部地点')}${footFlag('只看重要','footImportant','important','star')}
  ${filtered&&shown?btn('清除筛选','footClear','refresh','link'):''}</div>
- <div class="footFilters">${day}${select('按角色查看','footActor',actors,actor,'全部角色')}${select('按地点查看','footPlace',places,site,'全部地点')}${footFlag('只看重要','footImportant','important','star')}</div>
+ ${btn('投放事件','intervene','plus','btn soft','',r.cast.length<2?'disabled':'')}
+ </div>
  <div class="thread">${shown||blank}</div>${eventLimit<entries.length?btn(author?'查看更早的事件':'查看更早的片段','moreEvents','down','btn widebtn'):''}</section>`
 }
 
-// Use each memory snapshot, not the current holder table: a later correction
+// Use each memory// Use each memory snapshot, not the current holder table: a later correction
 // must not change what this character believed at the time.
 function footMemoryEntry(r,id,row){
  const l=row.event;
@@ -137,19 +159,19 @@ function footProfile(r,id,cast){
  const name=place(target);
  const location=travelling?(name?'前往'+name:'在路上'):name||r.name;
  const pin=I('footPin',16)+esc(location);
- const here=name?`<button class="footHere" data-act="footLocate" data-id="${esc(target)}" title="在地图上定位" aria-label="在地图上定位${esc(name)}">${pin}${I('down',13)}</button>`:`<div class="footHere">${pin}</div>`;
+ const here=`<div class="footHere">${pin}</div>`;
  const mode=author&&r.map&&p.activity?`<div class="footDoing"><b>${esc(p.activity)}</b>${p.to&&!p.at&&p.eta>worldMinutes(r)?'<small>预计 '+esc(atMinute(p.eta))+' 到达</small>':''}${p.why?'<p>'+esc(p.why)+'</p>':''}</div>`:'';
- const inner=author?`<section class="footMind"><div class="footHead"><h3>当前心境</h3>${btn('心声与日记','participant','thought','link',id)}</div>${mindScale(psyche(r,id).mind,null,{history:psyche(r,id).history})}</section>`:'';
+ const inner=author?`<details class="footMind" data-log40="heart" ${roomState40(r).heartOpen?'open':''}><summary>当前心境${I('down',17)}</summary>${mindScale(psyche(r,id).mind,null,{history:psyche(r,id).history})}</details>`:'';
  return `<aside class="panel footProfile">
- <div class="footLead"><button data-act="participant" data-id="${esc(id)}" aria-label="${esc('查看'+c.name+(author?'的心声':'的公开互动'))}">${ava(c)}</button>
+ <div class="footLead">${ava(c)}
  <div><label>跟随角色<select data-change="footActor" aria-label="跟随角色">${personOpts(cast,id)}</select></label>
- ${here}</div></div>
+ ${here}</div>${btn(author?'角色心声':'最近言行','participant',author?'thought':'eye','btn soft',id)}</div>
  ${mode}${inner}
  <p class="footPrivacy">${I(author?'feather':'eye',16)}<span>${author?'只记录这个角色的足迹，以及亲历、目击或听来的事。':'观察中 · 只看这个角色参与的公开互动。'}</span></p></aside>`
 }
 function footFollow(r){
  const cast=r.cast.filter(who),id=followingActor(r);
- if(!id||!getPerson(r,id))return empty('user','空间里还没有可跟随的角色。',btn('调整空间','setupRoom','sliders','btn soft',r.id));
+ if(!id||!getPerson(r,id))return empty('user','空间里还没有可跟随的角色。');
  footFilters.actor=id;
  const author=isAuthor();
  // Do not consult the private journal in observation mode. A remote listener
