@@ -33,3 +33,21 @@
  .intentActor>summary small{white-space:normal;max-width:44%}
  .intentControls .link{min-height:36px}
 }
+
+.goalFields42{margin:0 0 14px;min-width:0}
+.goalHeading42,.goalInput42,.goalGroup42>summary{display:flex;align-items:center;gap:8px}
+.goalHeading42{justify-content:space-between;font-size:14px;color:#dcdcf1}
+.goalHeading42 .link{font-size:13px;min-height:36px;gap:3px}
+.goalHeading42 svg,.goalInput42 svg{width:16px;height:16px}
+.goalInput42+.goalInput42{margin-top:8px}
+.goalInput42 textarea{margin:0;min-width:0;flex:1;field-sizing:content;min-height:44px;max-height:10em}
+.goalInput42 .iconbtn{border:1px solid var(--line)}
+.goalInput42 .iconbtn:hover{color:#ffb4cb}
+.goalGroup42{min-width:0;margin:10px 0;padding:0 14px;background:#9281d609;border:1px solid var(--line);border-radius:12px}
+.goalGroup42>summary,.goalGroup42[open]>summary{margin:0;cursor:pointer;list-style:none;padding:12px 0;color:#ede9ff;font-size:15px;font-weight:600}
+.goalGroup42>summary::-webkit-details-marker{display:none}
+.goalGroup42>summary span{font-size:13px;font-weight:500;color:var(--lilac)}
+.goalGroup42>summary:after{content:"";margin:0 5px 4px auto;transform:rotate(45deg);width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0}
+.goalGroup42[open]>summary:after{transform:rotate(225deg);margin-top:5px;margin-bottom:0}
+.goalGroup42 .intentCard>b{white-space:pre-wrap}
+@container(max-width:380px){.goalGroup42{padding:0 10px}}

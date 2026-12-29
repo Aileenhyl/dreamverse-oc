@@ -32,14 +32,28 @@ function arcButton(r,l){
  const line=incident(r,l.id);
  return btn(planType(line.origin)+'进度 · '+planState(r,line),'planInfo',planSymbol(l),'knowbutton arcbtn',line.origin.id)
 }
-function personalPlans(r,id){
- const rows=arcLines(r).filter(line=>line.holders.has(id)).slice(0,8);
+function roomWishes42(r,actorId){
+ return wishesOf42(r,actorId).reverse().sort((a,b)=>worldMinutes(lastBeat(b))-worldMinutes(lastBeat(a))).map(line=>({
+  subject:line.origin.subject,id:line.origin.id,status:planState(r,line),finished:finished(line)
+ }))
+}
+function wishRows42(title,rows){
  if(!rows.length)return '';
- return '<div class="personArcs"><b>我记得的心愿与约定</b>'+rows.map(l=>{
+ const more=rows.length>5?`<details class="fold41"><summary>查看其余 ${rows.length-5} 项</summary>${rows.slice(5).join('')}</details>`:'';
+ return `<div class="personArcs"><b>${title} · ${rows.length}</b>${rows.slice(0,5).join('')}${more}</div>`
+}
+function unstartedWishes42(r,id){
+ const started=new Set(wishesOf42(r,id).map(l=>l.origin.subject));
+ return wishRows42('还未开始的心愿',profileWishes42(who(id)).filter(s=>!started.has(s)).map(s=>
+  `<div>${I('star',16)}<span>${esc(s)}</span></div>`))
+}
+function personalPlans(r,id){
+ const rows=arcLines(r).filter(line=>line.holders.has(id));
+ return wishRows42('我记得的心愿与约定',rows.map(l=>{
   const o=l.origin,k=l.holders.get(id),beat=l.events.find(e=>e.id===k.evidence);
   const flag=participantStage(beat,id);
   return `<div>${I(planSymbol(o),16)}<span>${esc(o.subject)}</span><small>${flag}</small></div>`
- }).join('')+'</div>'
+ }))
 }
 function activeThreads(r){
  const next=l=>l.origin.deadline||Infinity;
@@ -55,10 +69,42 @@ function planCard(r,line){
  <small>${o.arc?planType(o)+' · '+esc(names.join('、')):'误信者 · '+esc(r.cast.filter(id=>line.holders.get(id)?.incorrect).map(id=>getLabel(id)).join('、'))}</small></div><span class="tag ${risk?'canon':''}">${esc(status)}</span></button>`
 }
 let planEditor;
+// Each actor keeps a free-text draft and a separate draft for each profile wish.
+function wishDraft42(f){
+ if(!f.drafts.has(f.a))f.drafts.set(f.a,{source:nextWish42(f.r,f.a),texts:new Map()});
+ return f.drafts.get(f.a)
+}
+function wishSource42(f){
+ const choices=profileWishes42(who(f.a)),draft=wishDraft42(f);
+ f.wish=draft.texts.get(draft.source)??draft.source;
+ if(!choices.length)return '';
+ const started=new Map(roomWishes42(f.r,f.a).reverse().map(x=>[x.subject,x]));
+ const options=choices.map((subject,i)=>{
+  const x=started.get(subject),status=x?(x.finished?'已完成 · ':'进行中 · '):'';
+  return `<option value="${i}" ${draft.source===subject?'selected':''} ${x&&!x.finished?'disabled':''}>${status}${i+1}. ${esc(trim(subject,48))}</option>`
+ });
+ return `<label class="field">选择档案心愿或自由填写<select data-change="wishSource42">${opt('','自由填写',draft.source)}${options.join('')}</select></label>`
+}
+actions.takeWish42=(actorId,el)=>{
+ const r=activeRoom(),subject=el?.dataset.wish?.trim();
+ if(!fullChronicle()||!r||!here(r,actorId)||!subject)return;
+ const current=roomWishes42(r,actorId).find(x=>x.subject===subject&&!x.finished);
+ if(current)return actions.planInfo(current.id);
+ actions.newPlan('wish',{dataset:{who:actorId,wish:subject}})
+};
 actions.newPlan=(type,el)=>{
- const r=activeRoom();if(r.cast.length<2)return toast('请先让至少两位角色进入空间');
- const id=el?.dataset.who||futureLead(r)||r.cast[0];
- planEditor={r,a:id,b:r.cast.find(x=>x!==id),type,pledge:'',wish:who(id).goal||'',hours:12,plan:'auto',from:''};
+ const r=activeRoom();if(!fullChronicle()||!r)return;
+ if(r.cast.length<2)return toast('请先让至少两位角色进入空间');
+ const id=el?.dataset.who||futureLead(r)||r.cast.find(a=>canJoin(r,a))||r.cast[0];
+ if(!here(r,id))return;
+ if(type==='wish'&&!canJoin(r,id))return toast('请等'+getLabel(id)+'醒来并抵达地点后再开始追寻。');
+ planEditor={r,a:id,b:r.cast.find(x=>x!==id),type,pledge:'',drafts:new Map(),hours:12,plan:'auto',from:''};
+ const subject=el?.dataset.wish?.trim();
+ if(type==='wish'&&subject){
+  const draft=wishDraft42(planEditor);
+  draft.source=profileWishes42(who(id)).includes(subject)?subject:'';
+  draft.texts.set(draft.source,subject)
+ }
  renderPlanEditor()
 };
 actions.linkPledge=id=>{
@@ -77,16 +123,17 @@ function renderPlanEditor(){
  const f=planEditor,r=f.r,isWish=f.type==='wish',members=planMembers(f);
  if(r.map){
   const eligible=members.filter(a=>canJoin(r,a)&&(isWish||members.some(b=>b!==a&&canMeet(r,a,b))));
-  if(eligible.length&&!eligible.includes(f.a)){f.a=eligible[0];if(isWish&&!f.wish)f.wish=who(f.a).goal||''}
+  if(eligible.length&&!eligible.includes(f.a))f.a=eligible[0]
  }
+ const source=isWish?wishSource42(f):'';
  const linked=f.from?incident(r,f.from):null;
  const modes=[['auto','由角色决定'],['keep',f.r.map?'如期到场则兑现':'按时兑现'],['miss','错过约定']];
- const desc=isWish?'心愿只写进本人的记忆。需要帮手时，你可以从这段心愿的进度中指定一位知情人。':f.r.map?'请在同一地点许下约定，届时双方需回到这里。路途、作息或临时改道都可能让他们错过彼此。':'到期时，性格、精力和信任会影响选择。若有人离场，重逢时再处理逾期的约定。';
+ const desc=isWish?'可以同时追寻多个心愿。这里的修改只保存在当前空间。主动求助前，只有本人知道这份心愿。':f.r.map?'请在同一地点许下约定，届时双方需回到这里。路途、作息或临时改道都可能让他们错过彼此。':'到期时，性格、精力和信任会影响选择。若有人离场，重逢时再处理逾期的约定。';
  const group=linked?`<div class="smallref">${I('flow',16)}缘起 · ${esc(linked.origin.title)}　仅可选择知情人</div>`:toggles(['约定','心愿'],isWish?'心愿':'约定','switchPlan');
  show('新建'+(isWish?'心愿':'约定'),`<form id="editor" class="planform">${group}
  <div class="${isWish?'singlefield':'two'}"><label class="field">${isWish?'谁的心愿':'承诺人'}<select name="a" data-change="planActor">${meetOptions(f.r,members,f.a)}</select></label>
  ${isWish?'':`<label class="field">向谁承诺<select name="b">${meetOptions(f.r,members.filter(cid=>cid!==f.a),f.b,f.a)}</select></label>`}</div>
- ${field(isWish?'想做的事':'约定的内容','subject',{subject:f[f.type]},isWish?'例如，找回遗失的航海日志':'例如，日落前把修好的星图交还给对方',3,isWish?600:500,'required')}
+ ${source}${field(isWish?'想做的事':'约定的内容','subject',{subject:f[f.type]},isWish?'例如，找回遗失的航海日志':'例如，日落前把修好的星图交还给对方',3,isWish?600:500,'required')}
  ${isWish?'':`<div class="two"><label class="field">多久后兑现<select data-change="planHours" name="hours">${[1,3,6,12,24,48,72,168].map(n=>opt(n,n<24?n+' 小时':n/24+' 天',Number(f.hours))).join('')}</select></label><label class="field">到期结果<select name="plan">${modes.map(([k,v])=>opt(k,v,f.plan)).join('')}</select></label></div>
  <div class="timerline">${I('clock',17)}<span id="dueTime">${deadlineText(f)}</span></div>`}
  <p class="sub planhint">${desc}</p></form>`,
@@ -95,24 +142,47 @@ function renderPlanEditor(){
 actions.switchPlan=label=>{
  const f=planEditor,type=label==='心愿'?'wish':'pledge';
  if(type===f.type)return;
- const raw=new FormData($('#editor'));f[f.type]=raw.get('subject');
- for(const k of ['a','b','hours','plan'])if(raw.has(k))f[k]=raw.get(k);
+ const raw=new FormData($('#editor'));
+ if(f.type==='wish'){
+  const draft=wishDraft42(f);
+  draft.texts.set(draft.source,raw.get('subject'));f.wishActor=f.a
+ }else{
+  f.pledge=raw.get('subject');f.pledgeActor=f.a;
+  for(const k of ['b','hours','plan'])if(raw.has(k))f[k]=raw.get(k)
+ }
+ f.a=(type==='wish'?f.wishActor:f.pledgeActor)||f.a;
  f.type=type;renderPlanEditor()
 };
+function switchWish42(actorId,source){
+ const f=planEditor;
+ if(!f||f.type!=='wish'||!here(f.r,actorId)||!canJoin(f.r,actorId))return;
+ const before=wishDraft42(f);
+ before.texts.set(before.source,$('[name=subject]',modal).value);
+ f.a=actorId;
+ if(source!==undefined)wishDraft42(f).source=source;
+ renderPlanEditor();
+ $(source===undefined?'[name=a]':'[data-change=wishSource42]',modal)?.focus?.()
+}
+changes.wishSource42=e=>{
+ const f=planEditor;
+ const subject=e.value===''?'':profileWishes42(who(f.a))[Number(e.value)];
+ if(subject!==undefined)switchWish42(f.a,subject)
+};
 changes.planActor=e=>{
- const f=planEditor;f.a=e.value;
- if(f.type==='wish'){
-  f.wish=who(f.a).goal||'';$('[name=subject]',modal).value=f.wish
- }else{
-  const sel=$('[name=b]',modal);
-  sel.innerHTML=meetOptions(f.r,planMembers(f).filter(id=>id!==e.value),sel.value,e.value)
- }
+ const f=planEditor;
+ if(f.type==='wish')return switchWish42(e.value);
+ f.a=e.value;
+ const sel=$('[name=b]',modal);
+ sel.innerHTML=meetOptions(f.r,planMembers(f).filter(id=>id!==e.value),sel.value,e.value)
 };
 changes.planHours=e=>{planEditor.hours=Number(e.value);$('#dueTime').textContent=deadlineText(planEditor)};
 actions.createPlan=()=>{
  const f=formVals();if(!f)return;
  const {r,type,from}=planEditor;
- if(r!==activeRoom()||!f.subject)return toast('请填写内容');
+ if(!fullChronicle()||r!==activeRoom())return;
+ if(!f.subject)return toast('请填写内容');
+ if(type==='wish'&&f.a!==planEditor.a)return toast('请重新选择角色的心愿');
+ if(type==='wish'&&wishesOf42(r,f.a).some(l=>!finished(l)&&l.origin.subject===f.subject.trim()))return toast('这位角色正在追寻同一个心愿，请换一条。');
  if(r.map&&(!f.a||(type==='pledge'&&!f.b)||!canMeet(r,f.a,type==='wish'?'':f.b)))return toast(type==='wish'?'请先选择一位清醒的角色。':'请先让两位清醒的角色在同一地点碰面。');
  const l=type==='wish'?startWish(r,f.a,f.subject):openPledge(r,f.a,f.b,f.subject,Number(f.hours),f.plan,from);
  if(!l)return toast('请检查参与者，或查看已有的同一件事');

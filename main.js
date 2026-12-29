@@ -141,8 +141,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.1.1 · 拾页</h3>
- <p class="sub">故事集里，选「正史」就能写正史，选「番外」就能写番外。草稿会记住分类。物品可以同时按持有人和状态筛选。在「未完的事 → 推进设置」可对照三种剧情控制模式。</p>
+ <h3 class="labelhead">造梦纪 V4.2 · 经纬</h3>
+ <p class="sub">在「未完的事」里，点剧情线旁的「设置」就能单独选择推进模式、分类和置顶。点「角色计划」中的名字，可以给同一个人安排多项目标和心愿。</p>
  <h3 class="labelhead">入梦</h3>
  <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>
  ${btn('试演「第九声之前」','intro39','moon','link')}

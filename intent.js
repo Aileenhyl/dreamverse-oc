@@ -14,6 +14,7 @@ function intentCalls(c){
 }
 function validIntent(c,id){
  for(const [k,n] of Object.entries(intentLengths))if(k in c&&(typeof c[k]!=='string'||c[k].length>n))return false;
+ if('goals42' in c&&!validEntries42(c))return false;
  if('intentPriority' in c&&!intentPriorityNames.includes(c.intentPriority)||'intentUrgency' in c&&!intentUrgencyNames.includes(c.intentUrgency)||'voiceStyle' in c&&!intentStyles.includes(c.voiceStyle))return false;
  if(!('voiceCalls' in c))return true;
  if(typeof c.voiceCalls!=='string'||c.voiceCalls.length>1000000)return false;
@@ -38,13 +39,114 @@ function readIntent(c,fields){
  fields.voiceCalls=calls.length?JSON.stringify(calls):'';
  return validGoals41(c,fields)
 }
+// Entries keep their IDs when a different row is edited, removed or promoted.
+// The original fields mirror the first entry for older story generators.
+const goalTypes42={
+ short:{field:'intentShort',name:'近期目标',max:160,hint:'如 找到通往旧塔的路'},
+ long:{field:'intentLong',name:'长期目标',max:240,hint:'如 查明母亲失踪的原因'},
+ wish:{field:'goal',name:'心愿',max:500,hint:'如 再听一次故乡的摇篮曲'}
+};
+function profileEntries42(c){
+ if(c.goals42)return JSON.parse(c.goals42);
+ return Object.entries(goalTypes42).flatMap(([slot,{field}])=>{
+  const subject=String(c[field]||'').trim();
+  return subject?[{id:slot,slot,subject}]:[]
+ })
+}
+function profileWishes42(c){
+ return [...new Set(profileEntries42(c).filter(g=>g.slot==='wish').map(g=>g.subject))]
+}
+function planCounts42(goals,wishes){
+ return goals+' 项目标 · '+wishes+' 个心愿'
+}
+// Bind older room rows while the unedited profile still tells us whether
+// its long slot was a goal or an investigation started from a wish.
+function retainGoalKeys42(c){
+ if(!c.id||c.goals42)return;
+ for(const room of w.spaces||[]){
+  if(!room.intentions?.length)continue;
+  for(const p of intentSet(room,c))if(p.row&&!p.row.key)p.row.key=p.key
+ }
+}
+function validEntries42(c){
+ if(typeof c.goals42!=='string'||!c.goals42||c.goals42.length>1000000)return false;
+ let rows;
+ try{rows=JSON.parse(c.goals42)}catch{return false}
+ if(!Array.isArray(rows))return false;
+ const seen=new Set(['secret','constructor','prototype','__proto__']),goals=new Set(),wishes=new Set();
+ for(const row of rows){
+  if(!row||Object.keys(row).some(k=>!['id','slot','subject'].includes(k)))return false;
+  const {id,slot,subject}=row;
+  if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(id)||seen.has(id))return false;
+  if(typeof slot!=='string'||!Object.hasOwn(goalTypes42,slot)||Object.hasOwn(goalTypes42,id)&&slot!==id)return false;
+  if(typeof subject!=='string'||!subject||subject.trim()!==subject||subject.length>goalTypes42[slot].max||subject===(c.intentSecret||'').trim())return false;
+  const subjects=slot==='wish'?wishes:goals;
+  if(subjects.has(subject))return false;
+  subjects.add(subject);seen.add(id)
+ }
+ return Object.entries(goalTypes42).every(([slot,{field}])=>(rows.find(g=>g.slot===slot)?.subject||'')===(c[field]||''))
+}
 function validGoals41(c,fields){
+ const rows=[];
+ if(fields.multiIntent42){
+  delete fields.multiIntent42;
+  for(const [k,value] of Object.entries(fields)){
+   const match=/^entry42_(short|long|wish)_(.+)$/.exec(k);
+   if(!match)continue;
+   if(value.trim())rows.push({id:match[2],slot:match[1],subject:value.trim()});
+   delete fields[k]
+  }
+  fields.goals42=JSON.stringify(rows);
+  for(const [slot,{field}] of Object.entries(goalTypes42))fields[field]=rows.find(g=>g.slot===slot)?.subject||''
+ }else rows.push(...profileEntries42({...c,...fields}));
+ const goals=new Set(),wishes=new Set();
+ const secret=(fields.intentSecret??c.intentSecret??'').trim();
+ for(const {id,slot,subject} of rows){
+  const seen=slot==='wish'?wishes:goals;
+  if(subject===secret||seen.has(subject)){
+   const input=$$('textarea[name^="entry42_"]',modal).find(el=>el.name==='entry42_'+slot+'_'+id);
+   const group=input?.closest('details');
+   if(group)group.open=true;
+   input?.focus();
+   toast(subject===secret?'秘密计划与目标或心愿相同，请只保留一项。':'这项'+goalTypes42[slot].name+'已填写过，请合并相同的内容。');
+   return false
+  }
+  seen.add(subject)
+ }
  if(!validIntent({...fields,id:c.id},x=>!!who(x))){toast('请检查角色计划、称呼和说话习惯的长度。');return false}
- const goals=['intentShort','intentLong','intentSecret'].map(k=>fields[k]).filter(Boolean);
- if(fields.intentSecret&&(fields.goal??c.goal)===fields.intentSecret){toast('秘密计划与已有的心愿完全相同，公开心愿可能被他人得知。请只保留一项。');return false}
- if(new Set(goals).size!==goals.length){toast('不同目标写成了同一句话，请保留一项或改成不同的内容。');return false}
  return true
 }
+function goalInput42(slot,row){
+ const {name,max,hint}=goalTypes42[slot],id=row?.id||uid();
+ return `<div class="goalInput42"><textarea data-input="goalTotals42" aria-label="${name}" name="entry42_${slot}_${esc(id)}" rows="${row?.subject.length>32?2:1}" maxlength="${max}" placeholder="${hint}">${esc(row?.subject||'')}</textarea>
+ ${ib('移除这项'+name,'removeGoal42','minus')}</div>`
+}
+function goalFields42(c){
+ const entries=profileEntries42(c);
+ return '<input type="hidden" name="multiIntent42" value="1">'+Object.entries(goalTypes42).map(([slot,{name}])=>{
+  const items=entries.filter(row=>row.slot===slot);
+  return `<section class="goalFields42" aria-label="${name}"><div class="goalHeading42"><span>${name}</span>${btn('添加'+name,'addGoal42','plus','link',slot)}</div>
+  <div class="goalRows42">${items.length?items.map(row=>goalInput42(slot,row)).join(''):goalInput42(slot)}</div></section>`
+ }).join('')
+}
+inputs.goalTotals42=el=>{
+ const panel=el.closest('.intentConfig');
+ if(!panel)return;
+ const filled=$$('[data-input="goalTotals42"]',panel).filter(input=>input.value.trim());
+ const wishes=filled.filter(input=>input.name.startsWith('entry42_wish_')).length;
+ $('.lifeTag',panel).textContent=planCounts42(filled.length-wishes,wishes)
+};
+actions.addGoal42=(slot,el)=>{
+ if(!Object.hasOwn(goalTypes42,slot))return;
+ const rows=el.closest('.goalFields42').querySelector('.goalRows42');
+ rows.insertAdjacentHTML('beforeend',goalInput42(slot));
+ rows.lastElementChild.querySelector('textarea').focus()
+};
+actions.removeGoal42=(_,el)=>{
+ const row=el.closest('.goalInput42'),group=row.closest('.goalFields42');
+ const focus=(row.nextElementSibling||row.previousElementSibling)?.querySelector('textarea')||group.querySelector('[data-act="addGoal42"]');
+ row.remove();inputs.goalTotals42(group);focus.focus()
+};
 function forgetIntent(id){
  for(const c of w.chars)if(c.voiceCalls)c.voiceCalls=JSON.stringify(intentCalls(c).filter(([k])=>k!==id));
  for(const r of w.spaces||[])forgetRoomIntent(r,id)
@@ -53,22 +155,23 @@ function intentFields41(c){
  const profile=intentProfile(c);
  const input=(name,key,hint,lines=0)=>field(name,key,c,hint,lines,intentLengths[key]);
  const select=(name,key,values,value)=>`<label class="field">${name}<select name="${key}">${opts(values,value)}</select></label>`;
- return ` ${input('近期目标','intentShort','如 找到通往旧塔的路')}
- ${input('长期目标','intentLong','如 查明母亲失踪的原因',2)}
- ${input('秘密计划','intentSecret','如 在同伴发现之前找回遗失的钥匙',2)}
+ return `${goalFields42(c)}
+ ${field('秘密计划','intentSecret',c,'如 在同伴发现之前找回遗失的钥匙',2,intentLengths.intentSecret,'data-input="goalTotals42"')}
  <div class="two">${select('优先级','intentPriority',intentPriorityNames,profile.priority)}${select('紧迫性','intentUrgency',intentUrgencyNames,profile.urgency)}</div>
  ${input('愿意付出的代价','intentCost','如 暂时放弃回家的机会')}
  ${input('不能跨越的底线','intentLimit','如 不向他人求助、不能打开那封信')}
 `
 }
 function intentSettings(c){
- const profile=intentProfile(c),calls=new Map(intentCalls(c)),peers=w.chars.filter(x=>x.id!==c.id);
+ const entries=profileEntries42(c),wishes=entries.filter(g=>g.slot==='wish').length;
+ const counts=planCounts42(entries.length-wishes+Number(!!c.intentSecret),wishes);
+ const calls=new Map(intentCalls(c)),peers=w.chars.filter(x=>x.id!==c.id);
  const input=(name,key,hint,lines=0)=>field(name,key,c,hint,lines,intentLengths[key]);
  const select=(name,key,values,value)=>`<label class="field">${name}<select name="${key}">${opts(values,value)}</select></label>`;
- return `<details class="intentConfig"><summary>目标与行动计划 <span class="lifeTag">${profile.priority} · ${profile.urgency}</span></summary>
- <p class="intentTip">在自由空间中逐步行动。每个空间单独记录进度，只有本人知道秘密计划。</p>
+ return `<details class="intentConfig"><summary>目标与心愿 <span class="lifeTag">${counts}</span></summary>
+ <p class="intentTip">目标和心愿都可以添加多项。各空间单独记录进度，只有本人知道秘密计划。</p>
  ${intentFields41(c)}
- <p class="intentTip">底线会影响求助、调查与取舍。已有的「目标与执念」仍归心愿系统管理，也可以在行动计划中手动开启调查。</p>
+ <p class="intentTip">角色会按优先级和底线选择行动。心愿可以在自由空间里逐个开启。</p>
  </details>
  <details class="intentConfig"><summary>语言与称呼 <span class="lifeTag">${esc(c.voiceStyle||'随性格')}</span></summary>
  ${select('说话风格','voiceStyle',intentStyles,c.voiceStyle||'随性格')}
@@ -82,9 +185,9 @@ function intentSettings(c){
 function intentSummary(c,r){
  if(!isAuthor())return '';
  const p=intentProfile(c),calls=intentCalls(c).filter(([id])=>who(id)).map(([id,s])=>getLabel(id)+' → '+s);
- const fields=[['近期目标',p.short],['长期目标',c.intentLong],['秘密计划',p.secret],['愿意付出的代价',p.cost],['底线',p.limit],['人物称呼',calls.join('、')],...Object.entries(intentVoiceFields).map(([k,v])=>[v,c[k]]),['不会说出口',c.voiceAvoid]];
+ const fields=[...profileEntries42(c).map(g=>[goalTypes42[g.slot].name,g.subject]),['秘密计划',p.secret],['愿意付出的代价',p.cost],['底线',p.limit],['人物称呼',calls.join('、')],...Object.entries(intentVoiceFields).map(([k,v])=>[v,c[k]]),['不会说出口',c.voiceAvoid]];
  const list=fields.map(([name,value])=>infoPair(name,value)).join('');
- return `<details class="intentConfig"><summary>行动计划与语言 <span class="lifeTag">${esc(intentStyle(c))} · ${p.priority}</span></summary>
+ return `<details class="intentConfig"><summary>目标、心愿与语言 <span class="lifeTag">${esc(intentStyle(c))} · ${p.priority}</span></summary>
  <p class="intentTip">优先级 · ${p.priority}　紧迫性 · ${p.urgency}</p>
  ${list?'<div class="lifeRows">'+list+'</div>':'<p class="intentTip">可在编辑角色时添加目标和称呼。</p>'}
  ${r?.cast.includes(c.id)&&fullChronicle()?btn('查看空间内的进度','intentBoard','book','link',c.id):''}</details>`
@@ -177,8 +280,7 @@ function voicePrompt(c,cast=[]){
  return c.name+'的口吻为'+intentStyle(c)+'。'+[...pairs,...signals].filter(safe).map(s=>s+'。').join('')+(c.voiceAvoid?'说话有避讳，原话无法确认时用动作代替。':'')
 }
 
-// Each slot is independently scheduled. Existing V3.5 wishes stay with the old
-// scheduler unless their author explicitly starts an investigation here.
+// Each goal has room-local progress. Wishes use their own scheduler.
 const intentStates=['尚未行动','准备中','寻访中','取舍中','暂告一段落','转入剧情','自行搁置'];
 const intentWords=/调查|查明|追查|追寻|查清|查出|探查|研究|解开|破解|寻找|找回|探寻|探明|弄清|探究|查证|求证|揭开|打听|确认真相/;
 function validIntentions(r,id){
@@ -186,35 +288,57 @@ function validIntentions(r,id){
  if(!Array.isArray(r.intentions))return false;
  const slots=new Set(),ids=new Set();
  for(const q of r.intentions){
-  if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).some(k=>!['id','actor','slot','subject','stage','last','helper','site','line','event','pause','reason','tried','lift'].includes(k)))return false;
+  if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).some(k=>!['id','actor','key','slot','subject','stage','last','helper','site','line','event','pause','reason','tried','lift'].includes(k)))return false;
   if(!id(q.id)||!id(q.actor)||typeof q.slot!=='string'||!Object.hasOwn(intentSlots,q.slot)||typeof q.subject!=='string'||!q.subject.trim()||q.subject.length>2000)return false;
   if(!Number.isInteger(q.stage)||q.stage<0||q.stage>=intentStates.length||!Number.isSafeInteger(q.last)||q.last< -1||['pause','tried','lift'].some(k=>typeof q[k]!=='boolean'))return false;
   if(['helper','site','line','event'].some(k=>q[k]!==''&&!id(q[k]))||typeof q.reason!=='string'||q.reason.length>400)return false;
   if(q.slot==='secret'&&(q.line||q.helper)||q.stage===5&&!q.line)return false;
-  const key=q.actor+':'+q.slot;
+  if('key' in q&&(!id(q.key)||(q.slot==='secret')!==(q.key==='secret')))return false;
+  const key=q.actor+':'+(q.key||'legacy:'+q.slot);
   if(slots.has(key)||ids.has(q.id))return false;
   slots.add(key);ids.add(q.id)
  }
  return true
 }
 function intentSet(r,c){
- const profile=intentProfile(c);
- return Object.keys(intentSlots).flatMap(slot=>{
-  const subject=profile[slot].trim();
-  if(!subject)return [];
-  const row=r?.intentions?.find(q=>q.actor===c.id&&q.slot===slot&&q.subject===subject);
-  const legacy=slot==='long'&&!c.intentLong;
-  return [{actor:c.id,c,slot,subject,profile,row,legacy}]
+ const profile=intentProfile(c),entries=profileEntries42(c),progress=new Map();
+ if(profile.secret.trim())entries.push({id:'secret',slot:'secret',subject:profile.secret.trim()});
+ // A V4.1 row has no key. Its long slot may have been an investigation
+ // started from the original profile wish before a long goal was entered.
+ for(const q of r?.intentions||[]){
+  if(q.actor!==c.id)continue;
+  const key=q.key||(q.slot==='long'&&q.subject!==c.intentLong?.trim()?'wish':q.slot);
+  progress.set(key,q)
+ }
+ return entries.map(entry=>{
+  const {id:key,subject}=entry,legacy=entry.slot==='wish',slot=legacy?'long':entry.slot;
+  const old=progress.get(key),row=old?.slot===slot&&old.subject===subject?old:undefined;
+  return {actor:c.id,c,key,slot,subject,profile,row,legacy}
  })
 }
 function intentEnsure(r,p){
  if(p.row)return p.row;
- const {actor,subject,slot}=p;
- const old=(r.intentions||[]).findIndex(q=>q.actor===actor&&q.slot===slot);
- const row={id:uid(),actor,slot,subject,stage:0,last:-1,helper:'',site:'',line:'',event:'',pause:false,reason:'',tried:false,lift:false};
+ const {actor,subject,slot,key}=p;
+ const old=(r.intentions||[]).findIndex(q=>q.actor===actor&&q.key===key);
+ const row={id:uid(),actor,key,slot,subject,stage:0,last:-1,helper:'',site:'',line:'',event:'',pause:false,reason:'',tried:false,lift:false};
  if(old>=0)r.intentions[old]=row;
  else (r.intentions||(r.intentions=[])).push(row);
  return p.row=row
+}
+function planOverview42(r,c){
+ const plans=intentSet(r,c);
+ const wishes=new Map(plans.filter(p=>p.legacy).map(p=>[p.subject,p]));
+ for(const wish of roomWishes42(r,c.id)){
+  const subject=wish.subject.trim();
+  let plan=wishes.get(subject);
+  if(!plan){
+   plan={actor:c.id,c,subject,legacy:true,roomOnly:true};
+   plans.push(plan);wishes.set(subject,plan)
+  }
+  if(!plan.wish||plan.wish.finished&&!wish.finished)plan.wish=wish
+ }
+ const label=planCounts42(plans.length-wishes.size,wishes.size);
+ return {c,plans,label}
 }
 function intentReady(r,id){
  const p=getPerson(r,id);
@@ -289,7 +413,7 @@ function intentScene(r,p){
   ending='这条路走不通。'+n+'把原先的安排划掉，决定等找到别的办法再说。';
   fact=n+'因坚持底线，暂时搁置了'+s+'。'
  }else if(!q.stage){
-  const other=intentSet(r,c).find(v=>v.slot!==slot&&v.slot!=='secret'&&!v.legacy&&!v.row?.pause&&!(v.row?.stage>=4));
+  const other=intentSet(r,c).find(v=>v.key!==p.key&&v.slot!=='secret'&&!v.legacy&&!v.row?.pause&&!(v.row?.stage>=4));
   title=privatePlan?'没写在明处的打算':other?'先做哪一件事':urgent?'等不到明天':'今天的第一步';
   if(other){
    summary=n+'本来还在考虑「'+trim(other.subject,50)+'」，转念又想起了'+s+'。';
@@ -401,11 +525,12 @@ function goalRelation(r,a,b){
  if(!fullChronicle()||!who(a)||!who(b))return '';
  const items=[],seen=new Set();
  const active=p=>!p.row?.pause&&p.row?.stage!==6;
- for(const x of intentSet(r,who(a)).filter(active))for(const y of intentSet(r,who(b)).filter(active)){
+ const left=intentSet(r,who(a)).filter(active),right=intentSet(r,who(b)).filter(active);
+ for(const x of left)for(const y of right){
   const relation=intentMatch(x.subject,y.subject);
   if(!relation||seen.has(relation))continue;
   seen.add(relation);
-  const label=p=>getLabel(p.actor)+' · '+(p.slot==='secret'?'秘密计划':'目标')+'「'+trim(p.subject,55)+'」';
+  const label=p=>getLabel(p.actor)+' · '+(p.slot==='secret'?'秘密计划':p.legacy?'心愿':'目标')+'「'+trim(p.subject,55)+'」';
   items.push([relation,label(x)+'　'+label(y)])
  }
  for(const [actor,helper] of [[a,b],[b,a]]){
@@ -415,37 +540,48 @@ function goalRelation(r,a,b){
  if(!items.length)return '';
  return `<section class="intentRelation">${items.map(([k,v])=>'<p><b>'+k+'</b>'+esc(v)+'</p>').join('')}<small>按当前档案和实际经历对照，不会让双方自动得知彼此的打算。</small></section>`
 }
-function intentCard(r,p){
- const q=p.row,stage=q?.stage||0,actor=p.actor,slot=p.slot;
- const status=q?.pause?'已暂停':q?.lift?'优先行动':p.legacy&&stage===0?'已有心愿':intentStates[stage];
+function intentCard(r,p,index=1){
+ const q=p.row,stage=q?.stage||0,actor=p.actor,slot=p.slot,wish=p.wish;
+ const status=q?.pause?'已暂停':q?.lift?'优先行动':p.legacy&&stage===0?(wish?.status||'尚未开始'):intentStates[stage];
  const controls=[];
- const go=(label,act,icon='')=>btn(label,act,icon,'link',actor,'data-slot="'+slot+'"');
+ const go=(label,act,icon='')=>btn(label,act,icon,'link',actor,'data-slot="'+slot+'" data-goal-key="'+esc(p.key)+'"');
  const story=q?.line&&getLine(r,q.line);
  if(stage<4&&!p.legacy){
   if(!q?.pause)controls.push(go(q?.lift?'取消优先':'优先行动','intentFirst',q?.lift?'check':'star'));
   controls.push(go(q?.pause?'恢复行动':'暂停计划','intentPause',q?.pause?'run':'pause'))
  }
+ if(wish)controls.push(btn(wish.finished?'回看心愿':'查看进度','planInfo','book','link',wish.id));
+ else if(p.legacy&&!story&&stage!==5)controls.push(btn('开启心愿','takeWish42','star','link',actor,'data-wish="'+esc(p.subject)+'"'));
  if(stage===6&&!intentBlocked(p).conflict)controls.push(go('重新考虑','intentResume','refresh'));
- if(!story&&stage!==5&&slot!=='secret'&&!q?.pause&&!intentBlocked(p).noProbe&&!intentBlocked(p).conflict)controls.push(go('转为调查线','intentStart','flow'));
+ if(!p.roomOnly&&!story&&stage!==5&&slot!=='secret'&&!q?.pause&&!intentBlocked(p).noProbe&&!intentBlocked(p).conflict)controls.push(go('转为调查线','intentStart','flow'));
  if(q?.event&&r.log.some(l=>l.id===q.event))controls.push(btn('回看行动','calendarEvent','book','link',q.event,'data-room="'+esc(r.id)+'"'));
- const state=story?'剧情 · '+loomStages[story.phase]:status;
- const note=story?story.title:q?.reason||(!p.legacy?'等待合适的行动时机。':'来自档案中的心愿，可以转为调查线。');
+ const state=story?'剧情 · '+(story.closed&&!story.archived42?'已完结':phaseTag(story)):status;
+ const note=story?story.title:q?.reason||'';
  const stamp=q&&q.last>=0?shortDate(Math.floor(q.last/24))+' · ':'';
- return `<article class="intentCard"><div><small>${intentSlots[slot]}</small><span>${esc(state)}</span></div>
- <b>${esc(p.subject)}</b><p>${esc(stamp+note)}</p>
+ const kind=p.legacy?(p.roomOnly?'空间心愿':'档案心愿'):intentSlots[slot];
+ return `<article class="intentCard"><div><small>${kind} ${index}</small><span>${esc(state)}</span></div>
+ <b>${esc(p.subject)}</b>${note?'<p>'+esc(stamp+note)+'</p>':''}
  ${controls.length?'<div class="intentControls">'+controls.join('')+'</div>':''}</article>`
+}
+function intentGroups42(r,plans){
+ return Object.entries({...intentSlots,wish:'心愿'}).map(([slot,name])=>{
+  const list=plans.filter(p=>(p.legacy?'wish':p.slot)===slot);
+  if(!list.length)return '';
+  const cards=list.map((p,i)=>intentCard(r,p,i+1)).join('');
+  return `<details open class="goalGroup42"><summary>${name}<span>${list.length}</span></summary>${cards}</details>`
+ }).join('')
 }
 function goalSummary(r,selected=''){
  if(!r||!fullChronicle())return '';
  const actors=r.cast.filter(who).filter(id=>!selected||selected===id);
  const groups=actors.map(id=>{
-  const c=who(id),plans=intentSet(r,c),pref=intentProfile(c);
+  const {c,plans,label}=planOverview42(r,who(id));
   if(!plans.length)return '';
-  const note=[pref.priority,pref.urgency].join(' · ');
+  const note=label;
   return `<details class="intentActor" ${selected||actors.length===1?'open':''}><summary>${ava(c)}<b>${esc(c.name)}</b><small>${esc(note)}</small></summary>
-  ${plans.map(p=>intentCard(r,p)).join('')}</details>`
+  ${intentGroups42(r,plans)}</details>`
  }).join('');
- return `<section class="intentGroup"><p class="intentTip">${groups?'每位角色每天至多推进一次计划。优先行动会影响下一次选择，睡眠、在途和手动行程中的角色暂不行动。':'在角色档案的「目标与行动计划」填写近期目标、长期目标或秘密计划，角色就会自行安排。'}</p>${groups}</section>`
+ return `<section class="intentGroup"><p class="intentTip">${groups?'每位角色每天至多推进一次计划。优先行动会影响下一次选择，睡眠、在途和手动行程中的角色暂不行动。':'在角色档案的「目标与心愿」填写近期目标、长期目标或秘密计划，角色就会自行安排。'}</p>${groups}</section>`
 }
 let intentFocusId='';
 actions.intentBoard=(id='')=>{
@@ -460,12 +596,21 @@ actions.intentBoard=(id='')=>{
 function intentControl(actor,el,change){
  const r=activeRoom();
  if(!r||!fullChronicle()||!r.cast.includes(actor)||!who(actor))return;
- const p=intentSet(r,who(actor)).find(q=>q.slot===el?.dataset.slot);
+ const key=el?.dataset.goalKey;
+ const p=intentSet(r,who(actor)).find(q=>key?q.key===key:q.slot===el?.dataset.slot);
  if(!p)return;
  const result=change(r,p);
  if(result===false)return;
+ const body=el?.closest?.('.mbody');
+ const scroll=body?.scrollTop,folds=body?$$('.goalGroup42',body).map(group=>group.open):[];
  save();render();
  actions.intentBoard(actor);
+ if(body){
+  const next=$('.mbody',modal);
+  $$('.goalGroup42',next).forEach((group,i)=>group.open=folds[i]??true);
+  next.scrollTop=scroll;
+  $$('[data-goal-key]',next).find(btn=>btn.dataset.goalKey===key&&btn.dataset.act===el.dataset.act)?.focus({preventScroll:true})
+ }
  if(typeof result==='string')toast(result)
 }
 actions.intentFirst=(actor,el)=>intentControl(actor,el,(r,p)=>{

@@ -27,7 +27,7 @@ actions.copyPage=()=>{
 };
 function personStatus(r,id){
  const c=who(id);
- return bodyCard39(r,id)+(typeof circleSummary==="function"?circleSummary(r,id):"")+personalPlans(r,id)+infoPair('性格',c.personality)+infoPair('个人目标',c.goal)+infoPair('我的秘密',c.secret)+personalHearts(r,id)
+ return bodyCard39(r,id)+(typeof circleSummary==="function"?circleSummary(r,id):"")+personalPlans(r,id)+unstartedWishes42(r,id)+infoPair('性格',c.personality)+infoPair('我的秘密',c.secret)+personalHearts(r,id)
 }
 function personalEntries(mind,id,limit){
  return `<div class="thread">${mind.history.slice(-limit).reverse().map(row=>{

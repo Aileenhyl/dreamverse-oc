@@ -5,13 +5,27 @@ const loomStages={bud:'萌芽',search:'发展',sleep:'潜伏',turn:'转折',conf
 const loomBeats={turn:'追寻线索',seed:'发现线索',seek:'追查',join:'寻求帮助',cross:'线索交织',challenge:'当面对质',choice:'关键抉择',reveal:'揭晓',resolution:'结局',echo:'余波',direction:'导演行动',accident:'意外发现'};
 const loomModes={auto:'完全自由',key:'关键抉择',director:'导演模式'};
 const loomRoutes={tell:'坦白',hide:'隐瞒',ask:'反问',leave:'离开',custom:'自定义'};
-const loomMode=r=>r.weaveMode||'auto';
+const lineCategories42={main:'主线',side:'支线',daily:'日常'};
+// A blank override follows the room dynamically, including in old saves.
+const loomMode=(r,t)=>t?.mode42||r.weaveMode||'auto';
+const lineCategory42=t=>t.category42||'side';
+function validLineSettings42(t){
+ return (!('mode42' in t)||t.mode42===''||Object.hasOwn(loomModes,t.mode42))&&
+  (!('category42' in t)||Object.hasOwn(lineCategories42,t.category42))&&
+  ['pinned42','archived42'].every(k=>!(k in t)||typeof t[k]==='boolean')&&
+  !(t.archived42&&t.pending)
+}
+function syncLineMode42(r,t,before){
+ if(!t?.pending||loomMode(r,t)===before)return;
+ if(t.pending==='step'&&loomMode(r,t)!=='director')t.pending='';
+ if(t.pending==='choice'&&loomMode(r,t)==='auto'&&!lineGate(r,t))chooseRoute(r,t,'auto')
+}
 const storyLines=r=>r?.lines||[];
 const getLine=(r,id)=>storyLines(r).find(t=>t.id===id);
 const lineEntries=(r,t)=>r.log.filter(l=>l.lineId===t.id||l.crossId===t.id);
 const truthHolders=t=>(t.aware||'').split(',').filter(Boolean);
-const openLines=r=>storyLines(r).filter(t=>!t.closed);
-const waitingLine=r=>storyLines(r).find(t=>t.pending&&!t.closed&&!t.paused);
+const openLines=r=>storyLines(r).filter(t=>!t.closed&&!t.archived42);
+const waitingLine=r=>storyLines(r).find(t=>t.pending&&!t.closed&&!t.paused&&!t.archived42);
 const shouldDecide=r=>!!waitingLine(r);
 function weaveEvent(r,s){
  const a=s.a,b=s.b||'';
@@ -58,8 +72,8 @@ function validWeave(r,id){
  if(!('lines' in r))return true;
  const lines=r.lines;
  if(!Array.isArray(lines)||lines.filter(t=>t?.pending).length>1||new Set(lines.map(t=>t?.id)).size!==lines.length)return false;
- return lines.every(t=>t&&typeof t==='object'&&id(t.id)&&id(t.actor)&&t.actor!==t.keeper&&Object.hasOwn(loomStages,t.phase)&&
-  (!t.resume||Object.hasOwn(loomStages,t.resume))&&(t.closed?t.next==='':['seed','seek','turn','join','challenge','choice','reveal','resolution','echo'].includes(t.next))&&(!('intact' in t)||typeof t.intact==='boolean')&&['','step','choice'].includes(t.pending)&&(!t.pending||!t.closed&&!t.paused&&(t.pending==='choice'?t.next==='choice':loomMode(r)==='director'&&t.next!=='choice'))&&(!['choice','challenge'].includes(t.next)||!!t.keeper)&&['auto','confirm','evidence','trust','related'].includes(t.gate)&&
+ return lines.every(t=>t&&typeof t==='object'&&validLineSettings42(t)&&id(t.id)&&id(t.actor)&&t.actor!==t.keeper&&Object.hasOwn(loomStages,t.phase)&&
+  (!t.resume||Object.hasOwn(loomStages,t.resume))&&(t.closed?t.next==='':['seed','seek','turn','join','challenge','choice','reveal','resolution','echo'].includes(t.next))&&(!('intact' in t)||typeof t.intact==='boolean')&&['','step','choice'].includes(t.pending)&&(!t.pending||!t.closed&&!t.paused&&(t.pending==='choice'?t.next==='choice':loomMode(r,t)==='director'&&t.next!=='choice'))&&(!['choice','challenge'].includes(t.next)||!!t.keeper)&&['auto','confirm','evidence','trust','related'].includes(t.gate)&&
   ['title','surface','truth','genre','goal','trigger','aware','initial','route','links','origin'].every(k=>typeof t[k]==='string')&&
   t.title.trim()&&t.surface.trim()&&t.truth.trim()&&(!t.route||Object.hasOwn(loomRoutes,t.route))&&
   ['keeper','site','itemId','witness','helper','source','tie','lastId'].every(k=>!t[k]||id(t[k]))&&
@@ -75,6 +89,8 @@ function createLine(r,data){
  const initial=[...new Set([data.keeper,...(data.aware||'').split(',')].filter(id=>id&&who(id)&&id!==data.actor))].join(',');
  const now=worldMinutes(r);
  const t={id:uid(),actor:data.actor,keeper:data.keeper||'',helper:'',witness:'',title:data.title.trim(),surface:data.surface.trim(),truth:data.truth.trim(),
+  category42:Object.hasOwn(lineCategories42,data.category42)?data.category42:'side',mode42:Object.hasOwn(loomModes,data.mode42)?data.mode42:'',
+  pinned42:!!data.pinned42,archived42:false,
   genre:data.genre||'any',origin:data.origin||'作者伏笔',goal:data.goal||'',source:data.source||'',site:data.site||'',itemId:data.itemId||'',gate:data.gate||'auto',
   earliest:data.earliest??roomDay(r),trigger:data.trigger||'',threshold:data.threshold??60,tie:data.tie||'',accident:!!data.accident,intact:!!data.intact,initial,aware:initial,
   start:now,last:now,due:now,phase:'bud',resume:'',route:'',next:'seed',steps:0,pending:'',lastId:'',links:'',revealed:false,completed:false,
@@ -104,6 +120,7 @@ function removeLoomActor(r,id){
 }
 function lineGate(r,t,spatial=true){
  const {actor:a,keeper:b}=t;
+ if(t.archived42)return '已归档';
  if(t.closed)return '故事已收束';
  if(t.paused)return '已暂停';
  if(!here(r,a))return '等待调查者回到空间';
@@ -145,7 +162,7 @@ function lineRoutine(r,p,phase,options){
  if(hour<7||hour>21)return;
  for(const t of r.lines){
   const together=['challenge','choice'].includes(t.next);
-  if(t.actor!==p.id&&!(together&&t.keeper===p.id)||t.closed||t.paused||t.due>now+100||t.pending)continue;
+  if(t.actor!==p.id&&!(together&&t.keeper===p.id)||t.closed||t.archived42||t.paused||t.due>now+100||t.pending)continue;
   if(!together&&t.next!=='seed'||lineGate(r,t,false))continue;
   const item=t.itemId&&keepsakeById(r,t.itemId);
   const dest=together?r.map.places[0].id:t.site||(item&&!item.owner&&itemSite(r,item));
@@ -166,7 +183,7 @@ function lineAnchor(t,u){
 }
 function relatedThread(r,t){
  for(const u of storyLines(r)){
-  if(t===u||!u.steps||u.next==='seed'||u.closed||u.paused||!lineAnchor(t,u)||t.links.split(',').includes(u.id))continue;
+  if(t===u||!u.steps||u.next==='seed'||u.closed||u.archived42||u.paused||!lineAnchor(t,u)||t.links.split(',').includes(u.id))continue;
   if(t.actor===u.actor||here(r,u.actor)&&keepsakePresent(r,u.actor)&&canMeet(r,t.actor,u.actor))return u
  }
 }
@@ -256,7 +273,7 @@ function runLineScene(r,t,ev,choice='',custom=''){
  return l
 }
 function advanceLine(r,t,force=false){
- if(t.closed||t.paused||waitingLine(r)||!force&&t.due>worldMinutes(r))return;
+ if(t.closed||t.archived42||t.paused||waitingLine(r)||!force&&t.due>worldMinutes(r))return;
  const gate=lineGate(r,t);
  if(gate){
   if(t.phase!=='sleep'){t.resume=t.phase;t.phase='sleep'}
@@ -265,7 +282,7 @@ function advanceLine(r,t,force=false){
  if(t.phase==='sleep'){t.phase=t.resume||'bud';t.resume=''}
  const ev=nextLineScene(r,t);
  if(ev.beat==='choice')return prepareDecision(r,t);
- if(!force&&loomMode(r)==='director'){t.pending='step';return}
+ if(!force&&loomMode(r,t)==='director'){t.pending='step';return}
  const l=runLineScene(r,t,ev);
  if(l?.beat==='challenge')prepareDecision(r,t);
  return l
@@ -276,7 +293,7 @@ function prepareDecision(r,t){
   t.pending='choice';
   takeNode(r,'choice',trim(t.title,36)+' · 抉择前')
  }
- if(loomMode(r)==='auto')return chooseRoute(r,t,'auto')
+ if(loomMode(r,t)==='auto')return chooseRoute(r,t,'auto')
 }
 function chooseRoute(r,t,k,custom=''){
  if(!t||t.next!=='choice'||lineGate(r,t)||(!Object.hasOwn(loomRoutes,k)&&k!=='auto'))return;

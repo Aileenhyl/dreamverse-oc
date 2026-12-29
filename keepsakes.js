@@ -194,7 +194,7 @@ function itemTick(r){
   const last=x.history.at(-1);
   if(!x.auto||x.hidden||worldMinutes(r)-last.at<180)continue;
   // Don't remove a prop just before its investigator gets to see it.
-  if(keepsakeLinks(r,x).some(t=>!t.closed&&!t.paused&&t.next==='seed'&&(!x.owner||t.actor===x.owner)))continue;
+  if(keepsakeLinks(r,x).some(t=>!t.closed&&!t.paused&&!t.archived42&&t.next==='seed'&&(!x.owner||t.actor===x.owner)))continue;
   if(x.owner){
    const owed=keepsakeDue(x);
    if(!owed||!keepsakeOptions(r,x).return)continue;

@@ -129,6 +129,21 @@ function stageConfession(scene,from,to){
   extra:'灯光师探头看了他们一眼，干脆把两盏灯关了一盏。道具餐桌上只亮了一半。',
   end:'“那我先走了。”{A}拎起背包，没有催问。{B}在空台上又坐了一会儿，把那页剧本原样夹进了自己的本子。'}
 }
+// Choose one relevant wish for an inner thought. Never expose a profile
+// list in a group scene that is using the room's knowledge boundaries.
+function storyWish42(c,room,event){
+ const wishes=profileWishes42(c);
+ if(wishes.length<2)return wishes[0]||'';
+ const active=room?wishesOf42(room,c.id).find(l=>!finished(l)&&wishes.includes(l.origin.subject)):null;
+ const text=String(event||'').replace(/\s+/g,'');
+ let best=active?.origin.subject||wishes[0],score=0;
+ for(const wish of wishes){
+  const words=wish.replace(/\s+/g,'');
+  const rank=text.includes(words)?words.length+1:Array.from(words.matchAll(/(?=([\p{L}\p{N}]{2}))/gu)).filter(m=>text.includes(m[1])).length;
+  if(rank>score){score=rank;best=wish}
+ }
+ return best
+}
 function quick(d){
  if(!authorStudio())return observeScene(rehearsal());
  const cast=castOf(d),[a,b,...rest]=cast,n=a.name,m=b?.name,evt=d.event.trim(),past=canUseStory(d,parentStory(d))?parentStory(d):null;
@@ -157,7 +172,8 @@ function quick(d){
  if(a.special&&len>0&&/^(可以|能够|只要|拥有|天生|每当|擅长|从小|一旦|能|会|只有)/.test(a.special)&&a.special.length<60)return n+'想起了自己那点与众不同的本事。'+clean(a.special)+'。可这会儿，光靠这个恐怕还不够。';
  return ''
  };
- const want=a.goal&&(!room||!b)?'「'+trim(clean(a.goal),34)+'」':null;
+ const wish=(!room||!b)&&storyWish42(a,room,evt);
+ const want=wish?'「'+trim(clean(wish),34)+'」':null;
  const thoughts=want?'有一瞬间，'+n+'想起了自己一直以来的心愿。'+want+'。当初说起来多么轻巧，如今每往前一步，都得想得格外仔细。':stageReflection(room,a);
 
  const more=rest.map((c,i)=>{
@@ -228,7 +244,7 @@ function contextText(d){
  if(room&&cast.length>1)delete keys.goal;
  let text=['请用简体中文写一段有具体动作、对话和结尾的原创小说，第三人称，只输出小说正文。让每位出场人物都实际参与，绝对原则始终优先。个性与当下的感受仅通过言行表现，不替角色解读他人心声，不泄露秘密。以下为虚构设定。','世界「'+w.name+'」：'+[w.kind,w.era,w.desc,w.back,w.places,w.rules].filter(Boolean).join('；')];
  if(room)text.push('当前空间时间与天气：'+yearScene(room));
- cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]||room&&k==='age'&&c.birthYear).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):c[k])).join('，')+stageDirection(room,c)+voicePrompt(c,cast)));
+ cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]||room&&k==='age'&&c.birthYear).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):k==='goal'?storyWish42(c,room,d.event):c[k])).join('，')+stageDirection(room,c)+voicePrompt(c,cast)));
  const bondText=stagePrompt(d,room);if(bondText)text.push(bondText);
  const memory=promptMemory(d);if(memory)text.push(memory);
  if(canUseStory(d,p))text.push('紧接下列前情续写：'+p.body.slice(-900));

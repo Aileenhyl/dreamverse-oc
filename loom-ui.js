@@ -4,14 +4,7 @@ Object.assign(paths,{
  choice:'<path d="M12 21v-8L4 5m8 8 8-8M4 11V5h6m4 0h6v6"/>'
 });
 const lineHost=()=>fullChronicle()?activeRoom():null;
-const phaseTag=t=>t.paused?'已暂停':t.pending?t.pending==='choice'?'等待抉择':'等待导演':loomStages[t.phase];
-function lineListRow(r,t){
- const focus=t.pending?'loomGold':t.closed?'loomQuiet':'';
- const last=t.lastId&&r.log.find(l=>l.id===t.lastId);
- const clue=trim(last?.title&&last.title!==t.title?last.title:t.surface,35);
- const progress=t.closed?'已完结':phaseTag(t);
- return `<button type="button" class="loomRow ${focus}" data-act="lineView" data-id="${esc(t.id)}"><div class="loomPortrait">${ava(who(t.actor))}${ava(who(t.keeper))}</div><div><strong>${esc(t.title)}</strong><small>${esc(clue)} · ${t.steps} 段</small>${t.closed||t.paused?'':'<small class="next41">'+esc(lineWait(r,t))+'</small>'}</div><span>${progress}</span>${I('next',15)}</button>`
-}
+const phaseTag=t=>t.archived42?'已归档':t.paused?'已暂停':t.pending?t.pending==='choice'?'等待抉择':'等待导演':loomStages[t.phase];
 function loomRefresh(){save();if(page==='space'||page==='books'||page==='cast')render()}
 actions.plans=actions.weaveHub=()=>{
  const r=lineHost();if(!r)return;
@@ -27,14 +20,17 @@ actions.lineSample=()=>{
  const item=makeKeepsake(r,{name:'银色怀表',owner:actor,type:'家族遗物',origin:'十年前留下的旧表',description:'表针停在清晨六点。',worth:'极高',secret:truth});
  if(!item)return;
  const t=createLine(r,{title:'银色怀表',actor,keeper,origin:'银色怀表',itemId:item.id,surface,truth,accident:r.cast.length>2});
- if(!r.weaveMode)r.weaveMode='key';
- advanceLine(r,t,loomMode(r)!=='director');loomRefresh();actions.lineView(t.id)
+ if(!r.weaveMode)t.mode42='key';
+ advanceLine(r,t,loomMode(r,t)!=='director');loomRefresh();actions.lineView(t.id)
 };
 let lineEditing;
 actions.lineFrom=id=>openLineForm({source:id});
-actions.lineNew=()=>openLineForm({});
+actions.lineNew=()=>{
+ const r=lineHost(),category=r&&deskView41(r).lineFilter;
+ openLineForm({category42:Object.hasOwn(lineCategories42,category)?category:'side'})
+};
 actions.lineItem=id=>openLineForm({itemId:id});
-actions.lineEdit=id=>{const t=getLine(lineHost(),id);if(t&&!t.steps)openLineForm(t)};
+actions.lineEdit=id=>{const t=getLine(lineHost(),id);if(t&&!t.archived42&&!t.steps)openLineForm(t)};
 function openLineForm(data){
  const r=lineHost();if(!r)return;
  if(r.cast.length<2)return toast('请先在空间加入两位角色');
@@ -50,6 +46,7 @@ function openLineForm(data){
  <div class="loomSection"><small>仅上帝视角可查看完整设定</small>${btn('随机灵感','lineIdea','dice','link')}</div>
  ${!data.id&&!data.itemId?`<label class="field">起始纪事<select data-change="source40">${opt('','独立剧情线',data.source)}${r.log.filter(l=>!l.lineId&&here(r,l.a)).map(l=>opt(l.id,atMinute(worldMinutes(l))+' · '+trim(l.title,32),data.source)).join('')}</select></label>`:''}
  ${field('剧情线名称 *','title',info,'例如，银色怀表',0,60,'required')}
+ ${lineFields42(r,data)}
  ${field('表面线索 *','surface',info,'角色最早能够察觉的异常',2,1000,'required')}
  ${field('背后的真相 *','truth',info,'只有知情人一开始知道，调查者需要自己发现',2,1000,'required')}
  <div class="two"><label class="field">调查者<select name="actor" data-change="lineCast">${personOpts(r.cast,a)}</select></label>
@@ -109,7 +106,11 @@ actions.lineSave=()=>{
  const t=createLine(r,{...f,earliest,aware,threshold:f.gate==='trust'?threshold:60,tie:f.gate==='related'?f.tie:'',trigger:['confirm','evidence'].includes(f.gate)?f.trigger:'',source:data.source,origin:data.origin||'作者伏笔',goal:data.goal});
  if(!t)return toast('请检查参与角色');
  t.intact=!!f.intact;
- if(data.id){r.lines.splice(r.lines.indexOf(data),1);t.id=data.id}
+ if(data.id){
+  r.lines.splice(r.lines.indexOf(data),1);t.id=data.id;
+  t.pinned42=!!data.pinned42;t.paused=data.paused
+ }
+ locateLine42(r,t);
  if(!waitingLine(r))advanceLine(r,t);
  loomRefresh();actions.lineView(t.id)
 };
@@ -129,23 +130,25 @@ function lineFacts(r,t,next=''){
  const item=keepsakeById(r,t.itemId),site=r.map?.places.find(p=>p.id===t.site),tie=getLine(r,t.tie);
  const gate=[site?.name,item?.name,t.intact&&item&&'完好',t.threshold&&t.gate==='trust'?'信任 ≥ '+t.threshold:'',t.trigger,tie?'待「'+tie.title+'」揭晓':'',t.accident?'允许意外发现':''].filter(Boolean).join(' · ');
  return `<div class="loomLead"><div><small>${esc(t.origin)}　·　${phaseTag(t)}</small><strong>${esc(getLabel(t.actor))}${t.keeper?'　与　'+esc(getLabel(t.keeper)):''}</strong></div><div class="loomPortrait">${ava(who(t.actor))}${ava(who(t.keeper))}</div></div>
- <p class="loomClue">${esc(t.surface)}</p>${next}
+ ${next?lineBar42(r,t):''}<p class="loomClue">${esc(t.surface)}</p>${next}
  <details class="loomExtras"><summary>伏笔设定与知情范围</summary>
  <small>最早 ${esc(dateLabel(t.earliest))}${gate?'　·　'+esc(gate):''}</small>
  ${t.goal?infoPair('调查动机',t.goal):''}${infoPair('真相',t.truth)}${lineNetwork(r,t)}
- <div class="loomActions">${item?btn('查看'+trim(item.name,15),'keepsake','keepsake','link',item.id):''}${!t.steps?btn('调整伏笔','lineEdit','edit','link',t.id):''}${t.source?btn('最初的纪事','calendarEvent','book','link',t.source):''}</div></details>`
+ <div class="loomActions">${item?btn('查看'+trim(item.name,15),'keepsake','keepsake','link',item.id):''}${!t.archived42&&!t.steps?btn('调整伏笔','lineEdit','edit','link',t.id):''}${t.source?btn('最初的纪事','calendarEvent','book','link',t.source):''}</div></details>`
 }
 function lineNext(r,t){
  const pending=waitingLine(r);
- if(t.closed)return '<p class="loomHint">这条故事已完结，过往经历仍会留在角色的记忆中。</p>';
+ const archive=btn(t.archived42?'还原剧情线':'归档此线','archiveLine42','archive42','link',t.id);
+ if(t.archived42)return '<p class="loomHint">已归档。还原后'+(t.closed?'仍为已完结。':t.paused?'仍会暂停。':'可从原进度继续。')+'</p>'+archive;
+ if(t.closed)return '<p class="loomHint">这条故事已完结，过往经历仍会留在角色的记忆中。</p>'+archive;
  const gate=lineGate(r,t),other=pending&&pending!==t;
  const label=t.pending==='choice'?'做决定':t.pending?'安排下一步':'现在推进';
  const manual=t.gate==='confirm'&&!t.confirmed&&t.next==='seed';
  const advance=manual?btn('确认条件已满足','lineConfirm','check','btn soft',t.id):btn(label,'lineStep','next','btn primary',t.id,gate||other?'disabled':'');
  return `<div class="loomNext"><div><small>${t.paused?'暂停中':other?'另有抉择等待处理':!t.pending&&t.due<=worldMinutes(r)?'接下来':'下一步'}</small><b>${esc(lineWait(r,t))}</b>${manual?'<p>'+esc(t.trigger||'由你决定何时触发')+'</p>':''}</div>
  ${!t.paused?advance:''}</div><div class="loomActions">${btn(t.paused?'恢复发展':'暂停此线','linePause',t.paused?'run':'pause','link',t.id)}
- ${loomMode(r)==='director'&&!other&&!t.paused&&!t.pending?btn('指定行动','lineDirect','wand','link',t.id):''}
- ${t.steps?'':btn('移除伏笔','lineRemove','trash','link',t.id)}</div>`
+ ${loomMode(r,t)==='director'&&!other&&!t.paused&&!t.pending?btn('指定行动','lineDirect','wand','link',t.id):''}
+ ${archive}${t.steps?'':btn('移除伏笔','lineRemove','trash','link',t.id)}</div>`
 }
 actions.lineView=id=>{
  const r=lineHost(),t=getLine(r,id);if(!t)return;
@@ -158,20 +161,22 @@ actions.lineView=id=>{
  ${lineHistory(r,t,rows)}`,page==='space'?btn(atDesk41()?'返回列表':'完成','close',atDesk41()?'back':'check','btn'):btn('未完的事','weaveHub','back')+(rows.length?btn('带入演绎','lineWrite','feather','btn primary',id):btn('完成','close','check','btn soft')),'medium loomPanel')
 };
 actions.lineRemove=id=>{
- const r=lineHost(),t=getLine(r,id);if(!t||t.steps)return;
+ const r=lineHost(),t=getLine(r,id);if(!t||t.archived42||t.steps)return;
  if(storyLines(r).some(u=>u.tie===id))return toast('请先取消其他伏笔对这条线的依赖');
  confirmDo('移除伏笔？','「'+t.title+'」还未触发。相关物品会保留。',()=>{
-  r.lines=r.lines.filter(u=>u!==t);loomRefresh();actions.weaveHub()
+  r.lines=r.lines.filter(u=>u!==t);
+  for(const q of r.intentions||[])if(q.line===id)Object.assign(q,{line:'',stage:0,tried:false,reason:'关联的伏笔已移除，可以重新安排计划。'});
+  loomRefresh();actions.weaveHub()
  },'移除')
 };
 actions.linePause=id=>{
- const r=lineHost(),t=getLine(r,id);if(!t||t.closed)return;
+ const r=lineHost(),t=getLine(r,id);if(!t||t.archived42||t.closed)return;
  t.paused=!t.paused;
  if(t.paused)t.pending='';
  loomRefresh();actions.lineView(id)
 };
 actions.lineConfirm=id=>{
- const r=lineHost(),t=getLine(r,id);if(!t||t.gate!=='confirm')return;
+ const r=lineHost(),t=getLine(r,id);if(!t||t.paused||t.archived42||t.gate!=='confirm')return;
  t.confirmed=true;loomRefresh();actions.lineView(id)
 };
 function afterLine(r,t){
@@ -205,7 +210,7 @@ function showDecision(r,t){
  const choices=loomChoices(r,t,whoDecides,t.actor);
  const pickButton=({id,label},i)=>`<button type="button" class="loomChoice" data-act="resolveLine" data-id="${id}"><i>${'ABCD'[i]}</i><span>${esc(label)}</span>${I('next',15)}</button>`;
  show('关键抉择',`<div class="loomLead"><div><small>${esc(t.title)} · ${esc(shortDate(roomDay(r)))}</small><strong>${esc(getLabel(whoDecides))}会怎样回答？</strong></div>${ava(who(whoDecides))}</div>
- <div class="loomPassage">${esc(scene?.body||t.surface)}</div>
+ ${lineBar42(r,t)}<div class="loomPassage">${esc(scene?.body||t.surface)}</div>
  <details class="loomExtras"><summary>查看当事人掌握的真相</summary><p>${esc(t.truth)}</p></details>
  <div class="loomChoices">${choices.map(pickButton).join('')}</div>
  <details class="loomExtras"><summary>自定义回应</summary>
@@ -238,13 +243,13 @@ actions.resolveLine=k=>{
  const l=chooseRoute(r,t,k,custom);if(!l)return toast('角色需要当面作出决定');
  afterLine(r,t)
 };
-const directAllowed=(r,t)=>!!r&&!!t&&!t.paused&&!t.closed&&t.pending!=='choice'&&loomMode(r)==='director'&&(!waitingLine(r)||waitingLine(r)===t);
+const directAllowed=(r,t)=>!!r&&!!t&&!t.archived42&&!t.paused&&!t.closed&&t.pending!=='choice'&&loomMode(r,t)==='director'&&(!waitingLine(r)||waitingLine(r)===t);
 actions.lineDirect=id=>{
  const r=lineHost(),t=getLine(r,id);if(!directAllowed(r,t))return;
  const next=nextLineScene(r,t);
  const others=r.cast.filter(k=>k!==t.actor&&keepsakePresent(r,k)&&canMeet(r,k,t.actor));
  show('导演安排',`<div class="loomLead"><div><small>${esc(t.title)} · ${phaseTag(t)}</small><strong>下一步 · ${esc(loomBeats[next.beat])}</strong></div>${ava(who(t.actor))}</div>
- <p class="loomClue">${esc(t.surface)}</p><p class="loomHint">${esc(lineWait(r,t))}。按计划推进会立即演出这一幕，暂缓则让这条线等待一天。</p>
+ ${lineBar42(r,t)}<p class="loomClue">${esc(t.surface)}</p><p class="loomHint">${esc(lineWait(r,t))}。按计划推进会立即演出这一幕，暂缓则让这条线等待一天。</p>
  <div class="loomActions">${btn('按计划推进','allowBeat','next','btn primary',t.id,lineGate(r,t)?'disabled':'')}${btn('暂缓一天','delayBeat','clock','btn',t.id)}</div>
  <h3 class="labelhead">加一场戏</h3><p class="loomHint">指定${esc(getLabel(t.actor))}此刻的行动和结果。仅同地角色参与，不会直接改变物品归属或跳过揭晓条件。</p>
  <form id="editor"><label class="field">一起出场的人<select name="b">${opt('','独自行动','')}${personOpts(others,'')}</select></label>
@@ -253,7 +258,7 @@ actions.lineDirect=id=>{
  btn('返回剧情线','lineView','back','btn',t.id)+btn('记录行动','addDirection','feather','btn soft',t.id),'medium loomPanel')
 };
 actions.delayBeat=id=>{
- const r=lineHost(),t=getLine(r,id);if(!t)return;
+ const r=lineHost(),t=getLine(r,id);if(!directAllowed(r,t))return;
  t.due=worldMinutes(r)+1440;t.pending='';loomRefresh();actions.lineView(id)
 };
 actions.allowBeat=id=>{

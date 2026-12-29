@@ -1,6 +1,6 @@
 'use strict';
 // The section, filters and list limits belong to this room's view only.
-const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有目标'],items:['物品与信物','keepsake','件物品'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
+const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有计划'],items:['物品与信物','keepsake','件物品'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
 const atDesk41=()=>page==='space'&&footView==='plans'&&!!lineHost();
 function deskView41(r){
  const view=roomState40(r);
@@ -8,7 +8,7 @@ function deskView41(r){
 }
 function deskBody41(r){
  const v=deskView41(r),key=v.key,lines=openLines(r),arcs=activeThreads(r),items=itemList(r);
- const actors=r.cast.map(who).filter(Boolean).map(c=>({c,plans:intentSet(r,c)}));
+ const actors=r.cast.map(who).filter(Boolean).map(c=>planOverview42(r,c));
  const rumors=pendingRepairs(r).sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
  const count={lines:lines.length,actors:actors.filter(a=>a.plans.length).length,items:items.length,promises:arcs.length,rumors:rumors.length};
  const nav=Object.entries(deskNames41).map(([k,[label,icon,unit]])=>{
@@ -19,11 +19,11 @@ function deskBody41(r){
  const disabled=r.cast.length<2?'disabled':'';
  const add=(label,act,id='',cls='btn soft',icon='plus')=>btn(label,act,icon,cls,id,disabled);
  if(key==='lines'){
-  action=add('埋下伏笔','lineNew');
-  hint=disabled?'至少需要两位在场角色，才能埋下伏笔。':lines.length?lines.length+' 条未完结 · '+loomModes[loomMode(r)]:'写下一条线索，让角色自己调查。';
+  action=v.lineFilter==='stored'?'':add('埋下伏笔','lineNew');
+  hint=v.lineFilter==='stored'?'归档后停止推进，过往剧情与角色记忆仍保留。':disabled?'至少需要两位在场角色，才能埋下伏笔。':'空间默认 · '+loomModes[loomMode(r)]+'。点每条线旁的「设置」可单独调整。';
   body=lineList41(r,v,lines)
  }else if(key==='actors'){
-  hint=actors.length?'共 '+actors.length+' 位角色，'+count.actors+' 人有目标。点名字查看进度或编辑计划。':'角色进入空间后，可在这里安排目标。';
+  hint=actors.length?'共 '+actors.length+' 位角色，'+count.actors+' 人有计划。点名字查看或添加目标和心愿。':'角色进入空间后，可在这里安排目标。';
   body=deskRows41(v,key,actors,actorRow41)||deskEmpty41('trail','暂无在场角色')
  }else if(key==='items'){
   action=btn('新建物品','keepsakeEdit','plus','btn soft');
@@ -41,18 +41,6 @@ function deskBody41(r){
  }
  return `<div class="rail41" role="group" aria-label="未完的事分类">${nav}${btn('推进设置','deskOptions41','settings','options41')}</div>
  <section class="section41" aria-label="${deskNames41[key][0]}"><header><div><h3>${deskNames41[key][0]}</h3><p>${esc(hint)}</p></div>${action?'<div class="tools41">'+action+'</div>':''}</header>${body}</section>`
-}
-function lineList41(r,v,lines){
- const done=storyLines(r).filter(t=>t.closed);
- lines.sort((a,b)=>Number(!!b.pending)-Number(!!a.pending)||Number(!!a.paused)-Number(!!b.paused));
- const tie=tiePending(r);
- let body=tie?`<div class="bond41">关系抉择 ${tie}</div>`:'';
- body+=deskRows41(v,'lines',lines,t=>lineListRow(r,t));
- if(!lines.length&&r.cast.length>=2&&!storyLines(r).some(t=>t.origin==='银色怀表')){
-  body+=`<div class="loomSample">${I('clock',24)}<div><b>试演 · 银色怀表</b><p>表针停了十年，表盖内侧却在今天浮现出一个名字。</p><small>将在本空间添加怀表和剧情线${!r.weaveMode?'，并开启关键抉择':''}。</small></div>${btn('开始试演','lineSample','spark','btn')}</div>`
- }else if(!lines.length)body+=deskEmpty41('weave','暂无进行中的剧情线');
- if(done.length)body+=`<details class="fold41" data-log40="archive" ${roomState40(r).archiveOpen?'open':''}><summary>已完结的剧情线 · ${done.length}</summary>${deskRows41(v,'archive',done,t=>lineListRow(r,t))}</details>`;
- return body
 }
 function itemList41(r,v,items,all=false){
  if(!items.length)return deskEmpty41('keepsake','这里还没有物品');
@@ -91,7 +79,7 @@ actions.desk41=k=>{
  refreshDesk41(r,'.rail41 [aria-pressed="true"]')
 };
 actions.deskMore41=k=>{
- const r=lineHost();if(!r||(!Object.hasOwn(deskNames41,k)&&!['done','archive'].includes(k)))return;
+ const r=lineHost();if(!r||(!Object.hasOwn(deskNames41,k)&&!['done','archive','stored'].includes(k)))return;
  const v=deskView41(r);v.limit[k]=(v.limit[k]||12)+12;
  refreshDesk41(r)
 };
@@ -118,11 +106,11 @@ actions.deskOptions41=()=>{
  const mode=loomMode(r),pending=waitingLine(r);
  const choice=(key,label)=>`<label class="mode411">
   <input type="radio" name="mode" value="${key}" ${mode===key?'checked':''}>
-  <span><b>${label}</b><small>${modeHints411[key]}</small>${key==='auto'&&pending?.pending==='choice'&&!lineGate(r,pending)?'<em>选此项并保存，角色将立即作出当前选择。</em>':''}</span></label>`;
+  <span><b>${label}</b><small>${modeHints411[key]}</small>${key==='auto'&&mode!=='auto'&&!pending?.mode42&&pending?.pending==='choice'&&!lineGate(r,pending)?'<em>选此项并保存，角色将立即作出当前选择。</em>':''}</span></label>`;
  const toggle=(key,label)=>`<label class="checkline"><input name="${key}" type="checkbox" ${r[key]===false?'':'checked'}>${label}</label>`;
  show('推进设置',`<form id="editor" class="rules41">
- <fieldset><legend>剧情控制模式</legend>
- <p class="sub">仅控制本空间的剧情线。等待你决定时，整个空间的时间会暂停。</p>
+ <fieldset><legend>空间默认模式</legend>
+ <p class="sub">只影响选择「跟随空间」的剧情线。已单独设置的剧情线保留原模式。等待你决定时，整个空间的时间会暂停。</p>
  ${Object.entries(loomModes).map(([k,v])=>choice(k,v)).join('')}</fieldset>
  <h3 class="labelhead">角色可以主动做什么</h3>
  ${toggle('autoLines','发现新的剧情线')}${toggle('autoWishes','追寻档案里的心愿')}${toggle('autoPledges','重逢或澄清传言后许下约定')}
@@ -132,37 +120,35 @@ actions.deskOptions41=()=>{
 actions.saveRules411=id=>{
  const r=lineHost();if(!r||id!==r.id)return;
  const f=formVals();if(!f||!Object.hasOwn(loomModes,f.mode))return;
- const t=waitingLine(r);
+ const t=waitingLine(r),before=loomMode(r,t);
  r.autoLines=!!f.autoLines;r.autoWishes=!!f.autoWishes;r.autoPledges=!!f.autoPledges;
  r.weaveMode=f.mode;
- if(t?.pending==='step'&&f.mode!=='director')t.pending='';
- if(t?.pending==='choice'&&f.mode==='auto'&&!lineGate(r,t))chooseRoute(r,t,'auto');
+ syncLineMode42(r,t,before);
  save();actions.weaveHub();toast('推进设置已保存 · '+loomModes[f.mode])
 };
 
-function actorRow41({c,plans}){
- const plan=plans.find(p=>p.row?.lift)||plans.find(p=>!p.legacy&&!p.row?.pause&&(p.row?.stage||0)<4)||plans[0];
- const status=plan?plan.row?.pause?'已暂停':plan.row?.lift?'优先行动':plan.legacy&&!plan.row?.stage?'档案心愿':intentStates[plan.row?.stage||0]:'添加计划';
- const summary=plan?(plan.legacy?'心愿':intentSlots[plan.slot])+' · '+trim(plan.subject,46):'还没有目标，点此填写';
- return `<button class="loomRow" data-act="intentBoard" data-id="${esc(c.id)}" type="button">${ava(c)}<div><strong>${esc(c.name)}${plans.length>1?' · '+plans.length+' 项':''}</strong><small>${esc(summary)}</small></div><span>${esc(status)}</span>${I('next',15)}</button>`
+function actorRow41({c,plans,label}){
+ const active=plans.filter(p=>p.wish&&!p.wish.finished||!p.row?.pause&&p.row?.stage>0&&p.row.stage<4).length;
+ const status=!plans.length?'添加计划':plans.some(p=>p.row?.lift)?'已设优先':active?active+' 项进行中':plans.every(p=>p.row?.pause)?'已暂停':'查看计划';
+ const preview=plans.length===1?' · '+trim(plans[0].subject,42):'';
+ return `<button class="loomRow" data-act="intentBoard" data-id="${esc(c.id)}" type="button">${ava(c)}<div><strong>${esc(c.name)}</strong><small>${esc(label+preview)}</small></div><span>${esc(status)}</span>${I('next',15)}</button>`
 }
 function actorPlan41(r,id){
- const c=who(id),plans=intentSet(r,c),profile=intentProfile(c);
+ const {c,plans,label}=planOverview42(r,who(id)),profile=intentProfile(c);
  if(!plans.length)return actions.editGoal41(id);
- const info=[profile.priority,profile.urgency].join(' · ');
- show(c.name+'的计划',`<div class="goalLead41">${ava(c)}<div><strong>${esc(info)}</strong><small>每天至多推进一次，休息、赶路或有手动行程时暂缓。</small></div></div>
- <section class="intentGroup">${plans.map(p=>intentCard(r,p)).join('')}</section>`,btn('返回列表','close','back')+btn('编辑计划','editGoal41','edit','btn primary',id),'medium goal41')
+ show(c.name+'的计划',`<div class="goalLead41">${ava(c)}<div><strong>${label}</strong><small>${esc(profile.priority)} · ${esc(profile.urgency)} · 每天至多推进一项目标</small></div></div>
+ <section class="intentGroup">${intentGroups42(r,plans)}</section>`,btn('返回列表','close','back')+btn('编辑计划','editGoal41','edit','btn primary',id),'medium goal41')
 }
 actions.editGoal41=id=>{
  const r=lineHost(),c=who(id);if(!c||!r?.cast.includes(id)||!atDesk41())return;
- const note=c.goal?'未填长期目标时，会显示档案心愿「'+trim(c.goal,48)+'」。':'秘密计划只有本人知道。';
- show(c.name+'的目标',`<form id="editor"><p class="sub">这里会同步修改角色档案，各空间单独记录进度。${esc(note)}</p>
- ${intentFields41(c)}</form>`,btn('取消',intentSet(r,c).length?'intentBoard':'close','','btn',id)+btn('保存计划','saveGoal41','check','btn primary',id),'medium goal41')
+ show(c.name+'的目标与心愿',`<form id="editor"><p class="intentTip">可添加多项目标和心愿，同步到角色档案。各空间分别记录进度，已开启的心愿会保留。秘密计划只有本人知道。</p>
+ ${intentFields41(c)}</form>`,btn('取消',planOverview42(r,c).plans.length?'intentBoard':'close','','btn',id)+btn('保存计划','saveGoal41','check','btn primary',id),'medium goal41')
 };
 actions.saveGoal41=id=>{
  const r=lineHost(),c=who(id);if(!c||!r?.cast.includes(id)||!atDesk41())return;
  const fields=formVals();if(!fields||!validGoals41(c,fields))return;
+ retainGoalKeys42(c);
  Object.assign(c,fields);save();render();
- if(intentSet(r,c).length)actorPlan41(r,id);else modal.close();
+ if(planOverview42(r,c).plans.length)actorPlan41(r,id);else modal.close();
  toast('已同步到角色档案')
 };

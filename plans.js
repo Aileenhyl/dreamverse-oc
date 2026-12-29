@@ -9,7 +9,13 @@ const here=(r,id)=>!!id&&r.cast.includes(id)&&!!who(id)&&!!getPerson(r,id);
 const allyOf=line=>line.events.find(e=>e.stage==='aid')?.b;
 const onHold=(r,line)=>!here(r,line.origin.a)||(line.origin.arc==='pledge'&&!here(r,line.origin.b))||(stageOf(line)==='step'&&allyOf(line)&&!here(r,allyOf(line)));
 const finished=line=>['kept','mended','share'].includes(stageOf(line))||(stageOf(line)==='step'&&!allyOf(line));
-const unopened=(r,id,subject)=>!indexRoom(r).arcs.some(line=>line.origin.arc==='wish'&&line.origin.a===id&&line.origin.subject===subject);
+function wishesOf42(r,id){
+ return indexRoom(r).arcs.filter(line=>line.origin.arc==='wish'&&line.origin.a===id)
+}
+function nextWish42(r,id){
+ const started=new Set(wishesOf42(r,id).map(line=>line.origin.subject));
+ return profileWishes42(who(id)).find(subject=>!started.has(subject))||''
+}
 const arcLines=r=>indexRoom(r).arcs.slice().sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
 function recordPlan(r,meta,subject,heading,opening,closing,change,mood,otherMood,concurrent=false){
  const {a,b,stage,arc}=meta;
@@ -64,7 +70,7 @@ function startWish(r,a,subject,automatic=false){
  if(!here(r,a)||typeof subject!=='string')return;
  subject=subject.trim();
  if(!subject||subject.length>600)return;
- if(indexRoom(r).arcs.some(l=>l.origin.arc==='wish'&&l.origin.a===a&&!finished(l)&&l.origin.subject===subject))return;
+ if(wishesOf42(r,a).some(l=>!finished(l)&&l.origin.subject===subject))return;
  const x=who(a),o={a,b:'',stage:'set',arc:'wish',manual:!automatic};
  return recordPlan(r,o,subject,'只写给自己的心愿',x.name+'决定为「'+subject+'」做点什么。',wishProse({subject},'set',x),0,'专注')
 }
@@ -133,8 +139,9 @@ function planImpulse(r,a,b){
  return 0
 }
 function futureLead(r){
- const members=r.cast.filter(id=>here(r,id)&&canJoin(r,id)&&who(id).goal?.trim()&&unopened(r,id,who(id).goal.trim()));
- return members.sort((a,b)=>getPerson(r,a).last-getPerson(r,b).last)[0]
+ const pursuing=new Set(indexRoom(r).arcs.filter(l=>l.origin.arc==='wish'&&!finished(l)).map(l=>l.origin.a));
+ const members=r.cast.filter(id=>here(r,id)&&canJoin(r,id)&&nextWish42(r,id));
+ return members.sort((a,b)=>Number(pursuing.has(a))-Number(pursuing.has(b))||getPerson(r,a).last-getPerson(r,b).last)[0]
 }
 function scheduledPlan(r){
  const due=duePledges(r,eventHour(r));
@@ -169,8 +176,8 @@ function scheduledPlan(r){
   const pledge=spontaneousPledge(r,prev);
   if(pledge)return pledge
  }
- if(r.autoWishes!==false&&prev.arc!=='wish'&&now%12===0&&lines.filter(l=>l.origin.arc==='wish'&&!finished(l)).length<2){
-  const id=futureLead(r);if(id)return startWish(r,id,who(id).goal,true)
+ if(r.autoWishes!==false&&prev.arc!=='wish'&&now%12===0&&lines.filter(l=>l.origin.arc==='wish'&&!l.origin.manual&&!finished(l)&&!onHold(r,l)).length<2){
+  const id=futureLead(r);if(id)return startWish(r,id,nextWish42(r,id),true)
  }
 }
 function spontaneousPledge(r,prev){

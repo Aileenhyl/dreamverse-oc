@@ -75,7 +75,6 @@ actions.editChar=id=>{
  ${field('别名与称呼','alias',c,'昵称、称号、他人如何称呼',0,80)}
  ${field('外貌与标志','look',c,'外貌、生日、身高、穿着、标志物…',2,500)}
  ${field('背景经历','past',c,'成长环境、重要经历…',3,1500)}
- ${field('目标与执念','goal',c,'最想做的事',2,500)}
  ${field('秘密','secret',c,'只有自己知道的事',2,600)}
  ${field('说话习惯与代表台词','quote',c,'如「我走前面。」',2,400)}
  ${field('绝对设定','locks',c,'希望角色始终遵守的原则',2,800)}
@@ -85,6 +84,7 @@ actions.submitChar=id=>{
  let fields=formVals();if(!fields)return;
  let c=id?editing:{id:uid(),fav:false};
  if(readAgeFields(c,fields)===false||readIntent(c,fields)===false)return;
+ retainGoalKeys42(c);
  const traits=editedTraits();
  Object.assign(c,fields,readTemper(),{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
  if(!id)w.chars.push(c);invalidateHearts();invalidateMinds();
@@ -109,7 +109,7 @@ actions.char=id=>{
  <div class="miniinfo">${[author?ageText(c,activeRoom()):c.age?c.age+(/^\d+$/.test(c.age)?' 岁':''):'',c.gender,c.race].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
  <div class="details"><h2>${esc(c.name)}</h2><div class="occupation">${esc(c.role||(author&&c.alias)||'原创角色')}</div>
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
- ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['目标与执念','goal'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
+ ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}
  ${temperSummary(c)}
  ${intentSummary(c,activeRoom())}${activeRoom()?itemSummary(c,activeRoom()):""}

@@ -25,6 +25,9 @@
 .wishidea svg,.wishidea small{color:var(--lilac)}
 .planCheck{margin-top:24px;font-size:15px;gap:10px}
 .planform>.toggles,.planform .smallref,.planform .singlefield{margin-bottom:17px}
+.planform .field,.planform select{min-width:0;max-width:100%}
+.planform select{width:100%;text-overflow:ellipsis}
+.personArcs span{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .planform .smallref{background:#b78de419;border-radius:10px;padding:12px}
 .arcimpact{margin-top:10px;font-size:14px;color:#b5d5e7;gap:7px}
 .arcbtn{font-size:14px}.arcbtn svg:last-child{transform:none}
@@ -37,7 +40,7 @@
 .planhistory .entry p{line-height:1.8;font-size:16px;margin-top:10px}
 .planhistory .entry{padding-bottom:22px}
 .planhistory .entry:last-child{padding-bottom:0}
-.personArcs{margin:20px 0}.personArcs>div{gap:10px;padding:13px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.personArcs{margin:20px 0}.personArcs>div,.personArcs>details>div{display:flex;align-items:center;gap:10px;padding:13px 0;font-size:15px;border-bottom:1px solid var(--line)}
 .personArcs small,.personArcs svg{color:var(--lilac);flex:none}.personArcs small{margin-left:auto;font-size:14px}
 .linkPledge{margin-top:13px}
 @media(max-width:850px){

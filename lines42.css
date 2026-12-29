@@ -1,0 +1,78 @@
+/* Shared controls for the timeline list and its details. */
+.filters42,.filters42 button,.head42,.tools42,.flags42,.lineBar42,.lineBar42>span,.wait42{display:flex;align-items:center}
+.filters42{gap:4px;flex-wrap:wrap;margin:0 0 12px}
+.filters42 button{gap:7px;padding:7px 13px;border:1px solid transparent;border-radius:24px;font-size:14px;color:#bfbcd4;white-space:nowrap}
+.filters42 button:last-child{margin-inline-start:auto}
+.filters42 small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+.filters42 button:hover,.rows41 .tools42 button:hover{background:#c9b1ff13}
+.filters42 button[aria-pressed=true]{background:#ae91ff21;color:#e2d7ff;border-color:#b298fb57}
+.wait42{justify-content:space-between;gap:6px;color:var(--gold);background:#edbd7809;border-radius:10px;padding:8px 14px;font-size:14px;margin-bottom:10px}
+.wait42 .link,.lineBar42 .link{flex:none}
+.thread42{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);align-items:center;padding:0 6px}
+.thread42:hover{background:#ad9cf40a}
+.thread42.waiting42{box-shadow:inset 2px 0 #ebca91;background:#ffcc9409}
+.rows41 .thread42 button{margin:0;border:0;background:none}
+.rows41 .read42{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;width:100%;text-align:left;padding:16px 8px;align-items:center;line-height:1.55}
+.read42:hover strong{color:#d6c5ff}
+.head42{gap:10px}
+.head42 strong{font-size:16px;font-weight:550;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.head42 em{font-size:12px;font-style:normal;font-weight:400;color:#c8bfdf;flex:none}
+.text42{min-width:0}
+.meta42,.hint42{display:block;font-weight:400;font-size:13px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta42{color:#c6c3da}
+.meta42 b{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;margin-right:9px;background:#a591ff1a;color:#cdbfff}
+.meta42 .main42{background:#f2c18217;color:var(--gold)}
+.meta42 .daily42{background:#9ee9d011;color:#94dcca}
+.hint42{color:var(--muted)}
+.waiting42 .head42 em,.waiting42 .hint42{color:var(--gold)}
+.tools42{gap:5px}
+.rows41 .tools42 button{padding:9px;line-height:1.5;min-height:38px;min-width:38px;border-radius:9px;font-size:14px}
+.togglePin42{color:#aaa5c7}
+.togglePin42[aria-pressed=true]{color:var(--gold)}
+.togglePin42[aria-pressed=true] svg{fill:#ffd88c5c}
+.lineBar42{flex-wrap:wrap;justify-content:space-between;gap:4px 10px;border-block:1px solid var(--line);padding:8px 0;margin-top:14px}
+.lineBar42>span{font-size:14px;gap:6px;color:#cecae4}
+.lineBar42>span svg{color:var(--gold)}
+.lineBar42 .link{font-size:14px}
+.lineFields42{display:grid;grid-template-columns:minmax(95px,1fr) minmax(235px,2fr);gap:14px}
+.lineFields42 .field{margin:0;min-width:0}
+#modeHint42{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0 17px}
+#modeHint42 strong{color:var(--gold);display:block;font-weight:500}
+.settings42 h3{margin:0 0 18px;font:600 21px/1.5 var(--serif)}
+.flags42{border-top:1px solid var(--line);padding-top:9px;gap:0 24px;flex-wrap:wrap}
+.flags42 .checkline{font-size:15px}
+@container(max-width:850px){
+ .filters42 button{gap:5px;padding:7px 10px}
+ .rows41 .read42{gap:10px;padding:14px 3px}
+ .thread42{padding:0 3px}
+ .read42 .avatar{width:32px;height:32px}
+}
+@container(max-width:540px){
+ .filters42{gap:3px;margin-bottom:10px}
+ .filters42 button{font-size:13px;gap:4px;padding:6px 7px}
+ .filters42 small{font-size:11px}
+ .tools42{flex-direction:column;gap:1px}
+ .rows41 .tools42 button{font-size:13px;padding:6px}
+ .rows41 .read42{gap:9px;padding:12px 2px}
+ .head42{gap:7px}
+ .head42 strong{font-size:15px}
+ .head42 em,.meta42 b{font-size:11px}
+ .meta42,.hint42{font-size:12px}
+ .meta42 b{padding-inline:5px;margin-right:6px}
+ .read42 .avatar{width:29px;height:29px}
+ .read42 .avatar+.avatar{margin-left:-13px}
+}
+@container(max-width:370px){
+ .filters42{justify-content:space-between;gap:1px}
+ .filters42 button{padding:6px;font-size:12px}
+ .filters42 button:last-child{margin:0}
+ .filters42 button:not(:last-child) small{display:none}
+ .rows41 .read42{grid-template-columns:minmax(0,1fr)}
+ .read42 .loomPortrait{display:none}
+}
+@media(max-width:530px){
+ .lineFields42{grid-template-columns:minmax(0,1fr);gap:13px}
+ .settings42 h3{margin-bottom:12px;font-size:18px}
+ .flags42{gap:0 13px}
+ .flags42 .checkline{font-size:14px}
+}

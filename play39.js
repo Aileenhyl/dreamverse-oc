@@ -121,9 +121,10 @@ actions.pass39=id=>{
  s.options={item:id,action:'递出物品',intent:'赠礼'};modal.close();render()
 };
 actions.plans39=()=>{
- const r=activeRoom(),a=player39(r),lines=personalArcs39(r,a),c=who(a);
- show('我的计划',`<div class="thread">${c.goal?'<article class="entry"><h4>心愿</h4><p>'+esc(c.goal)+'</p></article>':''}
- ${lines.map(q=>{const o=q.origin,t=whenDue(o)-worldMinutes(r);return `<article class="entry"><h4>${esc(o.subject)}</h4><p>${esc(stageNames[stageOf(q)])}${o.b?' · '+esc(getLabel(o.a===a?o.b:o.a)):''}${o.deadline?' · '+esc(atMinute(whenDue(o))):''}</p>${t>0&&stageOf(q)==='vow'?btn('推进至约定','until39','clock','link',o.id):''}</article>`}).join('')||'<p class="sub">没有未完成的约定。</p>'}</div>`,btn('完成','close','check','btn primary'),'medium')
+ const r=activeRoom(),a=player39(r);if(!a)return;
+ const lines=personalArcs39(r,a);
+ show('我的计划',`<div class="thread">${unstartedWishes42(r,a)}
+ ${lines.map(q=>{const o=q.origin,t=whenDue(o)-worldMinutes(r);return `<article class="entry"><h4>${esc(o.subject)}</h4><p>${esc(stageNames[stageOf(q)])}${o.b?' · '+esc(getLabel(o.a===a?o.b:o.a)):''}${o.deadline?' · '+esc(atMinute(whenDue(o))):''}</p>${t>0&&stageOf(q)==='vow'?btn('推进至约定','until39','clock','link',o.id):''}</article>`}).join('')||'<p class="sub">没有进行中的心愿或约定。</p>'}</div>`,btn('完成','close','check','btn primary'),'medium')
 };
 actions.until39=id=>{
  const r=activeRoom(),a=player39(r),q=personalArcs39(r,a).find(x=>x.origin.id===id);
