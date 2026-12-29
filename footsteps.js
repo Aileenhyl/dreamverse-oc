@@ -91,7 +91,7 @@ function footAuthorEntry(r,l,first){
  <div class="logactions actionsLog40">
  ${listenStrip(r,l,first)}
  ${l.arc?'':knowledgeButton(r,l)}
- ${savedAction}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}
+ ${savedAction}${yearPin(l,r)}${eventBranch44(r,l)}${btn('复制','copyEvent','copy','link',l.id)}
  </div></details></div></article>`
 }
 function footLog(r){

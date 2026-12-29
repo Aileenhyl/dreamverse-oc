@@ -33,7 +33,7 @@ function entryFact43(r,l,first){
  <h4>${esc(l.title43||l.title)}</h4><p class="summaryline">${esc(l.fact)}</p>
  <details class="entrybody" ${open?'open':''} data-id="${esc(l.id)}" data-log40="${esc(l.id)}" data-initial="${open}">
  <summary><span>知情人与后续影响</span>${I('down',15)}</summary>${receiptBody43(r,l)}
- <div class="logactions actionsLog40">${btn('复制事实','copyEvent','copy','link',l.id)}</div></details></div></article>`
+ <div class="logactions actionsLog40">${eventBranch44(r,l)}${btn('复制事实','copyEvent','copy','link',l.id)}</div></details></div></article>`
 }
 function storyImpact43(s){
  if(!fullChronicle()||page!=='books'||!s.canon&&!s.bound43)return '';

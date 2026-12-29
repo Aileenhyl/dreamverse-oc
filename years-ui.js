@@ -33,7 +33,7 @@ actions.calendarEvent=(id,el)=>{
  const voices=(innerIndex(r).events.get(l.id)||[]).filter(v=>author||v.id===actor);
  const locale=author?l.place:footLocaleFor(l,actor);
  show(item.title,`<div class="yearMeta">${esc(dateLabel(roomDay(l)))}　${atMinute(worldMinutes(l)).slice(-5)}　${esc(locale||'')}</div>
- <div class="prose">${esc(item.body)}</div>${author?(l.fact43?receiptBody43(r,l):impactRow(l)):''}
+ <div class="prose">${esc(item.body)}</div>${author?(l.fact43?receiptBody43(r,l):impactRow(l))+eventBranch44(r,l):''}
  ${voices.map(v=>`<details class="yearVoice"><summary>${esc(getLabel(v.id))}的心声</summary>${revealVoice(v)}</details>`).join('')}`,nav+(author?yearPin(l,r):''),'medium reader')
 };
 function footLocaleFor(l,id){return id===l.ear?l.earPlace:id===l.a&&l.awayPlace?l.awayPlace:l.place}
@@ -42,9 +42,9 @@ actions.checkpoints=()=>{
  const r=activeRoom(),nodes=r.nodes||[];
  show('时间存档',`<div class="yearMeta">${esc(r.name)}　·　${esc(dateLabel(roomDay(r)))}　${atMinute(worldMinutes(r)).slice(-5)}</div>
  <div class="yearName"><input class="textin" id="yearName" placeholder="节点名称，例如「出发前夜」" aria-label="节点名称" maxlength="36">${btn('保存此刻','yearSave','bookmark','btn primary')}</div>
- <p class="sub">从任意节点另开空间，原空间照常保留。分支继承当时的地图、在场角色、记忆、羁绊、约定、剧情线、物品、角色计划与最近 100 条行踪。角色档案、世界历法和故事集仍与原空间共用。</p>
+ <p class="sub">选择一个时间节点，另开空间或新建独立的 IF 世界线。原空间与存档都会保留。</p>
  <details class="yearNote"><summary>自动保存规则</summary><p class="sub">保留最近的 12 个月初、5 个年初、16 次关键抉择前、8 次重要转折（每天首次）和 4 次跳跃前的节点。手动保存的节点会一直保留，直至删除。删除角色后，节点不会恢复该角色的档案。</p></details>
- <div class="yearNodes">${nodes.map(n=>`<article><div><small>${nodeTypes[n.kind]}　·　${atMinute(worldMinutes(n.body))}</small><b>${esc(n.name)}</b><small>${n.count} 条纪事</small></div>${btn('从这里分支','yearRestore','flow','btn soft',n.id)}${ib('删除节点','yearDelete','trash',n.id)}</article>`).join('')||'<p class="sub">这里还没有节点。保存此刻后，可以试着走向另一种结局。</p>'}</div>`,btn('返回日历','calendar','calendar'),'medium')
+ <div class="yearNodes">${nodes.map(n=>`<article><div><small>${nodeTypes[n.kind]}　·　${atMinute(worldMinutes(n.body))}</small><b>${esc(n.name)}</b><small>${n.count} 条纪事</small></div>${btn('从这里分支','branchType44','flow','btn soft',n.id)}${ib('删除节点','yearDelete','trash',n.id)}</article>`).join('')||'<p class="sub">这里还没有节点。保存此刻后，可以试着走向另一种结局。</p>'}</div>`,btn('返回日历','calendar','calendar'),'medium')
 };
 actions.yearSave=()=>{
  if(!fullChronicle())return;

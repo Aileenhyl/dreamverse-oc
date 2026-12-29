@@ -191,7 +191,8 @@ actions.lineStep=id=>{
  advanceLine(r,t,true);afterLine(r,t)
 };
 actions.lineDecide=()=>{const r=lineHost();if(r&&waitingLine(r))showDecision(r,waitingLine(r))};
-actions.loomFork=id=>{
+actions.loomFork=id=>branchDialog44(id,true);
+actions.loomRoom44=id=>{
  const r=lineHost();
  if(!r||!r.nodes?.some(n=>n.id===id))return;
  if(page!=='space')navigate('space');

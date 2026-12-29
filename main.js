@@ -83,7 +83,7 @@ function render(){
  `<div class="top wrap workspace">
  <div class="breadcrumb"><button data-act="go" data-id="home" aria-label="我的世界">${I('back',19)}我的世界</button><i>/</i><b>${esc(w.name)}</b></div>
  <nav>${Object.entries(tabs).map(([id,[icon,label]])=>btn(label,'go',icon,'navitem'+(page===id?' active':''),id,page===id?'aria-current="page"':'')).join('')}</nav>
- <div class="worldtools33">${viewSwitch()}<button class="setworld"  aria-label="世界设定" title="世界设定" data-act="editWorld" data-id="${w.id}">${I('sliders')}<span>世界设定</span></button></div></div>`;
+ <div class="worldtools33">${mirrorButton44()}${viewSwitch()}<button class="setworld"  aria-label="世界设定" title="世界设定" data-act="editWorld" data-id="${w.id}">${I('sliders')}<span>世界设定</span></button></div></div>`;
  $app.className=hub?'wrap gallery':'wrap inner';
  $app.innerHTML=({home,cast:castPage,net:network,space:spacePage,studio:studio40,books:books})[page]();
  document.title=hub?'造梦纪 · 我的世界':'造梦纪 · '+tabs[page][1]+' | '+w.name;
@@ -96,14 +96,15 @@ function home(){
  <div class="savefoot">${I('cloud',18)}<span id="saveStatus">${saveState==='尚未保存'?'保存失败，请导出存档':'进度自动保存在当前浏览器'}</span></div>`
 }
 function galleryCards(){
- let worlds=state.worlds.filter(o=>[o.name,o.kind,o.desc].join(' ').toLowerCase().includes(worldQuery.toLowerCase()));
+ const labels=gallery44();
+ let worlds=[...labels.keys()].filter(o=>[o.name,o.kind,o.desc,labels.get(o)].join(' ').toLowerCase().includes(worldQuery.toLowerCase()));
  if(sortMode==='最近编辑')worlds.sort((a,b)=>(b.updated||0)-(a.updated||0));
  if(sortMode==='名称排序')worlds.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
  return worlds.length?`<div class="worldgrid">${worlds.map(o=>{
  let icon=({modern:'petals',eastern:'mountain',cyber:'box',sky:'spark'})[o.theme]||'planet';
  return `<article class="worldcard ${Object.hasOwn(themes,o.theme)?o.theme:'other'}">
  <button class="enter" data-act="pickWorld" data-id="${o.id}" aria-label="进入世界「${esc(o.name)}」">
- <div class="worldart">${img(o.cover)}<span class="genre">${I(icon,17)}${esc(trim(o.kind||'自定义',10))}</span>${worldStamp(o)}</div>
+ <div class="worldart">${img(o.cover)}<span class="genre">${I(icon,17)}${labels.get(o)?'<b class="branchTag44">'+esc(labels.get(o))+'</b>':''}${esc(trim(o.kind||'自定义',labels.get(o)?7:10))}</span>${worldStamp(o)}</div>
  <div class="worldcopy"><h2>${esc(o.name)}</h2>
  <p>${esc(o.desc||o.back||o.era||'这个世界的第一篇故事，等你写下。')}</p>
  <div class="worldstats"><span>${I('users',16)}${o.chars.length} 角色</span><i></i><span>${I('book',16)}${o.stories.length} 故事</span>${o.spaces?.length?'<i></i><span>'+I('planet',16)+o.spaces.length+' 空间</span>':''}</div>
@@ -132,7 +133,7 @@ function addWorld(o,saveNow=true){
  worldQuery='';homeTop=0;if(saveNow)save(o)
 }
 actions.cloneWorld=id=>{
- let o=structuredClone(whichWorld(id));o.id=uid();o.name=copyName(o.name,'副本');addWorld(o);navigate('home');toast('已复制为独立世界')
+ let o=structuredClone(whichWorld(id));detach44(o);o.id=uid();o.name=copyName(o.name,'副本');addWorld(o);navigate('home');toast('已复制为独立世界')
 };
 function copyName(name,tag){
  let i=1;let next;
@@ -141,7 +142,9 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.3 · 因果</h3>
+ <h3 class="labelhead">造梦纪 V4.4 · 镜像</h3>
+ <p class="sub">以上帝视角进入世界，在顶部打开「世界线」。从现在、时间节点或某条纪事新建 IF 线，也可以用「AU 转换」让角色换一种身份重新相遇。选中树上的分支，记录结局、切换主线，或对比同一个人的两段人生。</p>
+ <h3 class="labelhead">因果</h3>
  <p class="sub">打开故事集中的正史，点「写回自由空间」，选择谁亲历、谁听说，再决定物品、信任和调查线的变化。也可以在「自由空间 → 未完的事 → 秘密任务」里，为同一场戏的不同角色安排各自的目的。</p>
  <h3 class="labelhead">入梦</h3>
  <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>

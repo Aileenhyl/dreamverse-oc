@@ -1,0 +1,40 @@
+/* Independent IF branch setup, scoped to its dialog. */
+.fork44 .mbody{overflow-wrap:anywhere}
+.ifBase44,.ifTabs44,.ifTools44,.ifWhen44,.ifPager44,.ifMode44{display:flex;align-items:center;gap:8px}
+.ifBase44,.ifPager44{justify-content:space-between}
+.ifBase44{margin-bottom:12px;font-size:15px}
+.ifBase44 small{flex:none;color:#9bdecd}
+.ifTabs44,.ifWhen44{padding:4px;background:#0f102788;border:1px solid var(--line);border-radius:12px;gap:4px}
+.ifMode44,.ifWhen44 button{flex:1;justify-content:center;padding:9px 3px;color:var(--muted);font-size:15px;border-radius:8px}
+.ifMode44[aria-pressed=true],.ifWhen44 button[aria-pressed=true]{background:#a583ff3b;color:#eee4ff;box-shadow:inset 0 0 0 1px #bcabff45}
+.ifMode44:disabled,.ifPager44 .link:disabled{opacity:.4;cursor:default}
+.ifTools44{margin:10px 0}
+.ifTools44 select,.ifTools44 .search{margin:0;flex:1;min-width:0}
+.ifTools44 .search input,.ifTools44 select,#ifRows44 select{min-width:0;font-size:14px;text-overflow:ellipsis}
+.ifTools44 .search svg{flex:none}
+.ifPager44{margin-top:6px;color:var(--muted)}
+.ifPager44 .link:last-child svg{transform:rotate(-90deg)}
+.ifWhen44{margin-top:12px}
+.ifWhen44 button{padding:5px;font-size:14px}
+.ifPoint44{padding:13px 16px;border:1px solid var(--line);background:linear-gradient(100deg,#9882e21a,#9eb7f807);border-radius:12px;margin:12px 0 18px;font-size:14px;line-height:1.7}
+.ifPoint44 b,.ifPoint44 small{display:block}
+.ifPoint44 b{font-size:15px;font-weight:500}
+.ifPoint44 small{margin-top:4px;color:var(--gold);font-size:13px}
+.ifPoint44 p,#ifScene44 small{margin-top:5px;color:var(--muted)}
+#ifScene44 .checkline{align-items:flex-start;line-height:1.65}
+#ifScene44 .checkline input{flex:none;margin-top:3px}
+#ifScene44 small{display:block;padding-left:26px;font-size:13px}
+.fork44 .mfoot{justify-content:space-between}
+@media(max-width:540px){
+ .ifPoint44{padding:10px 12px}
+ .ifMode44{gap:4px;font-size:14px}
+ .ifTools44{display:grid;grid-template-columns:minmax(0,1fr)}
+ .ifTools44 .search{width:100%}
+ .ifTools44 select,.ifTools44 .search input,#ifRows44 select{font-size:16px}
+}
+@media(max-width:410px){
+ .ifMode44 svg{display:none}
+ .ifMode44{font-size:13px}
+ .fork44 .mfoot .btn{padding:9px}
+ .ifBase44 small{display:none}
+}

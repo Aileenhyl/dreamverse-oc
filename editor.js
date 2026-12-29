@@ -51,7 +51,7 @@ actions.submitWorld=id=>{
 };
 actions.removeWorld=id=>{
  if(!whichWorld(id))return;
- confirmDo('删除「'+editing.name+'」？','其中的角色、关系、空间和故事也会删除。',()=>{
+ confirmDo('删除「'+editing.name+'」？','其中的角色、关系、空间和故事也会删除。'+removalNote44(whichWorld(id)),()=>{
  pauseClock(false);if(id===w?.id)stopModel();state.worlds=state.worlds.filter(o=>o.id!==id);eraseSlot(id);w=state.worlds[0];worldQuery='';navigate('home');toast('已删除世界')
  })
 };
