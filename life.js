@@ -330,7 +330,7 @@ function lifePlan(r,p,now,pledge){
  }
  const free=profile.mode==='随性型' ? .53 : profile.mode==='弹性型' ? .12 : 0;
  const decision=phase==='work'&&Math.random()<free?'free':phase;
- const visit=!pledge||pledge.due-now>180?feastRoutine(r,p,c,phase,options):null;
+ const visit=!pledge||pledge.due-now>180?feastRoutine(r,p,c,phase,options)||lineRoutine(r,p,phase,options):null;
  const {place,activity,why,stay}=visit||lifeRoutine(r,p,c,decision,options);
  p.lifePhase=phase;
  if(place.id===p.at)lifeRest(r,p,place,activity,why,stay,phase==='sleep');

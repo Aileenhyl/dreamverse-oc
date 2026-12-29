@@ -34,11 +34,13 @@ function startRoom(form){
   r={id:uid(),time:8,people:[],bonds:[],log:[]};
   (w.spaces||(w.spaces=[])).unshift(r)
  }
+ if(r.name!==form.name)delete r.sceneName;
  Object.assign(r,{name:form.name,cast:[...form.cast],venue:form.venue,weather:form.weather,style:form.style,bondPace:form.bondPace||"自然"});
  for(let id of r.cast)if(!getPerson(r,id))r.people.push(makePerson(id,r.time));
  w.spaceId=r.id;
  if(form.template&&!r.map)r.map=makeAtlas(form.template,r.name);
  if(r.map)ensureLife(r);
+ syncLineCast(r);
  seasonDawn(r);
  if(!r.log.length){
   if(r.map){clocking.add(r);try{stepRoom(r)}finally{clocking.delete(r)}}
@@ -79,6 +81,7 @@ function stepRoom(r,manual=null,group=null){
  const venueSite=siteFor(r,a.id);
  let theme=r.map?({fantasy:'sky',east:'eastern',palace:'eastern',island:'modern',campus:'modern',city:'modern',future:'cyber'}[r.map.theme]||'any'):venues[r.venue].theme||w.theme,prev=r.log.slice(0,27);
  let pool=scenarios.filter(x=>(x.place==='any'||x.place===theme)&&!prev.some(e=>e.title===x.title));
+ if(!pool.length)pool=scenarios.filter(x=>(x.place==='any'||x.place===theme)&&!prev.slice(0,5).some(l=>l.title===x.title));
  if(!pool.length)pool=scenarios.filter(x=>x.place==='any');
  const adventure=/冒险|大胆|冲动|热情/.test(a.personality)||a.traits[2]>70;
  const gentle=/温柔|细腻|耐心|善良|体贴/.test(a.personality)||a.traits[1]<28;
@@ -89,6 +92,7 @@ function stepRoom(r,manual=null,group=null){
  const scenario=(!manual&&(impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)||localScene(venueSite,prev,r)))||weighted(pool,s=>{
   let n=styles[r.style][tagList.indexOf(s.tag)];
   if(s.place===theme)n*=4;
+  if(prev.slice(0,8).some(l=>l.tag===s.tag&&[l.a,l.b].includes(a.id)&&[l.a,l.b].includes(b.id)))n*=.18;
   if(s.tag==='care')n*=.5+(a.traits[6]+a.traits[10])/170;
   if(s.tag==='risk')n*=.5+mindA.mind[4]/92;
   if(s.tag==='bond')n*=.5+mindA.mind[3]/52+a.traits[8]/180;
@@ -107,9 +111,9 @@ function stepRoom(r,manual=null,group=null){
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
  let chance=maxMin((base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
- const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?r.name:pick(venues[r.venue].spots);
+ const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?(r.sceneName||r.name):pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);
- let summary=sub(scenario.start),ending=sub(warm?scenario.warm:scenario.cold),title=scenario.title;
+ let summary=sub(templateSpeech(scenario.start,a,b,tag)),ending=sub(templateSpeech(warm?scenario.warm:scenario.cold,a,b,tag)),title=scenario.title;
  if(manual){
   title=trim(clean(manual.text.split(/[，。！？\n]/)[0])||'突发事件',18);
   summary=manual.text;
@@ -121,7 +125,7 @@ function stepRoom(r,manual=null,group=null){
    bond:['“你也记起来了？”','“我想先听你说。”','“真巧，我们想到了一起。”'],
    calm:['“要不要一起试试？”','“等我想一下。”','“先从最简单的开始吧。”']
   }[tag];
-  ending=nameTurn(a)+'。'+response[adventure?0:a.traits[1]>65?1:2]+'\n\n'+nameTurn(b)+'。'+(warm?
+  ending=nameTurn(a)+'。'+weaveSpeech(a,b,tag,response[adventure?0:a.traits[1]>65?1:2])+'\n\n'+nameTurn(b)+'。'+weaveSpeech(b,a,warm?tag:'conflict',warm?
    pick(['“好，我信你。”'+b.name+'走到'+a.name+'身旁，把接下来的事揽了一半。','“既然都在这里了，总不能让你一个人操心。”两个人低声商量了好一会儿。']):
    pick(['“等你把瞒着我的事也说出来，再谈吧。”两人间又隔开了半步。','“你是早就知道了，还是刚刚才发现？”'+a.name+'的迟疑让气氛有些尴尬。']))
  }
@@ -138,7 +142,7 @@ function stepRoom(r,manual=null,group=null){
    conflict:['“每人说一句。谁也不许打断谁。”','“你俩一直这么说话吗？”'],
    care:['“还有什么要帮忙的吗？”','“剩下的事我来吧。”']
   };
-  ending+='\n\n'+nameTurn(bystander)+'。'+pick(comment[tag])
+  ending+='\n\n'+nameTurn(bystander)+'。'+weaveSpeech(bystander,a,tag,pick(comment[tag]))
  }
  let delta=(warm?1:-1)*(1+Math.floor(Math.random()*4)+(tag==='risk'||tag==='conflict'?2:0));
  let trust=trustAfter(r,a.id,b.id,delta,tag==='risk'||tag==='conflict');delta=trust-base;setTrust(r,a.id,b.id,trust);
@@ -237,7 +241,7 @@ actions.openRoom=id=>{w.spaceId=id;modal.close();save();resetSpaceView();render(
 actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的所有记录，收入故事集的文章会保留。',()=>{
  w.spaces=w.spaces.filter(r=>r.id!==id);if(id===w.spaceId)w.spaceId=w.spaces[0]?.id||'';save();resetSpaceView();modal.close();render()
 });
-actions.run=()=>{if(clockTimer)pauseClock();else runClock();render()};
+actions.run=()=>{const r=activeRoom();if(shouldDecide(r))return showDecision(r,waitingLine(r));if(clockTimer)pauseClock();else runClock();render()};
 actions.simSpeed=()=>{speed=speed===1?2:speed===2?3:1;if(clockTimer)runClock();render()};
 actions.tick=n=>actions.walkTime(Number(n)*60);
 changes.logDay=el=>{pauseClock(false);selectedDay=el.value;eventLimit=8;render()};
@@ -266,6 +270,6 @@ actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · 
 actions.saveEvent=id=>{
  pauseClock(false);const l=eventById(id);
  if(!l||w.stories.some(s=>s.id===l.storyId))return;
- const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+ const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,lineId:l.lineId||"",title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  l.storyId=story.id;w.stories.unshift(story);save();render();toast('已存入故事集 · 番外')
 };

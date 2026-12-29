@@ -45,15 +45,6 @@ function activeThreads(r){
  const next=l=>l.origin.deadline||Infinity;
  return arcLines(r).filter(l=>!finished(l)).sort((a,b)=>Number(!!onHold(r,a))-Number(!!onHold(r,b))||next(a)-next(b))
 }
-function planBar(r){
- const active=activeThreads(r),rumors=pendingRepairs(r),first=active[0]||rumors[0],o=first?.origin;
- const status=o?.arc?getLabel(o.a,o.na)+' · '+planState(r,first):o?'有人误信':'';
- const detail=o?trim(eventName(o),24):'让角色许下约定，或追寻自己的心愿';
- const disabled=r.cast.length<2?'disabled':'';
- return `<section class="panel planbar"><button class="plansummary" data-act="plans"><i>${I('sand',21)}</i><div><strong>未完的事</strong><span class="count">${active.length+rumors.length}</span></div></button>
- <button class="nextplan" data-act="${o?(o.arc?'planInfo':'trace'):'plans'}" data-id="${o?.id||''}">${o?'<span>'+esc(status)+'</span>':''}<b>${esc(detail)}</b></button>
- <div class="planlinks">${btn('查看全部','plans','','link')}${btn('新建','newPlan','plus','btn soft','pledge',disabled)}</div></section>`
-}
 let planFilter='进行中',planLimit=14;
 function planCard(r,line){
  const o=line.origin,a=who(o.a),b=who(o.b||allyOf(line));
@@ -70,7 +61,7 @@ function board(){
  const possible=futureLead(r),disabled=r.cast.length<2?'disabled':'';
  const idea=possible&&planFilter==='进行中'?`<button type="button" class="wishidea" data-act="newPlan" data-id="wish" data-who="${possible}" ${disabled}>${ava(who(possible))}<div><small>来自${esc(getLabel(possible))}的档案</small><b>${esc(trim(who(possible).goal,40))}</b></div>${I('plus',18)}</button>`:'';
  const message=planFilter==='已完成'?'走完的心愿与约定会收在这里。':planFilter==='待澄清'?'目前没有在场角色误信传言。':'这里还没有未完成的心愿或约定。';
- show('未完的事',`<div class="vowbanner"><div><span>${esc(trim(r.name,16))}</span><h3>${arcs.length} 件牵挂</h3><p>${rumors.length} 件误会待澄清</p></div></div>
+ show('心愿与约定',`<div class="vowbanner"><div><span>${esc(trim(r.name,16))}</span><h3>${arcs.length} 件牵挂</h3><p>${rumors.length} 件误会待澄清</p></div></div>
  <div class="plantabs">${toggles(['进行中','待澄清','已完成'],planFilter,'planFilter')}</div>
  ${all.length?all.slice(0,planLimit).map(l=>planCard(r,l)).join(''):'<p class="sub">'+message+'</p>'}
  ${all.length>planLimit?btn('显示更多','planMore','down','btn widebtn'):''}
@@ -78,9 +69,9 @@ function board(){
  <label class="checkline planCheck"><input type="checkbox" data-change="autoWishes" ${r.autoWishes!==false?'checked':''}>角色可主动追寻档案中的心愿</label>
  <label class="checkline planCheck"><input type="checkbox" data-change="autoPledges" ${r.autoPledges!==false?'checked':''}>重逢或澄清传言后，角色可以主动立约</label>
  <p class="sub planhint">每天中午和午夜，角色有机会开始新心愿，并可能向信任的人求助。关闭后，已有的心愿和约定仍会继续。</p>`,
- btn('写下心愿','newPlan','star','btn','wish',disabled)+btn('许下约定','newPlan','knot','btn primary','pledge',disabled),'medium planbox')
+ btn('返回','weaveHub','back')+btn('写下心愿','newPlan','star','btn','wish',disabled)+btn('许下约定','newPlan','knot','btn primary','pledge',disabled),'medium planbox')
 }
-actions.plans=()=>{planFilter='进行中';planLimit=14;board()};
+actions.promiseBoard=()=>{planFilter='进行中';planLimit=14;board()};
 actions.planFilter=key=>{planFilter=key;planLimit=14;board()};
 actions.planMore=()=>{const y=$('.mbody',modal).scrollTop;planLimit+=14;board();$('.mbody',modal).scrollTop=y};
 changes.autoPledges=e=>{activeRoom().autoPledges=e.checked;save();toast(e.checked?'角色可以主动立约':'已关闭主动立约')};
@@ -202,6 +193,7 @@ actions.untilDue=id=>{
  const n=Math.max(10,whenDue(l.origin)-worldMinutes(r));
  if(n>168*60)return toast('请检查约定时间');
  modal.close();pauseClock(false);advanceClock(n,{exact:true});
+ if(shouldDecide(r))return;
  const active=incident(r,id);
  actions.planInfo(id);toast('已推进 '+spanMinutes(n)+' · '+planState(r,active))
 };

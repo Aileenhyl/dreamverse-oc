@@ -6,7 +6,7 @@ const modes=['快速演绎','本机 AI'];
 
 const opts=(names,chosen)=>names.map(o=>`<option ${o===chosen?'selected':''}>${esc(o)}</option>`).join('');
 function initDraft(cast,story){
- return {memorySpace:story?.spaceId||'',memoryRef:story?.originId||'',auto:!w.chars.length,cast:cast||w.chars.slice(0,2).map(c=>c.id),event:story?'':(!cast&&w.id==='sky'?scenes[0].prompt:''),mood:story?.mood||'自然',length:'中篇',mode:modes[0],title:'',body:'',parent:story?.id||'',engine:'',savedId:'',generatedEvent:''}
+ return {focusLine:story?.lineId||'',memorySpace:story?.spaceId||'',memoryRef:story?.originId||'',auto:!w.chars.length,cast:cast||w.chars.slice(0,2).map(c=>c.id),event:story?'':(!cast&&w.id==='sky'?scenes[0].prompt:''),mood:story?.mood||'自然',length:'中篇',mode:modes[0],title:'',body:'',parent:story?.id||'',engine:'',savedId:'',generatedEvent:''}
 }
 // Observation rehearsals are temporary. Switching perspective can never
 // expose or replace an author's saved text, notes, or selected memories.
@@ -137,7 +137,7 @@ function quick(d){
  const len=lengths.indexOf(d.length);let scene=b&&!past&&scenes.find(s=>new RegExp(s.match).test(evt));
  const place=pick((w.places||'').split(/[，,、；;\n]/).map(s=>s.trim()).filter(Boolean))||w.name;
  const intro=seasonalIntro(room)||({modern:'远处传来电车驶过的隆隆声。',eastern:'檐角的铜铃被山风拨响，惊起两只白鹤。',cyber:'街边的霓虹明灭了一次，积水里荡起细碎的蓝光。',sky:'云隙间有星光漏下来，照亮了脚边细小的尘埃。'})[w.theme]||'';
- const format=s=>s.replaceAll('{A}',()=>n).replaceAll('{B}',()=>m);
+ const format=s=>templateSpeech(s,a,b,scene?.key).replaceAll('{A}',()=>n).replaceAll('{B}',()=>m);
  const ab=stageBond(room,a,b),ba=stageBond(room,b,a);
  const distant=ab?.cool||ba?.cool,mutual=ab?.drawn&&ba?.drawn&&!distant;
  if(scene?.key==='confession'){
@@ -193,6 +193,7 @@ function quick(d){
  for(const c of unseen)blocks.push(stageGesture(stageBond(room,c,a))||stageMove(room,c,used));
  if(undecided)blocks.push('“那就先等等。”'+n+'说。'+m+'停下脚步。约好了再碰头的时间，两人才分开。');
  else if(reluctant)blocks.push('“给我一点时间。”'+(ba.cool?m:n)+'终于开了口。'+(ba.cool?n:m)+'没再催促，只是把门留了一条缝。');
+ else if(mem.line.origin.weave)blocks.push(stageMove(room,b,used),mem.out.length?'谁也没有再追问，先前的话题就此打住。':stageEnding(room,a,b));
  else if(mem.line.secret)blocks.push('“走吧。”'+n+'伸手替'+m+'扶住门。直到最后，也没有人多问一句。');
  else blocks.push(stageLine(room,b,a,evt,used),stageEnding(room,a,b))
  }else if(!b){
@@ -228,7 +229,7 @@ function contextText(d){
  if(room&&cast.length>1)delete keys.goal;
  let text=['请用简体中文写一段有具体动作、对话和结尾的原创小说，第三人称，只输出小说正文。让每位出场人物都实际参与，绝对原则始终优先。个性与当下的感受仅通过言行表现，不替角色解读他人心声，不泄露秘密。以下为虚构设定。','世界「'+w.name+'」：'+[w.kind,w.era,w.desc,w.back,w.places,w.rules].filter(Boolean).join('；')];
  if(room)text.push('当前空间时间与天气：'+yearScene(room));
- cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]||room&&k==='age'&&c.birthYear).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):c[k])).join('，')+stageDirection(room,c)));
+ cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]||room&&k==='age'&&c.birthYear).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):c[k])).join('，')+stageDirection(room,c)+voicePrompt(c,cast)));
  const bondText=stagePrompt(d,room);if(bondText)text.push(bondText);
  const memory=promptMemory(d);if(memory)text.push(memory);
  if(canUseStory(d,p))text.push('紧接下列前情续写：'+p.body.slice(-900));
@@ -294,7 +295,7 @@ actions.keep=type=>{
  if(!authorStudio())return;
  let d=getDraft();if(!d.body||d.savedId)return;
  let cast=(d.generatedCast||'').split(',').filter(who);
- let s={id:uid(),storyDay:d.generatedDay??'',spaceId:d.generatedSpace||'',originId:d.generatedRef||'',cast,names:cast.map(id=>who(id).name),title:d.title,body:d.body,event:d.generatedEvent||d.event,canon:type==='canon',fav:false,mood:d.generatedMood||d.mood,engine:d.engine||'手写',time:Date.now()};
+ let s={id:uid(),storyDay:d.generatedDay??'',spaceId:d.generatedSpace||'',originId:d.generatedRef||'',lineId:d.generatedLine||'',cast,names:cast.map(id=>who(id).name),title:d.title,body:d.body,event:d.generatedEvent||d.event,canon:type==='canon',fav:false,mood:d.generatedMood||d.mood,engine:d.engine||'手写',time:Date.now()};
  w.stories.unshift(s);d.savedId=s.id;save();refreshPaper();toast(s.canon?'已写入正史，作为后续 AI 演绎的背景':'已保存为番外，独立于正史')
 };
 function storyRows(arr){
@@ -304,7 +305,7 @@ function storyRows(arr){
 const bookResults=()=>storyRows(w.stories.filter(s=>bookDateMatch(s)&&(bookMode==='全部'||(bookMode==='已收藏'?s.fav:(bookMode==='正史')===s.canon))&&[s.title,s.body,...s.names].join(' ').toLowerCase().includes(bookQuery.toLowerCase())));
 function books(){
  if(!authorStudio())return innerTitle('故事集')+empty('book','故事集包含作者视角的内容。切回上帝视角后，便能阅读与编辑。',btn('切换视角','viewMode','eye','btn soft'));
- return innerTitle('故事集',btn('开始演绎','go','spark','btn primary','studio'))+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
+ return innerTitle('故事集',btn('开始演绎','go','spark','btn primary','studio'))+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${lineShelf()}${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
 inputs.bookQuery=el=>{bookQuery=el.value;$('#bookResults').innerHTML=bookResults()};
 actions.bookMode=v=>{bookMode=v;render()};
 const findStory=id=>w.stories.find(s=>s.id===id);
@@ -313,7 +314,7 @@ actions.read=id=>{
  if(!authorStudio())return;
  let s=findStory(id);
  show(s.title,`<div class="storymeta"><span class="tag">${s.canon?'正史':'番外'}</span> ${esc(s.names.join('、'))} · ${esc(s.mood)} · ${esc(s.engine)}${storyWhen(s)?' · '+esc(storyWhen(s)):''}</div>
- <div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+btn('续写','continue','feather','btn primary',id),'medium reader')
+ ${storyLineLink(s)}<div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+btn('续写','continue','feather','btn primary',id),'medium reader')
 };
 actions.continue=id=>{if(!authorStudio())return;let s=findStory(id);newDraft(s.cast.filter(who),s)};
 actions.canon=id=>{if(!authorStudio())return;let s=findStory(id);s.canon=!s.canon;save();render();actions.read(id);toast(s.canon?'已写入正史':'已改为番外')};

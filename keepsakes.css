@@ -1,0 +1,62 @@
+/* Space-local keepsakes */
+.ksLine,.ksRow,.ksActions>div,.ksFocus,.ksLinks,.ksOwned>div,.ksOwned>div+div{display:flex;align-items:center;gap:10px}
+.ksModal .mfoot,.ksLinks,.ksFocus,.ksActions>div,.ksOwned>div{flex-wrap:wrap}
+.ksModal .mfoot .btn{white-space:nowrap}
+.ksModal .mtop h2{overflow-wrap:anywhere}
+.ksLine{justify-content:space-between;margin:0 0 11px}
+.ksLine small,.ksRow small,.ksHint,.ksEmpty p,.ksMeta dt,.ksOwned small{font-size:13px;color:var(--muted);line-height:1.75;overflow-wrap:anywhere}
+.ksLine select{width:auto;max-width:52%;font-size:14px;margin:0}
+.ksRow{width:100%;border-top:1px solid var(--line);padding:15px 8px;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+button.ksRow:hover{background:#aaa0ff0e}
+.ksBadge{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#dbb56821,#b9a4d50d);color:var(--gold);border:1px solid #e1bd762b}
+.ksRow span:nth-child(2){min-width:0;flex:1}
+.ksRow strong,.ksRow small{display:block}
+.ksRow strong{font-size:16px;font-weight:500}
+.ksRow small{margin-top:2px}
+.ksRow>svg{color:var(--lilac);flex:none}
+.ksRow em,.ksToken{font-size:13px;color:#d8cef7;background:#ae93f716;border:1px solid #b09ff225;padding:4px 9px;border-radius:9px;font-style:normal}
+.ksRow em{max-width:24%}
+.ksHead{padding:14px 16px;border-radius:14px;border:1px solid #d9ccfa24;background:linear-gradient(104deg,#a496ed20,#e3a87308)}
+.ksHead strong{font:600 21px/1.5 var(--serif)}
+.ksHead .ksBadge{width:48px;height:48px}
+.ksMeta{display:grid;gap:7px;margin:15px 0}
+.ksMeta>div{display:grid;grid-template-columns:85px minmax(0,1fr);gap:5px}
+.ksMeta dd{margin:0;color:#eceafc;white-space:pre-wrap;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.ksSecret{margin:13px 0;padding:12px 14px;border:1px solid #cbb3f52b;border-radius:11px;background:#bf9cfd09;color:var(--lilac)}
+.ksSecret summary{font-size:14px;cursor:pointer}
+.ksSecret p{margin-top:9px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;color:#ede8ff}
+.ksActions{padding:16px 0 0;border-top:1px solid var(--line);margin:18px 0 0}
+.ksActions b,.ksLinks b{font-size:15px;font-weight:500}
+.ksActions .btn,.ksLinks .btn{font-size:14px;padding:7px 13px}
+.ksActions>div{margin-top:8px;gap:7px}
+.ksHint{display:block;margin:4px 0 9px}
+.ksLinks{margin-top:15px;gap:8px}
+.ksLinks>.btn{color:var(--gold)}
+.ksToken{gap:6px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.ksToken svg{width:16px;height:16px;flex:none}
+.ksToken:hover{background:#b696f42e}
+.ksPosition{margin:0 0 16px}
+.ksPosition[hidden]{display:none}
+.ksPosition .checkline,.ksModal .checkline{cursor:pointer;margin:9px 0 4px;font-size:14px}
+.ksModal .ksEmpty{padding:30px 20px 36px;text-align:center}
+.ksEmpty svg,.ksFocus{color:var(--gold)}
+.ksEmpty h3{margin:12px auto 8px}
+.ksEmpty p{max-width:23em;margin:auto}
+.ksOwned>div+div{justify-content:flex-start;gap:6px;margin-top:8px}
+.ksFocus{overflow-wrap:anywhere}
+.ksFocus b{font:600 19px/1.6 var(--serif)}
+@media(max-width:520px){
+ .ksModal .mfoot .btn,.ksActions .btn,.ksLinks .btn{font-size:14px;padding:8px 11px}
+ .ksModal .mfoot{gap:6px}
+ .ksRow{padding-inline:3px;gap:8px}
+ .ksRow em{display:none}
+ .ksBadge{width:36px;height:36px;border-radius:10px}
+ .ksHead{padding:11px}
+ .ksHead .ksBadge{width:40px;height:40px}
+ .ksHead strong{font-size:18px}
+ .ksMeta>div{grid-template-columns:76px minmax(0,1fr)}
+ .ksMeta dd{font-size:14px}
+ .ksModal .two .field{min-width:0}
+ .ksModal .two .field input,.ksModal .two .field select{padding-inline:8px}
+ .ksModal .two .field select{padding-right:24px}
+}

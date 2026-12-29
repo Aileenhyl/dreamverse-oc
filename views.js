@@ -111,7 +111,7 @@ actions.trace=id=>{
  const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
  const all=[...new Set([root.a,root.b,...line.holders.keys()])].filter(who);
- show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret&&root.yearKind?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
+ show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret&&(root.yearKind||root.weave)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
  ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}

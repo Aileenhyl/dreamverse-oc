@@ -67,6 +67,7 @@ actions.editChar=id=>{
  ${field('性格','personality',c,'性格、行为习惯、待人方式…',2,600,'data-input="personaText"')}
  ${personaSettings(c)}
  ${field('特殊设定','special',c,'天赋、能力、约束或其他自定义属性…',3,1600)}
+ ${intentSettings(c)}
  ${ageSettings(c)}
  ${lifeSettings(c)}
  <details ${id?'open':''}><summary>经历与内心</summary>
@@ -82,7 +83,7 @@ actions.editChar=id=>{
 actions.submitChar=id=>{
  let fields=formVals();if(!fields)return;
  let c=id?editing:{id:uid(),fav:false};
- if(readAgeFields(c,fields)===false)return;
+ if(readAgeFields(c,fields)===false||readIntent(c,fields)===false)return;
  const traits=editedTraits();
  Object.assign(c,fields,{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
  if(!id)w.chars.push(c);invalidateHearts();invalidateMinds();
@@ -91,7 +92,7 @@ actions.submitChar=id=>{
  toast(id?'角色档案已保存':'已创建 '+c.name)
 };
 actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系也将删除，已收入故事集的文字会保留。',()=>{
- forgetLife(id);forgetAge(id);
+ forgetLife(id);forgetAge(id);forgetIntent(id);for(const r of w.spaces||[])removeLoomActor(r,id);
  w.chars=w.chars.filter(c=>c.id!==id);w.rels=w.rels.filter(r=>r.a!==id&&r.b!==id);
  if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);
  for(const r of w.spaces||[]){r.cast=r.cast.filter(cid=>cid!==id);r.people=r.people.filter(p=>p.id!==id);r.bonds=r.bonds.filter(b=>b.a!==id&&b.b!==id)} invalidateHearts();invalidateMinds();graphFocus='';save();modal.close();render();toast('角色已删除')
@@ -108,6 +109,7 @@ actions.char=id=>{
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['目标与执念','goal'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}
+ ${intentSummary(c,activeRoom())}${activeRoom()?itemSummary(c,activeRoom()):""}
  ${ageSummary(c,activeRoom())}
  ${lifeSummary(c)}
  ${infoPair("情感锁定",limitsOf(c).map(k=>heartNames[k]).join("、"))}

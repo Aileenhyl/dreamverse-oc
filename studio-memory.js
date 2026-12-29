@@ -10,7 +10,8 @@ function studioRecall(d){
  const r=draftRoom(d);
  if(!r||!d.cast.length)return;
  let line;
- if(d.memoryRef)line=incident(r,d.memoryRef);
+ if(d.focusLine)line=lineRecall(r,d);
+ else if(d.memoryRef)line=incident(r,d.memoryRef);
  else{
   const recent=d.cast.map(id=>mindOf(r,id).history.at(-1)?.event).filter(Boolean).sort((a,b)=>b.time-a.time)[0];
   if(recent)line=incident(r,recent.id)
@@ -31,25 +32,25 @@ function studioChoice(d){
  const db=indexRoom(r),seen=new Set(),choices=[];
  for(const e of r.log){
   const l=db.events.get(e.id),o=l.origin;
-  if(seen.has(o.id))continue;
+  if(seen.has(o.id)||d.focusLine&&o.lineId!==d.focusLine&&o.crossId!==d.focusLine)continue;
   seen.add(o.id);
   if(choices.length<70||d.memoryRef===o.id)choices.push(opt(o.id,atMinute(worldMinutes(o))+' · '+trim(eventName(o),24),d.memoryRef))
  }
  const title=recall?trim(eventName(recall.line.origin),16):'最近相关事件';
  const option=`<select aria-label="回忆哪件事" data-change="memoryRef">${opt('','自动 · '+(!d.memoryRef?title:'最近相关事件'),d.memoryRef||'')}${choices.join('')}</select>`;
  const status=recall?recall.actors.map(({c,k})=>`<span class="${!k?'unaware':k.incorrect?'mistake':''}">${esc(c.name)} · ${recall.line.origin.arc?arcKnowledge(recall.line,c,k):k?fullLabels[k.mode]:'不知情'}</span>`).join(''):d.cast.length?'所选角色没有这段记忆。':'选择角色后查看各自的记忆。';
- return picker+'<p class="yearCue">'+esc(yearScene(r))+'</p>'+option+'<div class="castknowledge">'+status+'</div>'+stageHint(d,r)
+ return picker+linePicker(d,r)+'<p class="yearCue">'+esc(yearScene(r))+'</p>'+option+'<div class="castknowledge">'+status+'</div>'+stageHint(d,r)
 }
 function refreshRecall(){
  const d=getDraft();
  $('#memoryContext').innerHTML=studioChoice(d);
  const hint=$('#pastNotice');if(hint&&parentStory(d))hint.textContent=parentNotice(d)
 }
-changes.memorySpace=e=>editDraft(d=>{d.memorySpace=e.value;d.memoryRef='';refreshRecall()});
+changes.memorySpace=e=>editDraft(d=>{d.memorySpace=e.value;d.memoryRef='';d.focusLine='';refreshRecall()});
 changes.memoryRef=e=>editDraft(d=>{d.memoryRef=e.value;refreshRecall()});
 function canUseStory(d,s){
  if(!authorStudio())return false;
- if(!s||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
+ if(!s||s.engine==='剧情线'||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
  if(!s.spaceId)return s.engine!=='自由空间'||!draftRoom(d);
  if(s.spaceId!==draftRoom(d)?.id)return false;
  if(!s.originId)return true;
@@ -69,11 +70,12 @@ function parentNotice(d){
  return canUseStory(d,parentStory(d))?'续写《'+parentStory(d).title+'》':'续写《'+parentStory(d).title+'》 · 当前视角隐藏前文'
 }
 function draftStamp(d){
- return {...(draftRoom(d)?{generatedDay:roomDay(draftRoom(d))}:{generatedDay:''}),generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
+ return {...(draftRoom(d)?{generatedDay:roomDay(draftRoom(d))}:{generatedDay:''}),generatedLine:studioRecall(d)?.line.origin.lineId?(d.focusLine||studioRecall(d).line.origin.lineId):'',generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
 }
 function memoryPassage(mem){
  if(!authorStudio()||!mem)return '';
  const {r,line,know,out}=mem,o=line.origin;
+ if(o.weave)return weavePassage(mem);
  if(o.arc)return arcPassage(mem);
  const from=id=>know.find(p=>p.c.id===id);
  const first=know[0],speaker=first.c.name;
@@ -140,6 +142,7 @@ function memoryPassage(mem){
 function promptMemory(d){
  const mem=studioRecall(d);if(!mem)return '';
  const {line,know,out,actors}=mem;
+ if(line.origin.weave)return weavePrompt(mem);
  if(line.origin.arc)return planPrompt(mem);
  let text='角色所知各不相同。按各自经历行动，不替任何人补全记忆，不提及未提供的往事。';
  if(line.secret&&line.origin.yearKind)return text+(out.length?'有些往事只有当事人知道，不能提及内容或让其他人猜出。':'所选人物都亲历了这一幕。'+trim(know[0].k.statement,220));
@@ -314,7 +317,8 @@ function stageLine(room,c,other,topic='',used,first=false){
  const words=line&&!used?.has(line)?line:unused.length?pick(unused):'';
  if(!words)return '';
  used?.add(words);
- return words+c.name+(t[3]>66?'说得干脆。':t[8]<34?'隔了一会儿才开口。':t[0]<38?'的声音很轻。':'说。')
+ const sayLine=characterLine(c,other,tone,words);if(!sayLine)return '';
+ return '“'+sayLine+'”'+c.name+(t[3]>66?'说得干脆。':t[8]<34?'隔了一会儿才开口。':t[0]<38?'的声音很轻。':'说。')
 }
 
 function stageEnding(room,a,b){

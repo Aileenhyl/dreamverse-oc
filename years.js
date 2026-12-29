@@ -39,8 +39,8 @@ function calendarMarks(r,i){
 }
 // Events are immutable history, newest first. Save an anchored suffix instead
 // of duplicating every past scene on each monthly checkpoint.
-const nodeTypes={manual:'手动',jump:'跳跃前',month:'月初',year:'年初',turn:'转折'};
-const nodeCaps={month:12,year:5,turn:8,jump:4};
+const nodeTypes={choice:'抉择前',manual:'手动',jump:'跳跃前',month:'月初',year:'年初',turn:'转折'};
+const nodeCaps={choice:16,month:12,year:5,turn:8,jump:4};
 function takeNode(r,kind,name){
  const {log,nodes,trail,...rest}=r;
  const body=structuredClone(rest);
@@ -62,7 +62,10 @@ function validNode(n,r,id){
 function branchFrom(r,n){
  if(!validNode(n,r,k=>typeof k==='string'))return;
  const fork=structuredClone(n.body);
- fork.id=uid();fork.name=suggestedName(trim(r.name,16)+' · '+trim(n.name,15));
+ fork.id=uid();fork.sceneName=n.body.sceneName||n.body.name;
+ // A checkpoint can carry the author's secret title. Keep it out of the set.
+ fork.name=suggestedName(trim(r.name,16)+' · '+(n.kind==='choice'?'抉择分支':trim(n.name,15)));
+ for(const p of fork.people)if(!who(p.id))removeLoomActor(fork,p.id);
  fork.cast=fork.cast.filter(who);fork.people=fork.people.filter(p=>who(p.id));fork.bonds=fork.bonds.filter(b=>who(b.a)&&who(b.b));
  if(fork.trail)fork.trail=fork.trail.filter(x=>who(x.id));
  fork.log=structuredClone(r.log.slice(r.log.length-n.count));
@@ -75,6 +78,7 @@ function branchFrom(r,n){
  return fork
 }
 function noteTurningPoint(r,l){
+ if(l.weave)return;
  if(!(['birthday','anniversary'].includes(l.yearKind)||['missed','mended','kept','share'].includes(l.stage)||l.kind==='confide'||l.motive||Math.abs(l.delta)>=6))return;
  if(r.nodes?.some(n=>n.kind==='turn'&&roomDay(n.body)===roomDay(r)))return;
  takeNode(r,'turn',trim(l.title,48))
@@ -117,7 +121,8 @@ function yearStep(r,end){
   if(r.minute)return;
   const hour=r.time%24;
   if(celebrationTimes.includes(hour))feastTick(r);
-  if(r.log.length!==before||![11+roomDay(r)%3,17+roomDay(r)%4].includes(hour))return;
+  weaveTick(r);
+  if(shouldDecide(r)||r.log.length!==before||![11+roomDay(r)%3,17+roomDay(r)%4].includes(hour))return;
   if(!scheduledPlan(r)&&!scheduleMemory(r))stepRoom(r)
  }finally{clocking.delete(r)}
 }
@@ -134,7 +139,7 @@ function seasonalIntro(r){
  return (f?'今天是'+f.name+'。':'')+(sky||season?.[1]||'')
 }
 let bookDates={};
-function resetBookDates(){bookDates={year:'',month:'',actor:''}}
+function resetBookDates(){bookDates={year:'',month:'',actor:'',line:''}}
 resetBookDates();
 function storyDate(s){
  let n=s.storyDay;
@@ -152,6 +157,7 @@ function storyWhen(s){
  return d?dateLabel(d.n):''
 }
 function bookDateMatch(s){
+ if(bookDates.line&&s.spaceId+'/'+s.lineId!==bookDates.line)return false;
  if(bookDates.actor&&!s.cast.includes(bookDates.actor))return false;
  if(!bookDates.year&&!bookDates.month)return true;
  const d=storyDate(s);
@@ -162,7 +168,7 @@ function bookDateFilters(){
  const dates=w.stories.map(storyDate).filter(Boolean);
  const years=Array.from(new Set(dates.map(d=>d.year))).sort((a,b)=>b-a);
  const menu=(key,name,items)=>`<select data-change="bookDate" data-key="${key}" aria-label="${name}">${opt('',name,bookDates[key])}${items.map(([k,v])=>opt(String(k),v,bookDates[key])).join('')}</select>`;
- return `<div class="yearBooks">${years.length?menu('year','全部年份',years.map(n=>[n,n+' 年']))+menu('month','全部月份',Array.from({length:worldCal().months},(_,i)=>[i+1,i+1+' 月'])):''}${menu('actor','全部角色',w.chars.map(c=>[c.id,c.name]))}${Object.values(bookDates).some(Boolean)?btn('清除','bookDateClear','refresh','link'):''}</div>`
+ return `<div class="yearBooks">${years.length?menu('year','全部年份',years.map(n=>[n,n+' 年']))+menu('month','全部月份',Array.from({length:worldCal().months},(_,i)=>[i+1,i+1+' 月'])):''}${menu('actor','全部角色',w.chars.map(c=>[c.id,c.name]))}${lineBookOptions().length?menu('line','全部剧情线',lineBookOptions()):''}${Object.values(bookDates).some(Boolean)?btn('清除','bookDateClear','refresh','link'):''}</div>`
 }
 changes.bookDate=e=>{bookDates[e.dataset.key]=e.value;render()};
 actions.bookDateClear=()=>{resetBookDates();render()};

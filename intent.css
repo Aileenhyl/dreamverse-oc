@@ -1,0 +1,35 @@
+.intentConfig,.intentGroup,.intentActor,.intentCard,.intentRelation{min-width:0;overflow-wrap:anywhere}
+.intentConfig .field{min-width:0}
+.intentTip,.intentCard p,.intentRelation small{font-size:13px;color:var(--muted);line-height:1.7}
+.intentTip{margin:3px 0 14px}
+.intentCalls{margin:0 0 14px;padding:0 12px;border:1px solid var(--line);border-radius:12px}
+.intentConfig .intentCalls summary{font-size:14px;font-weight:400;color:var(--lilac);padding:11px 0;cursor:pointer}
+.intentCalls>div{max-height:270px;overflow:auto;overscroll-behavior:contain;padding:4px}
+.intentConfig .lifeRows{margin-top:10px}
+.intentGroup{container-type:inline-size}
+.intentActor{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:9px 0;background:#11112950}
+.intentActor>summary,.intentCard>div,.intentControls{display:flex;align-items:center;gap:10px}
+.intentActor>summary{cursor:pointer;padding:10px 0;list-style:none;margin:0}
+.intentActor>summary::-webkit-details-marker{display:none}
+.intentActor>summary:after{content:'';width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 0;flex:none}
+.intentActor[open]>summary:after{transform:rotate(225deg);margin-top:3px}
+.intentActor .avatar{flex:none;width:34px;height:34px}
+.intentActor>summary b{font-size:15px;min-width:0}
+.intentActor>summary small{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.intentCard{border-top:1px solid var(--line);padding:12px 0}
+.intentCard>div:first-child{justify-content:space-between;color:var(--lilac)}
+.intentCard>div:first-child span{font-size:12px;color:var(--gold)}
+.intentCard>b{display:block;font-size:15px;margin:3px 0}
+.intentCard p{margin:0}
+.intentControls{flex-wrap:wrap;gap:0 15px;margin-top:4px}
+.intentControls .link{font-size:13px;min-height:32px;gap:4px}
+.intentControls svg{width:15px;height:15px}
+.intentRelation{border:1px solid var(--line);background:#9e88ef0d;padding:12px 15px;margin:14px 0;border-radius:12px}
+.intentRelation p{font-size:14px;margin:0 0 6px;line-height:1.7}
+.intentRelation b{margin-right:9px;color:var(--gold)}
+@container(max-width:380px){
+ .intentActor{padding:0 10px}
+ .intentActor>summary{gap:6px}
+ .intentActor>summary small{white-space:normal;max-width:44%}
+ .intentControls .link{min-height:36px}
+}

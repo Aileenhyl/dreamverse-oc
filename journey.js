@@ -38,7 +38,7 @@ function spendEncounter(r,participants){
 }
 function assignSite(r,l){
  if(r.minute)l.minute=r.minute;
- if(!r.map)return;
+ if(!r.map){if(r.sceneName&&l.place===r.name)l.place=r.sceneName;return}
  const p=siteFor(r,l.stage==='missed'?l.b:l.a);
  l.site=p?.id||'';l.place=p?.name||'途中';
  if(l.stage==='missed'&&!canMeet(r,l.a,l.b)){
@@ -61,6 +61,7 @@ function nearbyListeners(r,site){
  return r.cast.filter(id=>canJoin(r,id)&&next.includes(getPerson(r,id).at))
 }
 function interruptKind(l){
+ if(l.weave)return '剧情线与物品';
  if(l.yearKind)return '节日与纪念';
  if(l.sealed||l.kind==='confide')return '秘密托付';
  if(l.stage&&['kept','missed','mended','share','step'].includes(l.stage))return '心愿与约定';
@@ -70,7 +71,7 @@ function interruptKind(l){
  return ''
 }
 const importantBeat=l=>!!interruptKind(l);
-const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付','节日与纪念'];
+const stopLabels=['争执与险情','感情转折','误会与线索','心愿与约定','秘密托付','节日与纪念','剧情线与物品'];
 const stopChoices=r=>(r.stopAt||'').split(',').filter(s=>stopLabels.includes(s));
 function visibleToView(r,l){
  if(!isAuthor()&&!visibleScene(l))return false;
@@ -85,7 +86,8 @@ function moveMapTick(r){
  try{
   settleTogether(r);
   if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r);
-  if(r.log.length!==before)return;
+  if(!r.minute)weaveTick(r);
+  if(shouldDecide(r)||r.log.length!==before)return;
   if(!r.minute){
    const continued=scheduledPlan(r)||scheduleMemory(r);
    if(continued)return;
@@ -115,6 +117,7 @@ function physicalEvent(r,manual){
 function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
  const start=worldMinutes(r),count=r.log.length,stops=stopChoices(r);
  let stop=null;
+ if(shouldDecide(r))return {elapsed:0,count:0,stop};
  if(manual){
   if(!r.map)stepRoom(r,manual);else physicalEvent(r,manual)
  }else for(let i=0;i<n;i+=10){
@@ -124,8 +127,10 @@ function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
    r.minute=(r.minute||0)+10;
    if(r.minute===60){r.minute=0;stepRoom(r)}
    settleTogether(r);
-   if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r)
+   if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r);
+   if(!r.minute)weaveTick(r)
   }
+  if(shouldDecide(r))break;
   if(r.log.length===before||exact)continue;
   if(jump||(stops.length&&(auto||n>60))){
    stop=r.log.slice(0,r.log.length-before).find(l=>visibleToView(r,l)&&(jump?!!viewBeatKind(l):stops.includes(viewBeatKind(l))));
@@ -137,13 +142,15 @@ function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
 function advanceClock(minutes,options={}){
  const r=activeRoom();
  if(!r||r.cast.length<2){pauseClock();return}
+ if(shouldDecide(r)){pauseClock(false);return showDecision(r,waitingLine(r))}
  const result=runMinutes(r,minutes,options);
  if(!result.elapsed)return;
- if(result.stop)pauseClock(false);
+ if(result.stop||shouldDecide(r))pauseClock(false);
  if(options.jump||result.stop)resetFootFilters(footView==='follow'?followingActor(r):'');
  selectedDay='all';eventLimit=8;
  save();
  if(page==='space'&&!spaceSetup)render();
+ if(shouldDecide(r)){showDecision(r,waitingLine(r));return result}
  const label=result.stop?('已暂停 · '+(footView==='follow'?'遇到重要事件':isAuthor()?trim(result.stop.title,22):'出现重要互动')):'';
  if(label)toast(label);
  else if(options.jump)toast('已走过 3 天，当前视角暂未出现重要事件');

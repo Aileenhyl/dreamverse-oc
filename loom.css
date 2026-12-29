@@ -1,0 +1,101 @@
+.loomPanel .mbody,.loomShelf,.loomExtras,.loomReport{overflow-wrap:anywhere}
+.loomPanel [hidden]{display:none!important}
+.loomPanel .mfoot,.loomActions,.loomSection,.loomNext,.loomLead,.loomMode,.loomSample,.loomPortrait,.loomChoices button,.loomAware,.loomAwareList,.loomLink,.loomReport,.loomShelf summary,.loomPicker{display:flex;align-items:center;gap:12px}
+.loomPanel .mfoot,.loomActions,.loomAware,.loomAwareList,.loomReport{flex-wrap:wrap}
+.loomSection,.loomMode,.loomLead,.loomNext{justify-content:space-between}
+.loomHero{border:1px solid #d8c1ff26;padding:19px 21px 18px;border-radius:16px;background:linear-gradient(100deg,#1c1938fd 7%,#252146dc 47%,#1e193661),linear-gradient(0deg,#15122f90,transparent),url(art/vows.webp) 66% 43%/cover}
+.loomHero h3,.loomLead strong{display:block;font:700 22px/1.5 var(--serif);letter-spacing:.6px;margin-top:3px}
+.loomHero p,.loomSample p,.loomNext p{font-size:13px;color:#d4d2ea;line-height:1.75;margin-top:5px}
+.loomHero small,.loomLead small,.loomNext small{color:var(--gold);font-size:12px}
+.loomMode select{width:auto;min-width:117px;flex:none;background-color:#15132fd9;font-size:14px;cursor:pointer;color:var(--light);border-color:#cdbaff66}
+.loomTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 24px}
+.loomTools button,.loomRow,.loomChoice,.loomLink{border:1px solid var(--line);border-radius:12px;background:#bcb0ff09;text-align:left;justify-content:flex-start;padding:12px;line-height:1.6;min-width:0;font-size:14px}
+.loomTools svg,.loomLink svg,.loomReport svg,.loomShelf svg{color:var(--lilac);flex:none}
+.loomTools button svg:last-child,.loomLink svg:last-child,.loomChoice svg{margin-left:auto;color:var(--muted)}
+.loomTools small,.loomRow small,.loomSection small,.loomExtras small,.loomTrail small,.loomShelf h4{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+.loomSection{margin:20px 0 10px}
+.loomSection h3{font-size:16px;font-weight:600}
+.loomSection small{display:inline;margin-left:5px}
+.loomTools button:hover,.loomRow:hover,.loomChoice:hover,.loomLink:hover{background:#b79dff17;border-color:#ccb7ff66}
+.loomSample,.loomNext{background:linear-gradient(115deg,#efc48611,#bfa4ff0a);border:1px solid #e6c8a529;border-radius:13px;padding:14px 16px;margin:11px 0}
+.loomSample button,.loomNext button{flex:none;font-size:14px}
+.loomSample>svg,.loomSample b,.loomGold>span,.loomPending .nextplan span{color:var(--gold)}
+.loomSample p{color:var(--muted);margin-top:1px}
+.loomRow{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;margin-bottom:8px}
+.loomRow strong,.loomRow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.loomRow strong{font-size:15px;font-weight:500}
+.loomRow>span{font-size:12px;color:var(--lilac);background:#b29eff13;border-radius:7px;padding:3px 7px}
+.loomPortrait{gap:0;flex:none}
+.loomPortrait .avatar{height:38px;width:38px;border:2px solid #282645}
+.loomLead .avatar{height:50px;width:50px}
+.loomPortrait .avatar+.avatar{margin-left:-12px}
+.loomQuiet>span{color:var(--muted)}
+.loomRow.loomGold,.loomPending{border-color:#d9ba7e66}
+.loomRow.loomGold>span{color:var(--gold);background:#f1c38015}
+.loomAuto{margin:17px 0 3px;font-size:14px}
+.loomHint{font-size:13px;color:var(--muted);line-height:1.75;margin:5px 0 10px}
+.loomActions{gap:6px 16px;margin:5px 0}
+.loomActions:empty{display:none}
+.loomLink{margin-top:8px;width:100%}
+.loomReport{margin:10px 0;font-size:14px}
+.loomPicker{margin:14px 0 8px;color:var(--muted);font-size:14px}
+.loomPicker select{min-width:0;width:0;flex:1}
+.loomShelf{margin:0 0 16px;font-size:14px;max-width:100%}
+.loomShelf h4{margin:12px 0 4px}
+.loomShelf summary,.loomExtras summary,.loomArchive summary,.loomTrail summary{cursor:pointer;list-style:none;line-height:1.7;font-size:14px}
+.loomShelf summary,.loomExtras summary,.loomArchive summary{color:var(--lilac);padding:7px 0}
+.loomShelf summary:after,.loomExtras summary:after,.loomArchive summary:after{content:"⌄";margin-left:8px;display:inline-block}
+.loomShelf[open] summary:after,.loomExtras[open] summary:after,.loomArchive[open] summary:after{transform:rotate(180deg)}
+.loomExtras,.loomArchive{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 0;margin:10px 0 14px}
+.loomExtras[open],.loomArchive[open]{padding-bottom:14px}
+.loomExtras p,.loomTrail p,.loomClue,.loomPassage{white-space:pre-wrap;font-size:15px;line-height:1.9;margin:10px 0;color:#e5e2f6}
+.loomPassage{padding:12px 16px;border-left:2px solid #c9b7fd;background:#c8aeff0b;border-radius:0 12px 12px 0;margin-top:16px}
+.loomExtras textarea{width:100%;margin:8px 0}
+.loomAwareList{gap:7px;margin:13px 0 5px}
+.loomAwareList>span{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;font-size:12px;color:var(--muted);border-radius:24px;border:1px solid var(--line)}
+.loomAwareList b{color:var(--light);font-weight:500}
+.loomAwareList .knows{color:var(--gold);background:#f1c3800c}
+.loomAwareList .clued{color:var(--lilac)}
+.loomAwareList .avatar{width:23px;height:23px}
+.loomAware .checkline,.loomForm .checkline{font-size:14px;padding:6px 0}
+.loomForm .loomSection{margin-top:0}
+.loomDates{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.loomDates>*,.loomForm .two>*,.loomForm input,.loomForm select,.loomRow>div{min-width:0}
+.loomNext b{display:block;font-size:14px;font-weight:500;margin-top:3px}
+.loomTrail{padding-left:7px;margin-top:15px}
+.loomTrail article{position:relative;padding:0 0 18px 20px;border-left:1px solid #b9aaff44}
+.loomTrail article:last-child{padding-bottom:0;border-color:transparent}
+.loomTrail article:before{content:"";position:absolute;top:5px;left:-5px;width:7px;height:7px;border:1px solid #b5a1ff;border-radius:50%;background:#24233c}
+.loomTrail article:first-child:before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px #facd77a6}
+.loomTrail summary{padding-top:6px;font-size:15px}
+.loomTrail summary span{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12px;background:#c8afff15;color:var(--lilac);margin-right:8px}
+.loomTrail summary:hover{color:var(--lilac)}
+.loomTrail details:not([open]) summary:after{content:"＋";color:var(--muted);margin-left:7px}
+.loomChoices{display:grid;gap:8px;margin:16px 0}
+.loomChoice{padding:11px 15px;width:100%;font-size:15px}
+.loomChoice i{color:var(--lilac);font:600 14px var(--serif);display:grid;place-items:center;background:#b89fff19;border-radius:9px;width:30px;height:30px;flex:none}
+.yearBooks select{max-width:100%}
+@media(max-width:620px){
+ .loomPanel .mfoot{gap:7px}
+ .loomPanel .mfoot button{font-size:13px}
+ .loomHero,.loomSample,.loomNext{padding:12px}
+ .loomHero h3,.loomLead strong{font-size:18px}
+ .loomMode{gap:5px}
+ .loomMode select{min-width:95px;padding-left:7px;font-size:13px}
+ .loomTools{gap:6px;margin-bottom:14px}
+ .loomTools button{padding:10px 3px;flex-direction:column;justify-content:flex-start;text-align:center;font-size:13px;gap:4px}
+ .loomTools button svg:last-child,.loomSample>svg,.loomRow>svg{display:none}
+ .loomTools small{font-size:11px}
+ .loomSample,.loomNext{gap:9px}
+ .loomSample button,.loomNext button{padding:9px;font-size:13px}
+ .loomSample button svg,.loomNext button svg{display:none}
+ .loomRow{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:10px 8px}
+ .loomRow .avatar{width:32px;height:32px}
+ .loomTrail article{padding-left:13px}
+ .loomTrail p,.loomClue,.loomPassage{font-size:14px}
+ .loomPanel .mbody{padding:16px}
+ .loomDates{gap:7px}
+ .loomDates input{padding:10px 7px}
+ .loomPanel .loomForm .two{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){.loomMode,.loomNext,.loomSample{flex-wrap:wrap}.loomTools small{display:none}.loomLead strong{font-size:16px}.loomPanel .mbody{padding:13px}}

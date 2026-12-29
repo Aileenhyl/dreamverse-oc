@@ -67,7 +67,7 @@ function footPublicEntry(r,l){
 }
 function footAuthorEntry(r,l,first){
  const saved=w.stories.find(s=>s.id===l.storyId);
- const tag=l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  return `<article class="entry" id="evt-${esc(l.id)}">
@@ -76,7 +76,7 @@ function footAuthorEntry(r,l,first){
  ${impactRow(l)}${listenStrip(r,l,first)}
  <details class="entrybody" ${first?'open':''} data-id="${esc(l.id)}"><summary>事件后续</summary>
  <p>${esc(l.body.slice(l.summary.length).trim())}</p>
- <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
+ <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${eventLoomButton(r,l)}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`
 }
 function footLog(r){
  const author=isAuthor(),all=author?r.log:r.log.filter(visibleScene);

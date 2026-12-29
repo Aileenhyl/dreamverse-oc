@@ -42,8 +42,8 @@ actions.checkpoints=()=>{
  const r=activeRoom(),nodes=r.nodes||[];
  show('时间存档',`<div class="yearMeta">${esc(r.name)}　·　${esc(dateLabel(roomDay(r)))}　${atMinute(worldMinutes(r)).slice(-5)}</div>
  <div class="yearName"><input class="textin" id="yearName" placeholder="节点名称，例如「出发前夜」" aria-label="节点名称" maxlength="36">${btn('保存此刻','yearSave','bookmark','btn primary')}</div>
- <p class="sub">从任意节点另开空间，原空间照常保留。分支继承当时的地图、在场角色、记忆、羁绊、约定与最近 100 条行踪。角色档案、世界历法和故事集仍与原空间共用。</p>
- <details class="yearNote"><summary>自动保存规则</summary><p class="sub">保留最近的 12 个月初、5 个年初、8 次重要转折（每天首次）和 4 次跳跃前的节点。手动保存的节点会一直保留，直至删除。删除角色后，节点不会恢复该角色的档案。</p></details>
+ <p class="sub">从任意节点另开空间，原空间照常保留。分支继承当时的地图、在场角色、记忆、羁绊、约定、剧情线、物品、角色计划与最近 100 条行踪。角色档案、世界历法和故事集仍与原空间共用。</p>
+ <details class="yearNote"><summary>自动保存规则</summary><p class="sub">保留最近的 12 个月初、5 个年初、16 次关键抉择前、8 次重要转折（每天首次）和 4 次跳跃前的节点。手动保存的节点会一直保留，直至删除。删除角色后，节点不会恢复该角色的档案。</p></details>
  <div class="yearNodes">${nodes.map(n=>`<article><div><small>${nodeTypes[n.kind]}　·　${atMinute(worldMinutes(n.body))}</small><b>${esc(n.name)}</b><small>${n.count} 条纪事</small></div>${btn('从这里分支','yearRestore','flow','btn soft',n.id)}${ib('删除节点','yearDelete','trash',n.id)}</article>`).join('')||'<p class="sub">这里还没有节点。保存此刻后，可以试着走向另一种结局。</p>'}</div>`,btn('返回日历','calendar','calendar'),'medium')
 };
 actions.yearSave=()=>{
@@ -81,6 +81,7 @@ function jumpTarget(r,key){
 actions.timeJump=(id='')=>{
  const r=activeRoom();
  if(!r||r.cast.length<2)return toast('请先让至少两位角色加入这个空间');
+ if(shouldDecide(r))return showDecision(r,waitingLine(r));
  const now=roomDay(r),target=Number(id)>now?Number(id):now+7;
  const d=dateAt(target),c=worldCal();
  const presets=[['3','3 天后'],['7','7 天后'],['month','一个月后'],['year','一年后'],['birthday','下个生日'],['festival','下个节日']];
@@ -124,6 +125,7 @@ function finishJump(job,quiet=false){
  if(quiet)return;
  render();
  if(!modal.open)return;
+ if(shouldDecide(r))return showDecision(r,waitingLine(r));
  const complete=worldMinutes(r)>=job.end;
  const elapsed=worldMinutes(r)-start,days=Math.floor(elapsed/1440);
  const label=(complete?'已抵达':'已暂停')+' · '+(days?days+' 天':'')+(elapsed%1440||!days?' '+spanMinutes(elapsed%1440):'');
@@ -140,7 +142,8 @@ function jumpFrame(job){
  try{
   while(worldMinutes(r)<end&&Date.now()<until){
    if(fast)yearStep(r,end);
-   else runMinutes(r,Math.min(60,end-worldMinutes(r)),{exact:true})
+   else runMinutes(r,Math.min(60,end-worldMinutes(r)),{exact:true});
+   if(shouldDecide(r))return finishJump(job)
   }
  }catch(err){
   console.error(err);finishJump(job);toast('已暂停，当前进度已保留');return
@@ -189,12 +192,12 @@ function periodReport(r,events){
   const [a,b,i]=k.split(':');
   return `<li>${esc(getLabel(a))} 对 ${esc(getLabel(b))}的${heartNames[heartKeys[i]]}<b class="${v<0?'down':''}">${v>0?'上升':'下降'}${hideFeelings()?'':' '+Math.abs(v)}</b></li>`
  });
- const highlights=events.filter(l=>l.yearKind||l.yearPin||l.stage==='kept'||l.stage==='mended'||l.stage==='share'||l.kind==='confide');
+ const highlights=events.filter(l=>l.weave||l.yearKind||l.yearPin||l.stage==='kept'||l.stage==='mended'||l.stage==='share'||l.kind==='confide');
  const key=highlights.length?highlights:events.filter(importantBeat);
  const picks=key.length?key:events;
  const display=picks.length>8?Array.from({length:8},(_,i)=>picks[Math.round((picks.length-1)*i/7)]):picks;
  return `<div class="yearStats">${stats.map(([k,v])=>`<div><strong>${v}</strong>${k}</div>`).join('')}</div>
- <p class="yearProse">${esc(sentences.map(endMark).join(''))}</p>
+ ${reportLines(r,events)}<p class="yearProse">${esc(sentences.map(endMark).join(''))}</p>
  ${changes.length?`<h3 class="labelhead">这段时间的关系变化</h3><ul class="yearShifts">${changes.join('')}</ul>`:''}
  <h3 class="labelhead">值得回看的片段</h3>${display.map(l=>yearEventButton(l,r,l.title,[l.na,l.nb].filter(Boolean).join('、'))).join('')}`
 }
