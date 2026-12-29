@@ -371,7 +371,7 @@ function psyche(r,id){
  if(!c)return;
  const p=(r&&innerIndex(r).people.get(id))||newInner(c,r);
  const t=r?.time??0;
- const mind=recoverInner(p,t);
+ const mind=bodyMind39(r,id,recoverInner(p,t));
  return {...p,mind,traits:[...p.traits],last:p.history.at(-1)}
 }
 function validInnerRows(l,id){

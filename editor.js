@@ -88,6 +88,7 @@ actions.submitChar=id=>{
  const traits=editedTraits();
  Object.assign(c,fields,readTemper(),{noFeel:collectLimits(),traits:traits.length===profiles.length?traits:baseTraits({...c,...fields,traits}),growth:personaGrowth(fields),traitPins:editedPins(),pic:livePic});
  if(!id)w.chars.push(c);invalidateHearts();invalidateMinds();
+ if(!id&&$('#enterAvatar39',modal)){modal.close();attachActor39(c);return}
  save();modal.close();
  if(page==='cast'){cardQuery='';cardMode='全部'}if(page==='space'&&spaceSetup&&!id)spaceSetup.cast.push(c.id);render()
  toast(id?'角色档案已保存':'已创建 '+c.name)

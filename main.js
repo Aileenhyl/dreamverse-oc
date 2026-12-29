@@ -43,6 +43,7 @@ const castHeader=()=>`<div class="castbanner">${img(w.cover)}<div><h2>${esc(w.na
 let worldQuery='',sortMode='默认顺序',homeTop=0;
 const whichWorld=id=>state.worlds.find(o=>o.id===id);
 function navigate(target,viaBack=false){
+ if(session39&&(viaBack||target!=='space'))release39();
  if(modal.open)modal.close();
  if(confirmBox.open)confirmBox.close();
  if(page==='space'&&target!=='space')pauseClock(false);
@@ -67,6 +68,8 @@ window.addEventListener('popstate',e=>{
  navigate(o&&Object.hasOwn(tabs,e.state?.tab)?e.state.tab:'home',true)
 });
 function render(){
+ document.body.classList.toggle('inPlay39',!!player39(activeRoom()));
+ if(player39(activeRoom()))return renderPlay39();
  if(typeof moodShowcase!=='undefined'&&moodShowcase.active&&page==='home')return moodShow();
  document.body.classList.remove('moodShow');
  const hub=page==='home';
@@ -135,7 +138,10 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V3.8 · 暗流</h3>
+ <h3 class="labelhead">造梦纪 V3.9 · 入梦</h3>
+ <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>
+ ${btn('试演「第九声之前」','intro39','moon','link')}
+ <h3 class="labelhead">暗流</h3>
  <p class="sub">在自由空间点「多人剧情」，安排三至六人同场演出。在「关系图谱 → 实时关系」查看社交圈、流言、主观印象和名声，或回顾以往的关系。旧档的印象与圈子从已有纪事推算。</p>
  ${btn('试演「灯塔熄灭之后」','troupeIntro','users','link')}
  <h3 class="labelhead">心潮</h3>

@@ -24,7 +24,7 @@ function weighted(arr,score){
 }
 function buildSetup(r){
  let venue=r?.venue||Object.keys(venues).find(k=>venues[k].theme===w.theme)||'own';
- return {...socialSettings(r),...heartOptions(r),id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
+ return {bodyOn:r?.bodyOn!==false,...socialSettings(r),...heartOptions(r),id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
 }
 function resetSpaceView(){spaceSetup=null;eventLimit=8;selectedDay='all';speed=1;footView='';resetFootFilters()}
 function makePerson(id,time){return {id,energy:85,mood:'平静',last:time-4}}
@@ -39,6 +39,7 @@ function startRoom(form){
  Object.assign(r,socialSettings({...r,...form}));
  Object.assign(r,{name:form.name,cast:[...form.cast],venue:form.venue,weather:form.weather,style:form.style,bondPace:form.bondPace||"自然"});
  for(let id of r.cast)if(!getPerson(r,id))r.people.push(makePerson(id,r.time));
+ bodyBegin39(r,form);
  w.spaceId=r.id;
  if(form.template&&!r.map)r.map=makeAtlas(form.template,r.name);
  if(r.map)ensureLife(r);
@@ -66,7 +67,7 @@ function stepRoom(r,manual=null,group=null){
   const result=runMinutes(r,60,{manual});
   return result.count?r.log[0]:undefined
  }
- const members=r.map?(group||availableCast(r,manual)):r.cast;
+ const members=group||(r.map?availableCast(r,manual):r.cast);
  const cast=members.map(who).filter(Boolean).map(c=>({...c,traits:psyche(r,c.id).traits}));
  if(cast.length<2)return;
  if(!manual&&!r.map&&!clocking.has(r)){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
@@ -78,10 +79,10 @@ function stepRoom(r,manual=null,group=null){
  }
  if(!manual){const multi=collectiveScene(r,members);if(multi){if(!clocking.has(r))settleTogether(r);return multi}}
  const night=r.time%24<6||r.time%24>=22;
- for(let p of r.people)p.energy=maxMin(p.energy+(night?12:4));
+ for(let p of r.people)if(p.id!==player39(r))p.energy=maxMin(p.energy+(night?12:4));
  const actorWeight=c=>{
    let p=getPerson(r,c.id),wait=maxMin(r.time-p.last,1,12);
-   return mindWillingness(psyche(r,c.id))*(p.energy+15)*(65+c.traits[0])*wait*(wait===1?.25:1)
+   return bodyWeight39(r,c.id)*mindWillingness(psyche(r,c.id))*(p.energy+15)*(65+c.traits[0])*wait*(wait===1?.25:1)
  };
  const a=cast.find(c=>c.id===manual?.a)||weighted(cast.filter(c=>c.id!==manual?.b),actorWeight);
  const others=cast.filter(c=>c!==a);
@@ -205,7 +206,7 @@ function roomConfig(){
  ${field('空间名称','name',f,'填写房间或地点名称',0,36,'data-input="roomName"')}
  <label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
  <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
- ${heartSetupField(f)}${socialPanel(f)}
+ ${heartSetupField(f)}${socialPanel(f)}${bodyPanel39(f)}
  <div class="formbar"><h3>参与角色 <span class="count">${f.cast.length}</span></h3>
  <div class="row">${available.length>=2?btn(available.length===f.cast.length?'清空':'全选','allRoom','','link'):''}${btn('创建角色','editChar','plus','link')}</div></div>
  ${available.length?`<div class="roomactors">${available.map(c=>`<button class="member ${f.cast.includes(c.id)?'chosen':''}" data-act="roomActor" data-id="${c.id}" aria-pressed="${f.cast.includes(c.id)}">${ava(c)}<div><b>${esc(c.name)}</b><span>${esc(c.role||'角色')}</span></div>${f.cast.includes(c.id)?I('check',16):''}</button>`).join('')}</div>`:''}

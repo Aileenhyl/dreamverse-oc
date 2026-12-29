@@ -3,7 +3,7 @@
 // All scheduled events, personal memories and journeys share the same clock.
 const worldMinutes=r=>r.time*60+(r.minute||0);
 const atMinute=m=>shortDate(Math.floor(m/1440))+' '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const whenDue=o=>o.deadline*60+(o.minute||0);
+const whenDue=o=>o.deadline*60+(o.dueMinute39??o.minute??0);
 const spanMinutes=m=>[m>=60?Math.floor(m/60)+' 小时':'',m%60?m%60+' 分钟':''].filter(Boolean).join(' ')||'0 分钟';
 const clocking=new WeakSet();
 const eventHour=r=>r.time+(clocking.has(r)?0:1);
@@ -25,19 +25,20 @@ function availableCast(r,manual){
 function mapClock(r,skip=new Set()){
  r.minute=(r.minute||0)+10;
  if(r.minute>=60){r.minute=0;r.time++;if(r.time%24===0)onNewDay(r)}
- tickLife(r,skip);
+ bodyTick39(r);tickLife(r,skip);
 }
 function spendEncounter(r,participants){
  if(clocking.has(r))return;
- if(!r.map){r.time++;if(r.time%24===0)onNewDay(r);return}
+ if(!r.map){r.time++;if(r.time%24===0)onNewDay(r);bodyTick39(r);mail39Tick(r);return}
  const still=new Set(participants.filter(Boolean));
  for(let i=0;i<6;i++){
-  mapClock(r,still);
+  mapClock(r,still);mail39Tick(r);
   if(i<5)settleTogether(r)
  }
 }
 function assignSite(r,l){
  if(r.minute)l.minute=r.minute;
+ if(l.mail39)return;
  if(!r.map){if(r.sceneName&&l.place===r.name)l.place=r.sceneName;return}
  const p=siteFor(r,l.stage==='missed'?l.b:l.a);
  l.site=p?.id||'';l.place=p?.name||'途中';
@@ -61,7 +62,7 @@ function nearbyListeners(r,site){
  return r.cast.filter(id=>canJoin(r,id)&&next.includes(getPerson(r,id).at))
 }
 function interruptKind(l){
- if(l.tide)return '';
+ if(l.tide||l.mail39||l.rp39)return '';
  if(l.ensemble||l.tieVerdict)return l.tag==='conflict'?'争执与险情':'感情转折';
  if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';
  if(l.weave)return '剧情线与物品';
@@ -129,10 +130,12 @@ function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
   else{
    r.minute=(r.minute||0)+10;
    if(r.minute===60){r.minute=0;stepRoom(r)}
+   bodyTick39(r);
    settleTogether(r);
    if(!r.minute&&celebrationTimes.includes(r.time%24))feastTick(r);
    if(!r.minute)weaveTick(r)
   }
+  mail39Tick(r);
   if(shouldDecide(r))break;
   if(r.log.length===before||exact)continue;
   if(jump||(stops.length&&(auto||n>60))){

@@ -88,6 +88,12 @@ function memoryPassage(mem){
  const checked=know.find(p=>p.k.mode==='checked');
  const stranger=out[0]?.c.name;
  const witness=from(o.a),partner=from(o.b);
+ if((o.mail39||o.rp39)&&line.secret){
+  if(out.length)return speaker+'想起一段只有两个人知道的'+(o.mail39?'通信':'对话')+'，把后半句话留在了心里。';
+  const shared=know.every(p=>p.k.statement===first.k.statement)?first.k.statement:o.body;
+  const aside=o.mail39?'那段消息又浮现在眼前。':'两个人的对话，直到现在仍记得分明。';
+  return speaker+'想起那一天。'+aside+'\n\n'+trim(shared,300)
+ }
  if(o.yearKind&&line.secret){
   if(out.length)return speaker+'似乎想起了什么，轻轻笑了一下。'+stranger+'问起时，'+speaker+'只说：“是从前的一件小事。”';
   if(o.yearKind==='early')return speaker+'忘不了上回那张写错的贺卡。'+first.k.statement+(witness&&partner?'这一次，'+witness.c.name+'把日期在心里又念了一遍，才开口。':'');
@@ -155,6 +161,10 @@ function promptMemory(d){
  if(line.origin.weave)return weavePrompt(mem);
  if(line.origin.arc)return planPrompt(mem);
  let text='角色所知各不相同。按各自经历行动，不替任何人补全记忆，不提及未提供的往事。';
+ if(line.secret&&(line.origin.rp39||line.origin.mail39)){
+  if(out.length)return text+'有人不知道私下交谈的内容，此刻不引用这段对话。';
+  return text+'只回忆以下双方共同见闻。'+trim(know.every(p=>p.k.statement===know[0].k.statement)?know[0].k.statement:line.origin.body,300)
+ }
  if(line.secret&&line.origin.yearKind)return text+(out.length?'有些往事只有当事人知道，不能提及内容或让其他人猜出。':'所选人物都亲历了这一幕。'+trim(know[0].k.statement,220));
  if(line.secret)return text+know.map(p=>p.c.name).join('、')+'记得一项保密约定，只用动作体现守约。'+(out.length?out.map(p=>p.c.name).join('、')+'毫不知情。':'');
  text+=actors.map(({c,k})=>c.name+(k?'：'+personalLabels[k.mode]:'：完全不知情')).join('，')+'。';

@@ -315,7 +315,7 @@ function lifePlan(r,p,now,pledge){
    }
   }
  }
- const phase=lifePhase(now%1440,profile);
+ const phase=bodyPhase39(r,p,lifePhase(now%1440,profile));
  if(active){
   if(phase==='sleep'&&p.asleep)return;
   // Leave a short good-bye at the end of a shared meal, before everyone
@@ -343,7 +343,7 @@ function tickLife(r,frozen=new Set()){
  for(const line of indexRoom(r).arcs){
   const o=line.origin;
   if(o.arc!=='pledge'||!o.site||o.plan==='miss'||stageOf(line)!=='vow'||!r.cast.includes(o.a)||!r.cast.includes(o.b))continue;
-  const due=o.deadline*60+(o.minute||0);
+  const due=whenDue(o);
   if(due<now)continue;
   for(const id of [o.a,o.b])if(!meetings.has(id)||meetings.get(id).due>due)
    meetings.set(id,{due,site:o.site,other:id===o.a?o.b:o.a})

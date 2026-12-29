@@ -84,6 +84,7 @@ function noteTurningPoint(r,l){
  takeNode(r,'turn',trim(l.title,48))
 }
 function onNewDay(r){
+ bodyTick39(r);
  seasonDawn(r);
  const d=dateAt(roomDay(r));
  if(d.day===1)takeNode(r,d.month===1?'year':'month',d.month===1?'新年伊始':d.month+' 月初')
@@ -113,7 +114,7 @@ function yearStep(r,end){
  }
  r.time=Math.floor(next/60);r.minute=next%60;
  if(next%1440===0)onNewDay(r);
- if(r.map)tickLife(r);
+ bodyTick39(r);if(r.map)tickLife(r);mail39Tick(r);
  const before=r.log.length;
  clocking.add(r);
  try{

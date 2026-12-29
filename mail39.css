@@ -1,0 +1,97 @@
+/* A compact, per-character correspondence drawer. */
+.post39Dialog{--post-ink:#d1c3fb;--post-faint:#aaaac8;--post-mint:#9aebd8}
+.post39Dialog .mtop h2{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post39Dialog .mbody{min-height:0;min-width:0}
+.post39Dialog .mfoot{min-width:0}
+.post39Dialog :is(.mbody,.mfoot) :is(.avatar,svg){flex:none}
+.post39Alert.btn.soft{color:var(--gold);border-color:#f9daad55}
+.post39Banner,.post39Contact,.post39Label,.post39Pick label,.post39Rail,.post39Send,.post39Options,.post39Time{display:flex;align-items:center;gap:12px;min-width:0}
+.post39Banner{padding:16px;background:radial-gradient(ellipse at 4% 20%,#9b74f027,transparent 75%),linear-gradient(135deg,#383356,#262846);border:1px solid #c4b1ff28;border-radius:16px}
+.post39Banner .avatar,.post39Empty .avatar{width:48px;height:48px;outline:1px solid #ddccff55;outline-offset:3px;margin:2px}
+.post39Banner>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.post39Banner b{font-size:17px;font-weight:600}
+.post39Banner span{display:block;font-size:13px;margin-top:4px;line-height:1.6;color:#cec9e9}
+.post39Banner .iconbtn{color:#ddd9f8;background-color:#11142f55}
+.post39Label{margin:20px 0 8px;justify-content:space-between;font-size:15px}
+.post39Label span,.post39Time{color:var(--post-faint);font-size:13px}
+.post39Time{margin-right:auto;gap:7px}
+.post39List{display:grid;grid-template-columns:minmax(0,1fr)}
+.post39Contact{justify-content:flex-start;padding:14px 4px;text-align:left;border-top:1px solid var(--line)}
+.post39Contact:hover,.post39Contact:focus-visible{background:#b19fff0d}
+.post39Group{display:grid;place-items:center;flex:none;width:41px;height:41px;border-radius:15px;background:#8ce6d41a;color:#a4e5dd}
+.post39Who{flex:1;min-width:0}
+.post39Who>span{display:flex;align-items:center;gap:8px}
+.post39Who em{flex:none;color:var(--post-mint);background:#6fc7b315;font-size:11px;line-height:1.6;border-radius:5px;padding:1px 6px;font-style:normal}
+.post39Who b,.post39Who small,.post39Rail>span{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.post39Who b{font-size:16px;font-weight:550}
+.post39Who small{font-size:13px;margin-top:5px;color:var(--post-faint)}
+.post39When{display:grid;justify-items:end;gap:5px;max-width:28%;font-size:12px;color:var(--post-faint);text-align:right}
+.post39When b{min-width:20px;line-height:20px;text-align:center;background:#d8c6ff;color:#292349;border-radius:20px;padding:0 6px;font-size:12px}
+.post39Caption{font-size:13px;line-height:1.8;color:var(--post-faint);margin:12px 0 2px}
+.post39Pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.post39Pick label{padding:10px;border:1px solid var(--line);background:#ffffff03;border-radius:12px;font-size:14px;cursor:pointer}
+.post39Pick label:has(:checked){background:#c4b1ff11;border-color:#c4b1ff66}
+.post39Pick b{font-weight:500;overflow-wrap:anywhere}
+.post39Pick .avatar{width:32px;height:32px}
+.post39Quote{padding:18px 20px;margin:0 0 18px;border-left:2px solid var(--post-ink);background-color:#15152b;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:0 12px 12px 0}
+#post39Form .field{min-width:0}
+#post39Rule{margin:-3px 0 14px}
+#post39CustomWrap{margin-bottom:14px}
+.post39Talk[open]{height:min(90dvh,800px)}
+.post39Talk .mtop{padding-block:12px}
+.post39Talk .mbody{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:0;background-color:#12142b7d}
+.post39Rail{padding:4px 22px;flex:none;justify-content:space-between;font-size:13px;color:var(--post-faint);border-bottom:1px solid #adafc918}
+.post39Rail button{flex:none}
+.post39Rail .link{gap:2px;margin-left:-4px}
+.post39Roster,.post39Report{padding:0;border:0;margin:0;background:none;font-size:13px;line-height:1.6;color:var(--post-faint)}
+.post39Roster{flex:none;max-height:22%;padding:0 25px;overflow:auto}
+.post39Roster p,.post39Report p{margin:2px 0 6px;font-size:13px;color:#c9c8e1;overflow-wrap:anywhere}
+.post39Roster summary,.post39Report summary{color:var(--post-ink);padding:7px 0;font-size:13px;cursor:pointer}
+.post39Report summary{padding:0;font-size:12px}
+.post39Stream{flex:1;min-height:0;overflow:auto;padding:19px 24px 8px;scrollbar-width:thin;scrollbar-color:#676188 transparent;overscroll-behavior:contain}
+.post39Empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80%;font-size:16px;line-height:1.8;text-align:center;overflow-wrap:anywhere;color:#ddd5f9}
+.post39Empty b{font-weight:500;margin:14px 0 3px}
+.post39Empty p{color:var(--post-faint);font-size:14px;margin:0}
+.post39Note{display:flex;align-items:flex-start;gap:11px;margin-bottom:18px;width:100%}
+.post39Note .avatar{width:33px;height:33px}
+.post39Paper{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0;max-width:80%}
+.post39Paper>header,.post39Paper>footer{background:none;position:static;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;line-height:1.6;overflow-wrap:anywhere;color:var(--post-faint);font-size:12px}
+.post39Paper>header b{font-size:13px;color:#dbd8f4;font-weight:500}
+.post39Paper>p{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;padding:9px 14px;margin:0;border-radius:3px 14px 14px;background:#323554;color:#f6f4ff;line-height:1.7}
+.post39Mine{flex-direction:row-reverse}
+.post39Mine .post39Paper{align-items:flex-end}
+.post39Mine .post39Paper>p{background:linear-gradient(125deg,#574984,#4a3e78);border-radius:14px 3px 14px 14px}
+.post39Mine .post39Paper :is(header,footer){justify-content:flex-end}
+.post39Paper .link{font-size:13px;padding:1px 0;gap:4px}
+.post39Paper .link svg{width:14px;height:14px}
+.post39Talk .mfoot{padding:14px 21px 10px}
+.post39Composer{width:100%;min-width:0}
+.post39Send{gap:10px}
+.post39Dialog .post39Send textarea{flex:1;min-width:0;margin:0;min-height:58px;max-height:14dvh;padding:8px 12px;resize:vertical}
+.post39Send button{flex:none;min-width:74px}
+.post39Options{flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:5px}
+.post39Options :is(.checkline,span),.post39Composer small{font-size:13px;color:#bdbdd4}
+.post39Options .link{gap:4px;padding:6px 0;font-size:13px}
+@media(max-width:560px){
+ .post39Pick{grid-template-columns:minmax(0,1fr)}
+ .post39Pick label{gap:10px}
+ .post39Banner{padding:12px}
+ .post39Banner .avatar{width:39px;height:39px}
+ .post39Rail,.post39Roster{padding-inline:15px}
+ .post39Stream{padding:14px 13px 0}
+ .post39Talk .mfoot{padding:11px 13px 8px}
+ .post39Send .btn{padding:9px 12px;min-width:60px}
+ .post39Options :is(.checkline,span,.link){font-size:12px}
+ .post39Time{font-size:12px;gap:4px}
+ .post39Paper{max-width:82%}
+ .post39Note{gap:8px}
+ .post39Paper>p{padding:9px 12px}
+ #post39Form .two{grid-template-columns:1fr}
+}
+@media(max-height:520px){
+ .post39Talk[open]{max-height:98dvh;height:98dvh}
+ .post39Talk .mtop,.post39Talk .mfoot,.post39Talk .post39Rail{padding-block:3px}
+ .post39Talk .post39Send textarea{min-height:40px;height:40px}
+ .post39Talk .post39Stream{padding-block:4px}
+}
+.post39Dialog :is(.post39Report,.post39Roster)[open] summary{margin-bottom:3px}

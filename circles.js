@@ -185,6 +185,16 @@ function circleUnion(book,l,ids,full,trust,seats){
  return true
 }
 function circleStep(book,l){
+ // A direct invitation concerns one named, public group. Replaying the
+ // acceptance changes the roster without counting absent members as witnesses.
+ if(l.rp39==='talk'&&l.offer39==='入圈'&&l.choice39==='接受'&&l.accept39&&!l.noCircle){
+  const g=book.active.find(x=>x.number===l.circle39);
+  if(!g||g.private||g.hurt||g.ids.length>=circleLimit||!g.ids.includes(l.b)||g.ids.includes(l.a))return;
+  g.ids.push(l.a);g.visitors.delete(l.a);g.outsiders.delete(l.a);
+  const p=circleMember(g,l.a);p.belong=52;p.margin=0;p.n++;
+  circleNote(g,l,'邀请加入',circleLabel(l.a)+'接受了'+circleLabel(l.b)+'的邀请。');
+  return
+ }
  const party=circleParty(l);
  if(party.length<2)return;
  const ok=l.outcome?l.outcome==='warm':l.delta>=0;

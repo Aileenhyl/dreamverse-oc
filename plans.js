@@ -78,7 +78,7 @@ function advanceArc(r,rootId,stage,helperId='',directed=true,concurrent=false){
   const target=concurrent?r.time:eventHour(r);
   if(!((prev==='vow'&&target>=o.deadline&&['kept','missed'].includes(stage))||(prev==='missed'&&stage==='mended')))return;
   if(stage==='kept'&&(o.plan==='miss'||target>o.deadline))return;
-  if(stage==='missed'&&o.plan==='keep'&&target===o.deadline&&(r.minute||0)===(o.minute||0)&&(!r.map||(canMeet(r,a,b)&&(!o.site||getPerson(r,a).at===o.site))))return;
+  if(stage==='missed'&&o.plan==='keep'&&target*60+(r.minute||0)===whenDue(o)&&(!r.map||(canMeet(r,a,b)&&(!o.site||getPerson(r,a).at===o.site))))return;
   const promise='「'+subject+'」';
   const extra=fulfilment(o,n,m);
   const about='说好的'+promise+'，这一次没有落空。'+extra;

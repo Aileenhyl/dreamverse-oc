@@ -20,6 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
+ if(l.rp39||l.mail39)return l.body;
  if(l.ensemble||l.pairStep||l.tieVerdict||l.weave||l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;
  const text=material(l)?.memory;
@@ -61,8 +62,8 @@ function indexEvent(data,l){
   if(l.b)add(l.b,'direct',l.fact)
  }else if(!thread){
   const fact=knownFact(root);
-  add(l.a,line.secret&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'owner':'direct',fact);
-  add(l.b,line.secret&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'secret':'direct',fact,l.kind==='confide'?l.a:'');
+  add(l.a,line.secret&&!l.mail39&&!l.rp39&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'owner':'direct',l.rp39&&l.letter39==='private'?fact+'\n'+voice39Letter:fact);
+  add(l.b,line.secret&&!l.mail39&&!l.rp39&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'secret':'direct',fact,l.kind==='confide'?l.a:'');
   if(l.ensemble)for(const id of l.crowd.split(','))add(id,'direct',fact);
   if(!line.secret&&!l.ensemble){
    if(l.ear)add(l.ear,'fragment',l.fragment,l.a);
@@ -96,6 +97,7 @@ const mindOf=(r,id)=>indexRoom(r).byPerson.get(id)||{known:new Map(),history:[]}
 const incident=(r,id)=>indexRoom(r).events.get(id);
 const wasThere=(r,id,root)=>mindOf(r,id).known.get(root);
 function memoryOptions(r,line){
+ if(line.origin.mail39||line.origin.rp39&&line.secret)return [];
  if(line.origin.tieVerdict||line.origin.pairStep||line.origin.ensemble&&line.secret||tideTags[line.origin.impulse]||line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
  const present=id=>members.includes(id);
@@ -271,6 +273,7 @@ function personWords(s,root,speaker,listener=''){
 }
 function personalVersion(row,id){
  const {event:l,seen:k,role,origin}=row;
+ if(l.rp39||l.mail39)return {title:l.title,body:k.statement,mode:l.mail39?'通讯':l.sealed?'私下交谈':'在场',mood:'',time:l.time};
  if(l.arc)return planPersonal(l,id);
  if(l.ear===id&&k.mode==='fragment')return {title:'只听清了半句',body:k.statement,mode:'听见片段',mood:'疑惑',time:l.time};
  const own=role==='a',other=own?l.nb:l.na;

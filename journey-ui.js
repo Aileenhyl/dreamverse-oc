@@ -79,7 +79,7 @@ function journeyHeader(r,view){
  const picture=r.map?art(journeyArt[r.map.theme]):r.venue==='own'?artSrc(w.cover):art(r.venue);
  const latest=view==='map'&&r.log.find(l=>isAuthor()||visibleScene(l));
  const selector=[['map','地图','roam'],['log','纪事','book'],['follow','跟随','trail']];
- return `<div class="pagehead journeyHead ${view==='map'?'onMap':''}"><div class="spacetitle"><h1>自由空间</h1><button class="spacepicker" data-act="rooms">${I('layers',17)}${esc(trim(r.name,14))}${I('down',14)}</button></div>${btn('调整空间','setupRoom','sliders','btn soft',r.id)}</div>
+ return `<div class="pagehead journeyHead ${view==='map'?'onMap':''}"><div class="spacetitle"><h1>自由空间</h1><button class="spacepicker" data-act="rooms">${I('layers',17)}${esc(trim(r.name,14))}${I('down',14)}</button></div><div class="row spaceEntry39">${btn('扮演','choose39','moon','btn primary')}${btn('调整空间','setupRoom','sliders','btn soft',r.id)}</div></div>
  <div class="spacebanner walkBanner"><img src="${picture}" alt="">${yearBanner(r,night)}
  <div id="walkViews">${selector.map(([key,name,icon])=>btn(name,'journeyTab',icon,'walkView'+(view===key?' selected':''),key,'aria-pressed="'+(view===key)+'"')).join('')}</div></div>
  <div class="panel simcontrols walkControls" id="simControls">${controlButtons(r)}</div>

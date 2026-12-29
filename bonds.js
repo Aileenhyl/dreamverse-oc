@@ -137,6 +137,7 @@ function recordEncounter(r,l){
  if(l.ensemble)for(const row of l.shifts)if(!romanceAllowed(r,row[0],row[1]))row[7]=0;
  r.log.unshift(l);
  l.inner=innerIndex(r).events.get(l.id).map(storeMindRow);
+ bodyEvent39(r,l);
  noteTurningPoint(r,l);
  return l
 }
@@ -172,6 +173,7 @@ function affinity(a,b){
  return value%5===0
 }
 function eventShifts(r,db,l,legacy){
+ if(l.rp39==='invite'||l.mail39&&!l.delta||l.rp39==='talk'&&!l.delta&&!l.accept39)return [];
  if(l.ensemble)return ensembleShifts(r,db,l);
  if(l.tieVerdict)return [[l.a,l.withId,'conflict',0,0,0,0,0,0,0,0]];
  const {a,b}=l;if(!b||a===b||!who(a)||!who(b)||l.stage==='vow')return [];
