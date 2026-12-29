@@ -36,9 +36,12 @@ function readIntent(c,fields){
   delete fields[k]
  }
  fields.voiceCalls=calls.length?JSON.stringify(calls):'';
+ return validGoals41(c,fields)
+}
+function validGoals41(c,fields){
  if(!validIntent({...fields,id:c.id},x=>!!who(x))){toast('请检查角色计划、称呼和说话习惯的长度。');return false}
  const goals=['intentShort','intentLong','intentSecret'].map(k=>fields[k]).filter(Boolean);
- if(fields.intentSecret&&fields.goal===fields.intentSecret){toast('秘密计划与已有的心愿完全相同，公开心愿可能被他人得知。请只保留一项。');return false}
+ if(fields.intentSecret&&(fields.goal??c.goal)===fields.intentSecret){toast('秘密计划与已有的心愿完全相同，公开心愿可能被他人得知。请只保留一项。');return false}
  if(new Set(goals).size!==goals.length){toast('不同目标写成了同一句话，请保留一项或改成不同的内容。');return false}
  return true
 }
@@ -46,18 +49,25 @@ function forgetIntent(id){
  for(const c of w.chars)if(c.voiceCalls)c.voiceCalls=JSON.stringify(intentCalls(c).filter(([k])=>k!==id));
  for(const r of w.spaces||[])forgetRoomIntent(r,id)
 }
+function intentFields41(c){
+ const profile=intentProfile(c);
+ const input=(name,key,hint,lines=0)=>field(name,key,c,hint,lines,intentLengths[key]);
+ const select=(name,key,values,value)=>`<label class="field">${name}<select name="${key}">${opts(values,value)}</select></label>`;
+ return ` ${input('近期目标','intentShort','如 找到通往旧塔的路')}
+ ${input('长期目标','intentLong','如 查明母亲失踪的原因',2)}
+ ${input('秘密计划','intentSecret','如 在同伴发现之前找回遗失的钥匙',2)}
+ <div class="two">${select('优先级','intentPriority',intentPriorityNames,profile.priority)}${select('紧迫性','intentUrgency',intentUrgencyNames,profile.urgency)}</div>
+ ${input('愿意付出的代价','intentCost','如 暂时放弃回家的机会')}
+ ${input('不能跨越的底线','intentLimit','如 不向他人求助、不能打开那封信')}
+`
+}
 function intentSettings(c){
  const profile=intentProfile(c),calls=new Map(intentCalls(c)),peers=w.chars.filter(x=>x.id!==c.id);
  const input=(name,key,hint,lines=0)=>field(name,key,c,hint,lines,intentLengths[key]);
  const select=(name,key,values,value)=>`<label class="field">${name}<select name="${key}">${opts(values,value)}</select></label>`;
  return `<details class="intentConfig"><summary>目标与行动计划 <span class="lifeTag">${profile.priority} · ${profile.urgency}</span></summary>
  <p class="intentTip">在自由空间中逐步行动。每个空间单独记录进度，只有本人知道秘密计划。</p>
- ${input('近期目标','intentShort','如 找到通往旧塔的路')}
- ${input('长期目标','intentLong','如 查明母亲失踪的原因',2)}
- ${input('秘密计划','intentSecret','如 在同伴发现之前找回遗失的钥匙',2)}
- <div class="two">${select('优先级','intentPriority',intentPriorityNames,profile.priority)}${select('紧迫性','intentUrgency',intentUrgencyNames,profile.urgency)}</div>
- ${input('愿意付出的代价','intentCost','如 暂时放弃回家的机会')}
- ${input('不能跨越的底线','intentLimit','如 不向他人求助、不能打开那封信')}
+ ${intentFields41(c)}
  <p class="intentTip">底线会影响求助、调查与取舍。已有的「目标与执念」仍归心愿系统管理，也可以在行动计划中手动开启调查。</p>
  </details>
  <details class="intentConfig"><summary>语言与称呼 <span class="lifeTag">${esc(c.voiceStyle||'随性格')}</span></summary>
@@ -419,7 +429,7 @@ function intentCard(r,p){
  if(!story&&stage!==5&&slot!=='secret'&&!q?.pause&&!intentBlocked(p).noProbe&&!intentBlocked(p).conflict)controls.push(go('转为调查线','intentStart','flow'));
  if(q?.event&&r.log.some(l=>l.id===q.event))controls.push(btn('回看行动','calendarEvent','book','link',q.event,'data-room="'+esc(r.id)+'"'));
  const state=story?'剧情 · '+loomStages[story.phase]:status;
- const note=story?story.title:q?.reason||(!p.legacy?'等待合适的行动时机。':'由原有心愿系统处理，可手动转为调查线。');
+ const note=story?story.title:q?.reason||(!p.legacy?'等待合适的行动时机。':'来自档案中的心愿，可以转为调查线。');
  const stamp=q&&q.last>=0?shortDate(Math.floor(q.last/24))+' · ':'';
  return `<article class="intentCard"><div><small>${intentSlots[slot]}</small><span>${esc(state)}</span></div>
  <b>${esc(p.subject)}</b><p>${esc(stamp+note)}</p>
@@ -442,6 +452,7 @@ actions.intentBoard=(id='')=>{
  const r=activeRoom();
  if(!r||!fullChronicle())return;
  intentFocusId=r.cast.includes(id)?id:'';
+ if(atDesk41()&&intentFocusId)return actorPlan41(r,intentFocusId);
  const close=page==='space'?btn('返回','weaveHub','back'):btn('关闭','close');
  const right=intentFocusId?btn('所有计划','intentBoard','users','btn soft'):btn('完成','close','check','btn primary');
  show('角色行动计划',goalSummary(r,intentFocusId),close+right,'medium')

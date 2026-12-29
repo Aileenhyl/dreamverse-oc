@@ -43,6 +43,7 @@ function classic40(){closeStage40();stageTabs40.set(w,true)}
 function syncStage40(){
  if(engine40&&(page!=='studio'||!authorStudio()||engine40.world!==w||longForm40()))closeStage40();
  const live=page==='studio'&&!longForm40()&&w.chars.length&&draft40().playing;
+ document.body.classList.toggle('inStudio41',page==='studio');
  document.body.classList.toggle('live40',!!live)
 }
 function closeStage40(){
@@ -55,20 +56,24 @@ const busy40=()=>!!engine40?.busy;
 function stageMode40(){
  return `<div class="stageMode40" role="group" aria-label="演绎方式">${[['逐句对戏','bubble39'],['整段演绎','feather']].map(([name,ic],i)=>btn(name,'mode40',ic,'',i,'aria-pressed="'+(!!i===longForm40())+'"')).join('')}</div>`
 }
+function stageBar41(leading,trailing=''){
+ return `<div class="stageBar40"><div>${leading}</div>${stageMode40()}<div>${trailing}</div></div>`
+}
 actions.mode40=k=>{
  if((k==='1')===longForm40())return;
  if(aiBusy||busy40())return toast('请先停止当前生成');
- closeStage40();stageTabs40.set(w,k==='1');render();window.scrollTo(0,0)
+ closeStage40();stageTabs40.set(w,k==='1');render();window.scrollTo(0,0);
+ $('.stageMode40 [aria-pressed="true"]')?.focus?.({preventScroll:true})
 };
 function studio40(){
  const long=longForm40(),d=long?null:draft40();
- const top=`<div class="pagehead studioHead40"><h1>剧情演绎</h1>${stageMode40()}${long&&w.chars.length&&authorStudio()?btn('新建演绎','resetDraft','plus','btn soft','',''+(aiBusy?'disabled':'')):''}</div>`;
- if(!w.chars.length)return top+empty('users','先给这个世界创建角色，再为他们安排一场戏。',btn('创建角色','editChar','plus','btn primary'));
- if(long)return top+studio();
- if(d.playing){
+ if(d?.playing&&w.chars.length){
   requestBottom40();
   return reading40(d)
  }
+ const top=stageBar41('<h1>剧情演绎</h1>',long&&w.chars.length&&authorStudio()?btn('新建演绎','resetDraft','plus','btn soft','',aiBusy?'disabled':''):'');
+ if(!w.chars.length)return top+empty('users','先给这个世界创建角色，再为他们安排一场戏。',btn('创建角色','editChar','plus','btn primary'));
+ if(long)return top+studio();
  return top+setup40(d)
 }
 function requestBottom40(){
@@ -195,17 +200,15 @@ function reading40(d){
  const s=local40(d),busy=busy40(),n=d.lines.length,last=d.lines.at(-1);
  const next=next40(d),cnt=d.lines.filter(x=>x.kind==='say').length,first=Math.max(0,n-s.limit);
  const inText=!!s.typing.trim(),cls=busy?'disabled':'',sceneName=name40(d);
- return `<div class="performance40">
- <div class="stageBar40">
- <div>${btn('场景设置','settings40','sliders','link','',''+cls)}
- <span class="line40"></span><h1>${esc(sceneName)}</h1><small>${cnt} 句</small></div>
- ${stageMode40()}
- <div>${btn('新一场','new40','plus','link','',cls)}
- ${d.observer?btn('复制','copy40','copy','btn soft','',cls):btn('收录','save40','bookmark','btn soft','',cls||(!cnt?'disabled':''))}</div></div>
+ const leading=`${btn('场景设置','settings40','sliders','link','',cls)}
+ <span class="line40"></span><h1 title="${esc(sceneName)}">${esc(sceneName)}</h1><small>${cnt} 句</small>`;
+ const trailing=btn('新一场','new40','plus','link','','aria-label="新一场" title="新一场" '+cls)
+  +(d.observer?btn('复制','copy40','copy','btn soft','',cls):btn('收录','save40','bookmark','btn soft','',cls||(!cnt?'disabled':'')));
+ return `<div class="performance40">${stageBar41(leading,trailing)}
  <div class="stageGrid40"><aside class="speaker40">${speaker40(d)}</aside>
  <div class="stageMain40">
  <div id="turns40" tabindex="0" aria-label="逐句演绎记录" role="log" aria-live="polite">
- <div class="opener40"><span>${esc([d.place,d.mood].filter(Boolean).join('　·　'))}</span><p>${esc(d.scene)}</p></div>
+ <div class="opener40">${d.title.trim()?'<h1>'+esc(sceneName)+'</h1>':''}<span>${esc([d.place,d.mood].filter(Boolean).join('　·　'))}</span><p>${esc(d.scene)}</p></div>
  ${first?btn('查看更早的对话','earlier40','clock','link'):''}
  ${d.lines.slice(first).map((l,i)=>bubble40(l,first+i,first+i===n-1)).join('')}
  ${!n&&!busy?'<p class="waiting40">点击「下一句」开始，或自己写下第一句。</p>':''}

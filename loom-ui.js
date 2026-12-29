@@ -8,32 +8,11 @@ const phaseTag=t=>t.paused?'已暂停':t.pending?t.pending==='choice'?'等待抉
 function lineListRow(r,t){
  const focus=t.pending?'loomGold':t.closed?'loomQuiet':'';
  const last=t.lastId&&r.log.find(l=>l.id===t.lastId);
- return `<button type="button" class="loomRow ${focus}" data-act="lineView" data-id="${esc(t.id)}"><div class="loomPortrait">${ava(who(t.actor))}${ava(who(t.keeper))}</div><div><strong>${esc(t.title)}</strong><small>${esc(trim(last?.title||t.surface,42))} · ${t.steps} 段</small></div><span>${phaseTag(t)}</span>${I('next',15)}</button>`
-}
-function lineTools(r){
- const tab=(a,n,i,s)=>`<button type="button" data-act="${a}">${I(i,19)}<span>${n}<small>${esc(s)}</small></span>${I('next',15)}</button>`;
- return `<div class="loomTools">${tab('intentBoard','角色计划','trail','目标与取舍')}${tab('keepsakes','物品与信物','keepsake',itemList(r).length+' 件物品')}${tab('promiseBoard','心愿与约定','knot',pendingRepairs(r).length+' 条传言待澄清')}</div>`
-}
-function loomHero(r){
- const mode=loomMode(r),n=openLines(r).length;
- const text={auto:'角色自行调查与抉择，重要决定前会留下时间节点。',key:'遇到关键决定时暂停。你可以亲自选择，或让角色决定。',director:'每一步都会等待你的安排。可加入自定义行动，改变剧情走向。'};
- return `<section class="loomHero"><div class="loomMode"><div><small>${esc(trim(r.name,18))}　·　${shortDate(roomDay(r))}</small><h3>${n?'还有 '+n+' 条剧情线未完结':'故事从一条线索开始'}</h3></div>
- <select data-change="loomMode" aria-label="剧情控制模式">${Object.entries(loomModes).map(([k,v])=>opt(k,v,mode)).join('')}</select></div><p>${text[mode]}</p></section>`
+ const clue=trim(last?.title&&last.title!==t.title?last.title:t.surface,35);
+ const progress=t.closed?'已完结':phaseTag(t);
+ return `<button type="button" class="loomRow ${focus}" data-act="lineView" data-id="${esc(t.id)}"><div class="loomPortrait">${ava(who(t.actor))}${ava(who(t.keeper))}</div><div><strong>${esc(t.title)}</strong><small>${esc(clue)} · ${t.steps} 段</small>${t.closed||t.paused?'':'<small class="next41">'+esc(lineWait(r,t))+'</small>'}</div><span>${progress}</span>${I('next',15)}</button>`
 }
 function loomRefresh(){save();if(page==='space'||page==='books'||page==='cast')render()}
-function loomBoard40(r){
- const list=openLines(r),done=storyLines(r).filter(t=>t.closed),ready=r.cast.length>=2;
- const archive=done.length?`<details class="loomArchive" data-log40="archive" ${roomState40(r).archiveOpen?'open':''}><summary>已完结的剧情线 · ${done.length}</summary>${done.map(t=>lineListRow(r,t)).join('')}</details>`:'';
- const sample=!storyLines(r).some(t=>t.origin==='银色怀表');
- const draft=sample?`<div class="loomSample">${I('clock',25)}<div><b>银色怀表</b><p>表针停了十年。直到今天，表盖内侧才浮现出一个名字。<br>试演会在当前空间加入怀表和剧情线。${!r.weaveMode?'将开启关键抉择。':''}</p></div>${btn('试演这条线','lineSample','spark','btn soft','',''+(ready?'':'disabled'))}</div>`:'';
- const waiting=waitingLine(r),tie=tiePending(r);
- const prompts=(waiting?btn('做决定','lineDecide','choice','btn soft',waiting.id):'')+tie;
- return loomHero(r)+lineTools(r)+`${prompts?`<div class="pendingBar40">${prompts}</div>`:''}<div class="loomSection"><h3>剧情线 <small>${list.length}</small></h3>${btn('埋下伏笔','lineNew','plus','link','',''+(ready?'':'disabled'))}</div>
- ${list.sort((a,b)=>!!b.pending-!!a.pending).map(t=>lineListRow(r,t)).join('')}
- ${!list.length?draft:''}${archive}
- <label class="checkline loomAuto"><input data-change="autoLines" type="checkbox" ${r.autoLines===false?'':'checked'}>允许角色自行发现新的剧情线</label>
- <p class="loomHint">关闭后，已有线索还会继续发展。角色只记住亲身经历和真正得知的内容。</p>`
-}
 actions.plans=actions.weaveHub=()=>{
  const r=lineHost();if(!r)return;
  if(page==='space'&&footView==='plans'){modal.close();render();return}
@@ -46,7 +25,7 @@ changes.loomMode=e=>{
  const t=waitingLine(r);
  if(t&&t.pending==='step'&&e.value!=='director')t.pending='';
  if(t&&t.pending==='choice'&&e.value==='auto'&&!lineGate(r,t))chooseRoute(r,t,'auto');
- loomRefresh();actions.weaveHub()
+ loomRefresh();actions.deskOptions41()
 };
 actions.lineSample=()=>{
  const r=lineHost();if(!r||r.cast.length<2||storyLines(r).some(t=>t.origin==='银色怀表'))return;
@@ -74,7 +53,7 @@ function openLineForm(data){
  const info={title:data.title||from?.title||(x?'关于'+x.name:''),surface:data.surface||from?.summary||x?.description||'',truth:data.truth||x?.secret||'',trigger:data.trigger||'',threshold:data.threshold??60,yr:d.year,mo:d.month,dy:d.day};
  lineEditing={r,data};
  const options=(list,chosen)=>list.map(([k,v])=>opt(k,v,chosen)).join('');
- const gateList=[['auto','到达时间、地点且接触物品'],['confirm','由我确认触发'],['evidence','个人记忆出现关键词'],['trust','对知情人的信任达到条件'],['related','另一条剧情线已揭晓']];
+ const gateList=[['auto','满足已填写的条件后自动触发'],['confirm','由我确认触发'],['evidence','个人记忆出现关键词'],['trust','对知情人的信任达到条件'],['related','另一条剧情线已揭晓']];
  const gate=data.gate||'auto';
  show(data.id?'调整伏笔':'埋下伏笔',`<form id="editor" class="loomForm">
  <div class="loomSection"><small>仅上帝视角可查看完整设定</small>${btn('随机灵感','lineIdea','dice','link')}</div>
@@ -85,7 +64,7 @@ function openLineForm(data){
  <div class="two"><label class="field">调查者<select name="actor" data-change="lineCast">${personOpts(r.cast,a)}</select></label>
  <label class="field">关键知情人<select name="keeper" data-change="lineKeeper">${opt('','无人知情 · 独立调查',b)}${personOpts(r.cast.filter(id=>id!==a),b)}</select></label></div>
  <details class="loomExtras"><summary>其他知情人</summary><div class="loomAware">${r.cast.map(id=>`<label class="checkline" data-aware="${id}" ${[a,b].includes(id)?'hidden':''}><input type="checkbox" value="${id}" name="lineAware" ${(data.initial||'').split(',').includes(id)?'checked':''}>${esc(getLabel(id))}</label>`).join('')}</div></details>
- <h3 class="labelhead">触发条件</h3>
+ <details class="loomExtras" ${data.id||data.itemId?'open':''}><summary>触发条件 · 地点、物品与时间</summary>
  <div class="two"><label class="field">触发地点<select name="site">${opt('','不限地点',data.site)}${options((r.map?.places||[]).map(p=>[p.id,p.name]),data.site)}</select></label>
  <label class="field">关联物品<select name="itemId">${opt('','不需要物品',data.itemId)}${options(itemList(r).map(v=>[v.id,v.name+' · '+(v.owner?getLabel(v.owner):keepsakePlace(r,v))]),data.itemId)}</select></label></div>
  <p class="loomHint">若指定物品，调查者需持有它，或抵达能看到这件无主物品的地点。</p>
@@ -95,8 +74,8 @@ function openLineForm(data){
  <div data-gates="trust" ${gate==='trust'?'':'hidden'}>${field('信任值（0 至 100）','threshold',info,'60',0,3)}</div>
  <div data-gates="related" ${gate==='related'?'':'hidden'}><label class="field">前置剧情线<select name="tie">${opt('','请选择',data.tie)}${options(storyLines(r).filter(t=>t.id!==data.id).map(t=>[t.id,t.title]),data.tie)}</select></label></div>
  <label class="checkline"><input type="checkbox" name="accident" ${data.accident?'checked':''}>允许同地的其他人意外听见表面线索</label>
- <label class="checkline"><input type="checkbox" name="intact" ${data.intact?'checked':''}>关联物品需要完好才能触发</label>
- </form>`,btn('取消','weaveHub')+btn(data.id?'保存修改':'埋下伏笔','lineSave','check','btn primary'),'medium loomPanel')
+ <label class="checkline"><input type="checkbox" name="intact" ${data.intact?'checked':''}>关联物品需要完好才能触发</label></details>
+ </form>`,btn('取消',data.id?'lineView':data.itemId?'keepsake':'weaveHub','','btn',data.id||data.itemId||'')+btn(data.id?'保存修改':'埋下伏笔','lineSave','check','btn primary'),'medium loomPanel')
 }
 changes.source40=e=>{
  const {r,data}=lineEditing;
@@ -155,11 +134,11 @@ function lineNetwork(r,t){
 function lineHistory(r,t,events= lineEntries(r,t)){
  return `<section class="loomTrail">${events.map(l=>`<article><small>${atMinute(worldMinutes(l))} · ${esc(l.place)}　${[l.na,l.nb].filter(Boolean).map(esc).join('、')}</small><details ${l===events[0]?'open':''}><summary><span>${esc(loomBeats[l.beat]||'进展')}</span>${esc(l.title)}</summary><p>${esc(l.body)}</p>${impactRow(l)}${btn('查看心声','calendarEvent','thought','link',l.id,'data-room="'+esc(r.id)+'"')}</details></article>`).join('')||'<p class="sub">等待第一条线索出现。</p>'}</section>`
 }
-function lineFacts(r,t){
+function lineFacts(r,t,next=''){
  const item=keepsakeById(r,t.itemId),site=r.map?.places.find(p=>p.id===t.site),tie=getLine(r,t.tie);
  const gate=[site?.name,item?.name,t.intact&&item&&'完好',t.threshold&&t.gate==='trust'?'信任 ≥ '+t.threshold:'',t.trigger,tie?'待「'+tie.title+'」揭晓':'',t.accident?'允许意外发现':''].filter(Boolean).join(' · ');
  return `<div class="loomLead"><div><small>${esc(t.origin)}　·　${phaseTag(t)}</small><strong>${esc(getLabel(t.actor))}${t.keeper?'　与　'+esc(getLabel(t.keeper)):''}</strong></div><div class="loomPortrait">${ava(who(t.actor))}${ava(who(t.keeper))}</div></div>
- <p class="loomClue">${esc(t.surface)}</p>
+ <p class="loomClue">${esc(t.surface)}</p>${next}
  <details class="loomExtras"><summary>伏笔设定与知情范围</summary>
  <small>最早 ${esc(dateLabel(t.earliest))}${gate?'　·　'+esc(gate):''}</small>
  ${t.goal?infoPair('调查动机',t.goal):''}${infoPair('真相',t.truth)}${lineNetwork(r,t)}
@@ -183,9 +162,9 @@ actions.lineView=id=>{
  const related=t.links.split(',').map(k=>getLine(r,k)).filter(Boolean);
  const node=r.nodes?.find(n=>n.kind==='choice'&&getLine(n.body,id)?.pending==='choice');
  const links=related.map(u=>btn('与「'+trim(u.title,21)+'」交织','lineView','weave','link',u.id)).join('');
- show(t.title,lineFacts(r,t)+lineNext(r,t)+`<div class="loomActions">${links}${node?btn('回到抉择前 · 另开分支','loomFork','choice','link',node.id):''}</div>
- <div class="loomSection"><h3>剧情经过 <small>${rows.length}</small></h3>${rows.length?btn('整条存为番外','lineCollect','bookmark','link',id):''}</div>
- ${lineHistory(r,t,rows)}`,page==='space'?btn('完成','close','check','btn primary'):btn('未完的事','weaveHub','back')+(rows.length?btn('带入演绎','lineWrite','feather','btn primary',id):btn('完成','close','check','btn soft')),'medium loomPanel')
+ show(t.title,lineFacts(r,t,lineNext(r,t))+`<div class="loomActions">${links}${node?btn('回到抉择前 · 另开分支','loomFork','choice','link',node.id):''}</div>
+ <div class="loomSection"><h3>剧情经过 <small>${rows.length}</small></h3>${rows.length?collect41(r,'line',id):''}</div>
+ ${lineHistory(r,t,rows)}`,page==='space'?btn(atDesk41()?'返回列表':'完成','close',atDesk41()?'back':'check','btn'):btn('未完的事','weaveHub','back')+(rows.length?btn('带入演绎','lineWrite','feather','btn primary',id):btn('完成','close','check','btn soft')),'medium loomPanel')
 };
 actions.lineRemove=id=>{
  const r=lineHost(),t=getLine(r,id);if(!t||t.steps)return;

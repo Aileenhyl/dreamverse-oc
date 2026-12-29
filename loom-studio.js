@@ -39,16 +39,12 @@ actions.lineWrite=id=>{
  if(!cast.length)return toast('当时的角色已不在这个世界');
  newDraft(cast,null,{memorySpace:r.id,memoryRef:latest.id,focusLine:id,event:cast.length>1?'再见面时，两个人都想起了那天的事。':'隔了几天，一个熟悉的细节又浮上心头。'})
 };
-actions.lineCollect=id=>{
- const r=lineHost(),t=getLine(r,id);if(!t)return;
- const items=lineEntries(r,t),latest=items[0];if(!latest)return;
- const found=w.stories.find(s=>s.lineId===id&&s.spaceId===r.id&&s.lineEnd===latest.id);
- if(found)return actions.read(found.id);
+function lineStory41(r,t,items){
+ const id=t.id,latest=items[0];
  const cast=[...new Set(items.flatMap(l=>[l.a,l.b]).filter(Boolean))];
- const body=items.reverse().map(l=>atMinute(worldMinutes(l))+'　'+l.place+'　·　'+l.title+'\n'+[l.na,l.nb].filter(Boolean).join('、')+(l.decision?'　·　'+loomRoutes[l.decision]:'')+'\n\n'+l.body).join('\n\n＊　＊　＊\n\n');
- const s={id:uid(),storyDay:roomDay(latest),spaceId:r.id,lineId:id,lineEnd:latest.id,originId:'',title:t.title,body,cast,names:cast.map(k=>getLabel(k)),event:'',canon:false,mood:'自然',engine:'剧情线',time:Date.now(),fav:false};
- w.stories.unshift(s);loomRefresh();actions.read(s.id);toast('已按时间顺序收入故事集')
-};
+ const body=items.slice().reverse().map(l=>atMinute(worldMinutes(l))+'　'+l.place+'　·　'+l.title+'\n'+[l.na,l.nb].filter(Boolean).join('、')+(l.decision?'　·　'+loomRoutes[l.decision]:'')+'\n\n'+l.body).join('\n\n＊　＊　＊\n\n');
+ return {id:uid(),storyDay:roomDay(latest),spaceId:r.id,lineId:id,lineEnd:latest.id,originId:'',title:t.title,body,cast,names:cast.map(k=>getLabel(k)),event:'',canon:false,mood:'自然',engine:'剧情线',time:Date.now(),fav:false};
+}
 function lineBookOptions(){
  const list=new Map();
  for(const s of w.stories){

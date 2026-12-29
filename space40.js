@@ -28,6 +28,7 @@ document.addEventListener('toggle',e=>{
  const v=roomState40(r),k=el.dataset.log40;
  if(k==='heart')v.heartOpen=el.open;
  else if(k==='archive')v.archiveOpen=el.open;
+ else if(k==='finished41')deskView41(r).finished=el.open;
  else if(el.dataset.initial!==String(el.open))v.expanded.set(k,el.open)
 },true);
 

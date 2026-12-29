@@ -16,7 +16,7 @@ actions.viewMode=()=>{
 actions.applyMode=key=>{
  const observe=key==='watch';
  if(observe!==!isAuthor()){
-  if(observe)stopModel();
+  if(observe){if(page==='books')leaveWriter41();stopModel()}
   if(page==='space')resetFootFilters();
   w.observer=observe;cardQuery='';graphFocus='';graphPage=0;selectedDay='all';eventLimit=8;save()
  }

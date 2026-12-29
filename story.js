@@ -232,7 +232,7 @@ function contextText(d){
  const bondText=stagePrompt(d,room);if(bondText)text.push(bondText);
  const memory=promptMemory(d);if(memory)text.push(memory);
  if(canUseStory(d,p))text.push('紧接下列前情续写：'+p.body.slice(-900));
- else if(w.stories.some(s=>s.canon&&canUseStory(d,s)))text.push('近期正史背景：'+w.stories.filter(s=>s.canon&&canUseStory(d,s)).slice(0,2).map(s=>s.title+'，'+s.body.slice(-170)).join('\n'));
+ else {const canon=recentCanon41(d);if(canon)text.push('近期正史背景：'+canon)}
  const mood=d.mood==='浪漫'&&cast.length>1&&cast.some(c=>cast.some(b=>b!==c&&stageBond(room,c,b).barred))?'浪漫只用于环境，严格遵守人物关系边界':d.mood;
  text.push('本场事件：'+d.event,'氛围：'+mood+'。约'+[250,550,900][lengths.indexOf(d.length)]+'字，不要大纲或解释。');return text.join('\n')
 }
@@ -299,12 +299,13 @@ actions.keep=type=>{
 };
 function storyRows(arr){
  if(!authorStudio())return '';
- return arr.length?`<div class="storylist">${arr.map(s=>`<article><button class="storylink" data-act="read" data-id="${s.id}"><div class="storythumb">${img(w.cover)}${I('book',24)}</div><div class="storydesc"><div class="row"><strong>${esc(s.title)}</strong><span class="tag ${s.canon?'canon':''}">${s.canon?'正史':'番外'}</span></div><p>${storyWhen(s)?esc(storyWhen(s))+' · ':''}${esc(s.names.join('、')||'独立故事')} · ${esc(s.mood||'自然')}</p></div><time>${new Date(s.time).toLocaleDateString('zh-CN')}</time></button>${ib(s.fav?'取消收藏':'收藏故事','starStory','star',s.id,'iconbtn'+(s.fav?' lit':''))}</article>`).join('')}</div>`:empty('book',w.stories.length?'没有符合条件的故事':'演绎后保存的故事会出现在这里。')
+ return arr.length?`<div class="storylist">${arr.map(s=>`<article><button class="storylink" data-act="read" data-id="${s.id}"><div class="storythumb">${img(w.cover)}${I('book',24)}</div><div class="storydesc"><div class="row"><strong>${esc(s.title)}</strong><span class="tag ${s.canon?'canon':''}">${s.canon?'正史':'番外'}</span></div><p>${storyWhen(s)?esc(storyWhen(s))+' · ':''}${esc(s.names.join('、')||'独立故事')} · ${s.engine==='自创'?'自创':esc(s.mood||'自然')}</p></div><time>${new Date(s.time).toLocaleDateString('zh-CN')}</time></button>${ib(s.fav?'取消收藏':'收藏故事','starStory','star',s.id,'iconbtn'+(s.fav?' lit':''))}</article>`).join('')}</div>`:empty('book',w.stories.length?'没有符合条件的故事':'点「自创故事」开始写作，或收录演绎和自由空间里的故事。')
 }
-const bookResults=()=>storyRows(w.stories.filter(s=>bookDateMatch(s)&&(bookMode==='全部'||(bookMode==='已收藏'?s.fav:(bookMode==='正史')===s.canon))&&[s.title,s.body,...s.names].join(' ').toLowerCase().includes(bookQuery.toLowerCase())));
+const bookResults=()=>storyRows(w.stories.filter(s=>bookDateMatch(s)&&(bookMode==='全部'||(bookMode==='已收藏'?s.fav:bookMode==='自创'?s.engine==='自创':(bookMode==='正史')===s.canon))&&[s.title,s.body,...s.names].join(' ').toLowerCase().includes(bookQuery.toLowerCase())));
 function books(){
  if(!authorStudio())return innerTitle('故事集')+empty('book','故事集包含作者视角的内容。切回上帝视角后，便能阅读与编辑。',btn('切换视角','viewMode','eye','btn soft'));
- return innerTitle('故事集')+`<div class="filterbar">${toggles(['全部','正史','番外','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${lineShelf()}${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
+ const editor=writerPage41();if(editor)return editor;
+ return innerTitle('故事集',writerTools41())+`<div class="filterbar bookFilters41">${toggles(['全部','正史','番外','自创','已收藏'],bookMode,'bookMode')}${search('bookQuery','搜索标题、角色或正文',bookQuery)}</div>${lineShelf()}${bookDateFilters()}<div id="bookResults">${bookResults()}</div>`}
 inputs.bookQuery=el=>{bookQuery=el.value;$('#bookResults').innerHTML=bookResults()};
 actions.bookMode=v=>{bookMode=v;render()};
 const findStory=id=>w.stories.find(s=>s.id===id);
@@ -313,7 +314,7 @@ actions.read=id=>{
  if(!authorStudio())return;
  let s=findStory(id);
  show(s.title,`<div class="storymeta"><span class="tag">${s.canon?'正史':'番外'}</span> ${esc(s.names.join('、'))} · ${esc(s.mood)} · ${esc(s.engine)}${storyWhen(s)?' · '+esc(storyWhen(s)):''}</div>
- ${storyLineLink(s)}<div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+(page==='books'?btn('续写','continue','feather','btn primary',id):''),'medium reader')
+ ${storyLineLink(s)}<div class="prose">${esc(s.body)}</div>`,ib('删除故事','delStory','trash',id,'iconbtn erase')+ib('复制全文','copyStory','copy',id)+ib('导出为 TXT','downloadStory','download',id)+'<div class="spacer"></div>'+btn(s.canon?'改为番外':'写入正史','canon','','btn',id)+(page==='books'?s.engine==='自创'?btn('编辑正文','editStory41','edit','btn primary',s.id):btn('续写','continue','feather','btn primary',id):''),'medium reader')
 };
 actions.continue=id=>{if(!authorStudio())return;let s=findStory(id);newDraft(s.cast.filter(who),s)};
 actions.canon=id=>{if(!authorStudio())return;let s=findStory(id);s.canon=!s.canon;save();render();actions.read(id);toast(s.canon?'已写入正史':'已改为番外')};

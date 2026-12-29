@@ -1,0 +1,62 @@
+/* Story collection · author’s desk */
+.writerTools41,.writerBar41,.writerSheet41 h1,.writerSheet41 footer,.writerSheet41 footer>span,.draftRow41,.castPicker41 label{display:flex;align-items:center;gap:10px}
+.writer41{max-width:940px;margin:auto}
+.writerBar41{margin:0 auto 18px}
+.writerBar41 .link{font-size:15px;gap:4px;padding:10px 0}
+.writerSheet41{padding:clamp(24px,3.2vw,44px) clamp(24px,5vw,64px) 0;background:radial-gradient(ellipse 90% 43% at 0 0,#8268d01a,transparent),linear-gradient(140deg,#191a34f5,#13142bf2);box-shadow:0 12px 60px #05071b36}
+.writerSheet41 h1{line-height:1.5;font-family:inherit;font-size:15px;font-weight:500;color:var(--lilac);letter-spacing:.1em}
+.writerSheet41 h1::after{content:"";height:1px;width:68px;background:linear-gradient(to right,#c0a4f570,transparent)}
+.writerNote41{font-size:14px;color:var(--muted);line-height:1.7;margin:0 0 16px}
+.writerSheet41 .writerNote41{margin:10px 0 0}
+#writerTitle41,#writerBody41{display:block;width:100%;background:transparent;border:none;box-shadow:none;outline:none;border-radius:0;caret-color:#d8bcff}
+#writerTitle41{font:600 clamp(25px,2.4vw,34px)/1.5 var(--serif);color:var(--light);padding:6px 0;margin:12px 0 0}
+#writerActors41{margin-bottom:14px}
+.writerCast41,.solo41{color:var(--muted);font-size:14px;padding:6px 0;min-height:36px;max-width:100%}
+.solo41{display:inline-block}
+.writerCast41 span,.draftRow41 button>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.writerCast41:hover{color:var(--lilac)}
+#writerBody41{margin:0;height:clamp(300px,calc(100dvh - 480px),740px);min-height:240px;border-block:1px solid var(--line);padding:22px 0;scrollbar-width:thin;scrollbar-color:#67618b transparent}
+#writerTitle41:focus::placeholder,#writerBody41:focus::placeholder{color:#c5b7e1}
+#writerBody41:focus{border-top-color:#b599ff63}
+.writerSheet41 footer{justify-content:space-between;font-size:13px;color:var(--muted);padding:16px 0 19px;font-variant-numeric:tabular-nums}
+.writerSheet41 footer>span{gap:7px}
+#writerCount41{white-space:nowrap}
+.castPicker41{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.castPicker41 label{cursor:pointer;border-radius:12px;padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}
+.castPicker41 label:has(:checked){background:#ac8bff17;border-color:#b091ff75}
+.castPicker41 input,.castPicker41 img{margin:0;flex:none}
+.castPicker41 .avatar{height:34px;width:34px;object-position:50% 18%;border-radius:50%}
+.draftRow41{padding:14px 0;border-bottom:1px solid var(--line)}
+.draftRow41:first-child{padding-top:0}
+.draftRow41:last-child{border:none;padding-bottom:0}
+.draftRow41 button:first-child{display:block;text-align:left;flex:1;min-width:0}
+.draftRow41 strong{font:600 19px/1.65 var(--serif)}
+.draftRow41 span,.draftRow41 small{font-size:14px;line-height:1.8;color:var(--muted)}
+.draftRow41 small{font-size:13px;color:var(--lilac)}
+.draftRow41 button:first-child:hover strong{color:var(--lilac)}
+.writerPreview41 h3,.writerPreview41 .storymeta,.storydesc,.reader #modalTitle{overflow-wrap:anywhere}
+.writerPreview41 h3{font:600 24px/1.5 var(--serif);margin-bottom:8px}
+@media(max-width:620px){
+ .writerBar41,.writerTools41{gap:7px}
+ .writerBar41 .btn,.pagehead .writerTools41 .btn{padding:9px 11px;font-size:14px;gap:6px;min-height:40px}
+ .writerBar41 .link{font-size:14px}
+ .writerTools41 .btn:first-child:not(.primary) svg{display:none}
+ .writerSheet41{padding:22px 20px 0}
+ #writerBody41{padding:17px 0;height:clamp(280px,calc(100svh - 438px),620px)}
+ .writerSheet41 footer{padding:13px 0;font-size:12px}
+ .writerSheet41 h1{font-size:14px}
+ #writerTitle41{margin-top:7px}
+ #writerActors41{margin-bottom:8px}
+ .castPicker41{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .writerBar41 .btn svg{display:none}
+ .writerPreview41 .mfoot .btn{padding:9px 8px}
+}
+@media(max-width:380px){
+ .writerTools41 .btn svg,.writerSheet41 footer svg{display:none}
+ .writerBar41 .btn,.pagehead .writerTools41 .btn{padding:8px;font-size:13px}
+ .writerBar41 .link{font-size:13px;gap:0}
+ .writerPreview41 .mfoot{padding-inline:10px;gap:5px}
+ .writerPreview41 .mfoot .btn{font-size:13px;padding:9px 7px}
+}

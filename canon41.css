@@ -1,0 +1,8 @@
+.collect41{display:inline-flex;align-items:center;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:#0c0d1d59;vertical-align:middle}
+.collect41>small,.loomSection .collect41>small{margin:0 3px 0 7px;color:var(--muted);font-size:12px;font-weight:400}
+.collect41>.choice41,.footLog .collect41>.choice41{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:31px;min-width:78px;padding:4px 6px;font:inherit;font-size:13px;line-height:1.4;color:#d4c8f4;white-space:nowrap;background:none;border:0;border-radius:7px}
+.collect41>.choice41:enabled:hover{background:#b496fc24;color:white}
+.collect41>.choice41[aria-pressed=true]{opacity:1;cursor:default;color:#a1ddd4;background:#80dbc820}
+.collect41>.choice41[data-as=canon][aria-pressed=true]{color:var(--gold);background:#f8c98f1c}
+.collect41>.choice41 svg,.roomScope40 .collect41>.choice41 svg{width:14px;height:14px}
+.loomSection:has(>.collect41),.arcform:has(>.collect41){flex-wrap:wrap;row-gap:8px}

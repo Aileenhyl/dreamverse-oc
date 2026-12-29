@@ -159,7 +159,8 @@ blockquote{border-left:2px solid #ecc69884;padding:8px 14px;font-family:var(--se
 .reldesc{flex:1;min-width:0}.reldesc b{font-size:15px;display:block}.reldesc span{color:var(--muted);font-size:14px}
 .relfields .field{flex:1;min-width:0}.field input[type=range]{display:block;width:100%;margin:12px 0 20px}.checkline{font-size:14px;gap:6px;cursor:pointer}
 
-.storylist{display:grid;gap:12px}
+.storylist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.storylist article,.storydesc .row{min-width:0}
 .storylist article{display:flex;align-items:center;gap:18px;background:#18192ec9;border:1px solid var(--line);border-radius:14px;padding:14px 20px}
 .storylist article:hover{border-color:#b6a4f453}
 .storylink{justify-content:flex-start;flex:1;gap:20px;text-align:left;min-width:0}

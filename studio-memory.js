@@ -50,21 +50,35 @@ changes.memorySpace=e=>editDraft(d=>{d.memorySpace=e.value;d.memoryRef='';d.focu
 changes.memoryRef=e=>editDraft(d=>{d.memoryRef=e.value;refreshRecall()});
 function canUseStory(d,s){
  if(!authorStudio())return false;
- if(!s||s.engine==='剧情线'||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
- if(!s.spaceId)return s.engine!=='自由空间'||!draftRoom(d);
- if(s.spaceId!==draftRoom(d)?.id)return false;
- if(!s.originId)return true;
- const line=incident(draftRoom(d),s.originId);
- if(!line||line.secret)return false;
- if(s.engine==='自由空间'){
-  if(s.arcEnd&&line.origin.arc){
-   const last=line.events.findIndex(e=>e.id===s.arcEnd);
-   return last>=0&&line.events.slice(0,last+1).every(e=>d.cast.every(id=>id===e.a||id===e.b))
-  }
-  const event=line.events.find(e=>e.id===s.sourceEvent);
-  if(!event||['distort','pass'].includes(event.kind)||!d.cast.every(id=>(event.ensemble?ensembleIds(event):[event.a,event.b,event.c]).includes(id)))return false
+ if(!s||s.engine==='自创'||s.engine==='剧情线'||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
+ // Old or detached space snapshots cannot establish who witnessed their text.
+ if(!s.spaceId)return s.engine!=='自由空间';
+ const r=draftRoom(d);if(s.spaceId!==r?.id)return false;
+ if(!s.originId)return s.engine!=='自由空间';
+ const line=incident(r,s.originId);
+ if(!line||line.secret||!d.cast.every(id=>{const k=line.holders.get(id);return k&&!isRumor(k)}))return false;
+ if(s.engine!=='自由空间')return true;
+ if(s.arcEnd){
+  const last=line.events.findIndex(e=>e.id===s.arcEnd);
+  return !!line.origin.arc&&last>=0&&line.events.slice(0,last+1).every(e=>!e.sealed&&d.cast.every(id=>id===e.a||id===e.b))
  }
- return d.cast.every(id=>{const k=line.holders.get(id);return k&&!isRumor(k)})
+ const event=line.events.find(e=>e.id===s.sourceEvent);
+ if(!event||event.sealed||event.weave||event.mail39||event.letter39==='private'||['confide','distort','pass'].includes(event.kind))return false;
+ const present=event.ensemble?ensembleIds(event):[event.a,event.b,event.c];
+ return d.cast.every(id=>present.includes(id))
+}
+// An arc and its individual beats may both be canon. Include the most recent
+// eligible snapshot of that incident only, never knowledge records or notes.
+function recentCanon41(d){
+ const sources=new Set(),context=[];
+ for(const story of w.stories){
+  if(!story.canon||!canUseStory(d,story))continue;
+  const key=story.engine==='自由空间'?story.spaceId+'/'+story.originId:story.id;
+  if(sources.has(key))continue;
+  sources.add(key);context.push(trim(story.title,45)+'，'+story.body.slice(-170));
+  if(context.length===2)break
+ }
+ return context.join('\n')
 }
 function parentNotice(d){
  return canUseStory(d,parentStory(d))?'续写《'+parentStory(d).title+'》':'续写《'+parentStory(d).title+'》 · 当前视角隐藏前文'

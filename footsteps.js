@@ -71,12 +71,11 @@ function footPublicEntry(r,l){
  <p>${esc(l.summary)}${spoken?'\n\n'+esc(spoken):''}</p><p class="outMoves">${esc(gestures)}</p></article>`
 }
 function footAuthorEntry(r,l,first){
- const saved=w.stories.find(s=>s.id===l.storyId);
  const tag=l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  const time=atMinute(worldMinutes(l)),open=roomState40(r).expanded.get(l.id)??first;
- const savedAction=saved?`<span class="saved40">${I('check',15)}已存为${saved.canon?'正史':'番外'}</span>`:btn('存为番外','saveEvent','bookmark','link',l.id);
+ const savedAction=collect41(r,'event',l.id,l);
  const actors=[...new Set((l.ensemble?ensembleIds(l):[l.a,l.b,l.c]).filter(who))].slice(0,4).map(id=>ava(who(id))).join('');
  const more=l.body.slice(l.summary.length).trim();
  return `<article class="entry logEntry40" id="evt-${esc(l.id)}">

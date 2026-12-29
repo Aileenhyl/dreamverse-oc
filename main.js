@@ -43,6 +43,7 @@ const castHeader=()=>`<div class="castbanner">${img(w.cover)}<div><h2>${esc(w.na
 let worldQuery='',sortMode='默认顺序',homeTop=0;
 const whichWorld=id=>state.worlds.find(o=>o.id===id);
 function navigate(target,viaBack=false){
+ if(page==='books')leaveWriter41();
  if(page==='studio'&&(viaBack||target!=='studio'))closeStage40();
  if(session39&&(viaBack||target!=='space'))release39();
  if(modal.open)modal.close();
@@ -140,8 +141,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.0 · 对戏</h3>
- <p class="sub">在「剧情演绎」选角色、写开场。逐句观看，随时加入旁白或对白。之前的草稿在「整段演绎」里。自由空间的纪事、角色、地图和未完的事各有固定位置。</p>
+ <h3 class="labelhead">造梦纪 V4.1 · 拾页</h3>
+ <p class="sub">在「未完的事」分区管理剧情线、角色计划、物品、心愿与传言。纪事和完整经过都可以直接写入正史，也可以存为番外。在「故事集」点「自创故事」，动笔写下自己的篇章。</p>
  <h3 class="labelhead">入梦</h3>
  <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>
  ${btn('试演「第九声之前」','intro39','moon','link')}

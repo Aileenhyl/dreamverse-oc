@@ -229,6 +229,7 @@ function keepsakeRow(r,x){
  return `<button type="button" class="ksRow" data-act="keepsake" data-id="${esc(x.id)}"><span class="ksBadge">${I(keepsakeIcon(x),23)}</span><span><strong>${esc(x.name)}</strong><small>${esc(keepsakeState(r,x))}</small></span><em>${esc(x.type)}</em>${I('next',15)}</button>`
 }
 actions.keepsakes=()=>{
+ if(atDesk41()){modal.close();return}
  const r=keepsakeRoom();if(!r)return;
  const all=itemList(r),owners=[...new Set(all.map(x=>x.owner).filter(Boolean))];
  const list=all.slice().reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at);
@@ -260,11 +261,12 @@ actions.keepsakeEdit=(id='')=>{
  <div class="two">${field('类型','type',x,'选择或自定义',0,28,'list="ksTypes"')}${choiceList('ksTypes',keepsakeTypes)}
  <label class="field">情感价值<select name="worth">${opts(keepsakeValues,x.worth)}</select></label></div>
  ${init}
+ <details class="fold41" ${editing?'open':''}><summary>来历、外观与隐藏信息</summary>
  ${field('原持有人','former',x,'可写下故事开始前的主人',0,80)}
  ${field('物品来历','origin',x,'十年前，一位故人把它交给了洛恩。',2,400)}
  ${field('外观与用途','description',x,'表盘有一道细纹，指针停在了十一点。',2,480)}
  ${field('隐藏信息 · 仅作者可见','secret',x,'例如，表盖内侧刻着一个名字。',2,800)}
- <p class="ksHint">物品流转不会公开隐藏信息。可在档案中关联伏笔，安排揭晓。</p>
+ <p class="ksHint">物品流转不会公开隐藏信息。可在档案中关联伏笔，安排揭晓。</p></details>
  <label class="checkline"><input name="auto" type="checkbox" value="yes" ${x.auto?'checked':''}>允许自主拾取和归还</label>
  <p class="ksHint">开启后，角色可能捡起当前地点的物品，或在见面时归还。藏匿中的物品需要主动发现。</p></form>`,
  del+'<div class="spacer"></div>'+btn('取消',editing?'keepsake':'keepsakes','','btn',id)+btn(editing?'保存修改':'创建物品','keepsakeSave','check','btn primary',id),'medium ksModal')
@@ -313,12 +315,14 @@ actions.keepsake=id=>{
  const r=keepsakeRoom(),x=keepsakeById(r,id);if(!x)return;
  const anchor=`<div class="ksRow ksHead"><span class="ksBadge">${I(keepsakeIcon(x),24)}</span><span><strong>${esc(x.name)}</strong><small>${esc([x.type,'情感价值 · '+x.worth,x.broken?'已损坏':'完好'].join('　'))}</small></span>${ib('编辑物品','keepsakeEdit','edit',id)}</div>`;
  const field=(label,value)=>value?`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
- const meta=`<dl class="ksMeta">${field('当前持有人',x.owner?getLabel(x.owner):'暂无')+field('所在位置',keepsakePlace(r,x)+(x.hidden?' · 已藏匿':''))+field('原持有人',x.former)+field('借自',x.lender&&getLabel(x.lender))+field('原属',x.claim&&getLabel(x.claim))+field('来历',x.origin)+field('外观与用途',x.description)+field('自主流转',x.auto?'允许拾取与归还':'仅手动操作')}</dl>`;
+ const meta=`<dl class="ksMeta">${field('当前持有人',x.owner?getLabel(x.owner):'暂无')+field('所在位置',keepsakePlace(r,x)+(x.hidden?' · 已藏匿':''))+field('自主流转',x.auto?'允许拾取与归还':'仅手动操作')+field('借自',x.lender&&getLabel(x.lender))+field('原属',x.claim&&getLabel(x.claim))}</dl>`;
+ const more=(x.former||x.origin||x.description)?`<details class="fold41"><summary>来历与用途</summary><dl class="ksMeta">${field('原持有人',x.former)+field('来历',x.origin)+field('外观与用途',x.description)}</dl></details>`:'';
  const secret=x.secret?`<details class="ksSecret"><summary>隐藏信息 · 仅作者可见</summary><p>${esc(x.secret)}</p></details>`:'';
  const links=keepsakeLinks(r,x).map(t=>btn(t.title,'lineView','flow','ksToken',t.id)).join('');
  const story=`<div class="ksLinks">${links?'<b>关联剧情</b>'+links:''}${btn('以此埋下伏笔','lineItem','spark','btn soft',x.id)}</div>`;
- const history=`<h3 class="labelhead">流转记录 <span class="count">${x.history.length}</span></h3>${keepsakeHistory(x)}`;
- show('物品档案',anchor+meta+secret+keepsakeMenu(r,x)+story+history,btn('物品清单','keepsakes','back')+'<div class="spacer"></div>'+btn('完成','close','check','btn primary'),'medium ksModal')
+ const history=`<details class="fold41"><summary>流转记录 · ${x.history.length} 次</summary>${keepsakeHistory(x)}</details>`;
+ const foot=atDesk41()?btn('返回列表','close','back'):btn('物品清单','keepsakes','back')+'<div class="spacer"></div>'+btn('完成','close','check','btn primary');
+ show('物品档案',anchor+meta+keepsakeMenu(r,x)+story+more+secret+history,foot,'medium ksModal')
 };
 actions.keepsakeAct=(id,el)=>{
  const r=keepsakeRoom(),x=keepsakeById(r,id),key=el?.dataset?.op;if(!x||!Object.hasOwn(keepsakeOps,key))return;

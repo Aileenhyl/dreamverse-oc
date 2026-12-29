@@ -295,9 +295,6 @@ actions.triggerEvent=()=>{
 };
 const eventById=id=>activeRoom().log.find(l=>l.id===id);
 actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · '+simTime(l.time,l.minute)+'\n\n'+l.body)};
-actions.saveEvent=id=>{
- pauseClock(false);const l=eventById(id);
- if(!l||w.stories.some(s=>s.id===l.storyId))return;
- const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,lineId:l.lineId||"",title:l.title,names:l.ensemble?ensembleNames(l):[l.na,l.nb,l.nc].filter(Boolean),cast:l.ensemble?ensembleIds(l):[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
- l.storyId=story.id;w.stories.unshift(story);save();render();toast('已存入故事集 · 番外')
-};
+function eventStory41(r,l){
+ return {id:uid(),storyDay:roomDay(l),spaceId:r.id,originId:l.ref||l.id,sourceEvent:l.id,lineId:l.lineId||"",title:l.title,names:l.ensemble?ensembleNames(l):[l.na,l.nb,l.nc].filter(Boolean),cast:l.ensemble?ensembleIds(l):[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+}

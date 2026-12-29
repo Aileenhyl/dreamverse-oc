@@ -45,7 +45,6 @@ function activeThreads(r){
  const next=l=>l.origin.deadline||Infinity;
  return arcLines(r).filter(l=>!finished(l)).sort((a,b)=>Number(!!onHold(r,a))-Number(!!onHold(r,b))||next(a)-next(b))
 }
-let planFilter='进行中',planLimit=14;
 function planCard(r,line){
  const o=line.origin,a=who(o.a),b=who(o.b||allyOf(line));
  const names=[getLabel(o.a,o.na),o.b?getLabel(o.b,o.nb):b?.name].filter(Boolean);
@@ -53,27 +52,8 @@ function planCard(r,line){
  const risk=!o.arc||stageOf(line)==='missed';
  return `<button type="button" class="planrow" data-act="${o.arc?'planInfo':'trace'}" data-id="${o.id}">
  <div class="planportraits">${ava(a)}${ava(b)}</div><div><strong>${esc(trim(eventName(o),50))}</strong>
- <small>${o.arc?planType(o):'误会'} · ${esc(names.join('、'))}</small></div><span class="tag ${risk?'canon':''}">${esc(status)}</span></button>`
+ <small>${o.arc?planType(o)+' · '+esc(names.join('、')):'误信者 · '+esc(r.cast.filter(id=>line.holders.get(id)?.incorrect).map(id=>getLabel(id)).join('、'))}</small></div><span class="tag ${risk?'canon':''}">${esc(status)}</span></button>`
 }
-function board(){
- const r=activeRoom(),arcs=activeThreads(r),old=arcLines(r).filter(finished),rumors=pendingRepairs(r).sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
- const all=planFilter==='已完成'?old:planFilter==='待澄清'?rumors:arcs;
- const possible=futureLead(r),disabled=r.cast.length<2?'disabled':'';
- const idea=possible&&planFilter==='进行中'?`<button type="button" class="wishidea" data-act="newPlan" data-id="wish" data-who="${possible}" ${disabled}>${ava(who(possible))}<div><small>来自${esc(getLabel(possible))}的档案</small><b>${esc(trim(who(possible).goal,40))}</b></div>${I('plus',18)}</button>`:'';
- const message=planFilter==='已完成'?'走完的心愿与约定会收在这里。':planFilter==='待澄清'?'目前没有在场角色误信传言。':'这里还没有未完成的心愿或约定。';
- show('心愿与约定',`<div class="vowbanner"><div><span>${esc(trim(r.name,16))}</span><h3>${arcs.length} 件牵挂</h3><p>${rumors.length} 件误会待澄清</p></div></div>
- <div class="plantabs">${toggles(['进行中','待澄清','已完成'],planFilter,'planFilter')}</div>
- ${all.length?all.slice(0,planLimit).map(l=>planCard(r,l)).join(''):'<p class="sub">'+message+'</p>'}
- ${all.length>planLimit?btn('显示更多','planMore','down','btn widebtn'):''}
- ${idea}
- <label class="checkline planCheck"><input type="checkbox" data-change="autoWishes" ${r.autoWishes!==false?'checked':''}>角色可主动追寻档案中的心愿</label>
- <label class="checkline planCheck"><input type="checkbox" data-change="autoPledges" ${r.autoPledges!==false?'checked':''}>重逢或澄清传言后，角色可以主动立约</label>
- <p class="sub planhint">每天中午和午夜，角色有机会开始新心愿，并可能向信任的人求助。关闭后，已有的心愿和约定仍会继续。</p>`,
- btn('返回','weaveHub','back')+btn('写下心愿','newPlan','star','btn','wish',disabled)+btn('许下约定','newPlan','knot','btn primary','pledge',disabled),'medium planbox')
-}
-actions.promiseBoard=()=>{planFilter='进行中';planLimit=14;board()};
-actions.planFilter=key=>{planFilter=key;planLimit=14;board()};
-actions.planMore=()=>{const y=$('.mbody',modal).scrollTop;planLimit+=14;board();$('.mbody',modal).scrollTop=y};
 changes.autoPledges=e=>{activeRoom().autoPledges=e.checked;save();toast(e.checked?'角色可以主动立约':'已关闭主动立约')};
 changes.autoWishes=e=>{activeRoom().autoWishes=e.checked;save();toast(e.checked?'角色将主动追寻心愿':'已关闭自动开启新心愿')};
 let planEditor;
@@ -164,12 +144,11 @@ let currentArc;
 actions.planInfo=id=>{
  const r=activeRoom(),line=incident(r,id);if(!line?.origin.arc)return;
  currentArc={r,line};
- const o=line.origin,last=lastBeat(line),[hint,action]=planControls(r,line);
+ const o=line.origin,[hint,action]=planControls(r,line);
  const people=[...line.holders.keys()].filter(who);
  const prev=o.related&&incident(r,o.related);
  const chain=`<div class="planhistory">${line.events.slice().reverse().map(e=>`<article class="entry"><div class="logmeta"><time>${atMinute(worldMinutes(e))}</time><span class="tag">${stageNames[e.stage]}</span></div><p>${esc(e.body)}</p>${e.delta?impactRow(e):''}</article>`).join('')}</div>`;
- const archiveId=w.stories.find(s=>s.arcEnd===last.id)?.id;
- const collection=archiveId?btn('已存入故事集','read','book','link',archiveId):btn('整段存为番外','arcSave','bookmark','link');
+ const collection=collect41(r,'arc',o.id);
  const title=o.arc==='wish'?'心愿进度':'约定进度';
  const related=prev?btn('缘起 · '+trim(prev.origin.title,18),'trace','flow','link',o.related):'';
  const known=people.map(cid=>{
@@ -177,9 +156,10 @@ actions.planInfo=id=>{
   return `<div class="miniKnown">${ava(who(cid))}<span>${esc(getLabel(cid))}</span><small>${participantStage(beat,cid)}</small></div>`
  }).join('');
  show(title,`<div class="vowbanner"><div><span>${esc(planState(r,line))}</span><h3>${esc(o.subject)}</h3>${o.deadline?'<p>'+atMinute(whenDue(o))+'</p>':''}</div></div>
- <div class="planKnows">${known}</div><div class="arcnext">${hint}</div>
+ <div class="arcnext">${hint}</div>
+ <details class="fold41"><summary>知情进度 · ${people.length} 人</summary><div class="planKnows">${known}</div></details>
  <div class="formbar arcform"><b>事情的经过</b>${collection}</div>${related}${chain}`,
- btn('全部','plans','','btn')+action,'medium planbox arcbox')
+ btn(atDesk41()?'返回列表':'关闭','close',atDesk41()?'back':'','btn')+action,'medium planbox arcbox')
 };
 actions.arcMove=stage=>{
  const {r,line}=currentArc;if(r!==activeRoom())return;
@@ -196,13 +176,4 @@ actions.untilDue=id=>{
  if(shouldDecide(r))return;
  const active=incident(r,id);
  actions.planInfo(id);toast('已推进 '+spanMinutes(n)+' · '+planState(r,active))
-};
-actions.arcSave=()=>{
- const {r,line}=currentArc,last=lastBeat(line);
- if(r!==activeRoom()||w.stories.some(s=>s.arcEnd===last.id))return;
- const o=line.origin,cast=[...line.holders.keys()].filter(who);
- const title=trim(o.subject,45)+' · '+planType(o);
- const body=line.events.map(e=>atMinute(worldMinutes(e))+'　'+e.title+'\n\n'+e.body).join('\n\n');
- const s={id:uid(),storyDay:roomDay(last),title,cast,names:cast.map(id=>getLabel(id)),body,spaceId:r.id,originId:o.id,arcEnd:last.id,event:o.subject,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
- w.stories.unshift(s);save();render();actions.planInfo(o.id);toast('已把截至此刻的经过存进故事集')
 };

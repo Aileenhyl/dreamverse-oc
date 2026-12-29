@@ -115,10 +115,11 @@ actions.trace=id=>{
  show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${root.mayLeak?'<small>本次允许受托人单独向一人透露。</small>':line.secret&&(root.yearKind||root.weave||root.ensemble||root.tieVerdict||root.pairStep||root.impulse)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
- ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}
+ ${wrong.map(cid=>personKnowledge(line,cid)).join('')}
+ ${wrong.length&&wrong.length<r.cast.length?`<details class="fold41"><summary>其他在场角色 · ${r.cast.length-wrong.length} 人</summary>${r.cast.filter(cid=>!wrong.includes(cid)).map(cid=>personKnowledge(line,cid)).join('')}</details>`:wrong.length?'':r.cast.map(cid=>personKnowledge(line,cid)).join('')}
  ${out.length?'<details><summary>已离场的知情人 · '+out.length+'</summary>'+out.map(cid=>personKnowledge(line,cid)).join('')+'</details>':''}
  ${!line.secret&&listeners.length>=2?btn('因这件事许下约定','linkPledge','clock','link linkPledge',root.id):''}
- ${trail}`,next,'medium tracebox')
+ ${trail}`,(atDesk41()?btn('返回列表','close','back'):'')+next,'medium tracebox')
 };
 function completedMemory(l){
  if(!l)return toast(activeRoom()?.map?'请让相关角色先在同一地点碰面，确认他们都醒着。':'这条后续已无法触发');
