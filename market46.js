@@ -172,7 +172,7 @@ const {market46,trade46}=(()=>{
   const why=shouldDecide(r)?'请先处理等待中的剧情抉择，再安排交易。':!from||!to?'至少需要两位角色才能交易。':
    !available46(r,from)||!available46(r,to)?'双方都需要清醒，并已抵达可活动的地点。':
    !tradePair46(r,from,to)?'双方需要在同一地点见面，才能完成交易。':
-   sale&&!x?'卖家没有可以出售的物品。借来的、损坏的或需要归还的物品不能出售。':
+   sale&&!x?'卖家没有可以出售的物品。已摆放、损坏或需要归还的物品不能出售。':
    raw===''?'请填写'+(sale?'售价。':'赠送金额。'):
    !Number.isInteger(amount)||amount<1||amount>9999999?'请填写 1 至 9,999,999 的整数。':
    amount>balance(r,payer)?getLabel(payer)+'的余额不足，还差 '+money46(r,amount-balance(r,payer))+'。':'';

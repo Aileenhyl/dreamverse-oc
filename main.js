@@ -142,8 +142,9 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.6 · 烟火</h3>
- <p class="sub">以上帝视角进入「自由空间 → 生活」，为当前空间开启生活。设置职业、收入和储蓄目标，逛商店或让相遇的角色做交易。每天零点结算在场角色的收入与生活费。商店里的实物会进入「物品与信物」。</p>
+ <h3 class="labelhead">造梦纪 V4.7 · 归处</h3>
+ <p class="sub">开始模拟后，以上帝视角打开「自由空间 → 物品」，可新建、筛选或收回物品，查看信物的流转记录。在「生活 → 住宅」安排同住、布置房间、接待来客。零花费自建无需开启收支。</p>
+ <p class="sub">以上帝视角进入「自由空间 → 生活」，为当前空间开启收支。设置职业、收入和储蓄目标，逛商店或让相遇的角色做交易。每天零点结算在场角色的收入与生活费。商店里的实物会进入「物品」。</p>
  <h3 class="labelhead">众生</h3>
  <p class="sub">在「关系图谱 → 势力关系」创建国家、家族、学院或自定义组织，安排成员和对外关系。也可以先载入示例势力。进入「自由空间 → 投放事件 → 势力事件」安排一场会面，或让角色自己行动。回到图谱选择对应的空间，查看立场和忠诚度的变化。</p>
  <h3 class="labelhead">镜像</h3>
@@ -159,7 +160,7 @@ actions.prefs=()=>show('偏好设置',`
  <h3 class="labelhead">心潮</h3>
  <p class="sub">在「自由空间」用作者视角点角色，查看心境、心结与情绪回顾。读取旧档时，会根据留存的经历推算新增心境与心结。在「调整空间」中设置心理模拟强度。角色档案可以调整心理特征与锁定项。</p>
  ${btn('试演一场失约','moodDemo','thought','link')}
- <p class="sub">在「自由空间 → 未完的事」里埋下伏笔、管理物品和选择剧情模式。选「关键抉择」时，时间跳跃也会停在需要做决定的时刻。</p>
+ <p class="sub">在「自由空间 → 未完的事」里埋下伏笔、安排角色计划和选择剧情模式。选「关键抉择」时，时间跳跃也会停在需要做决定的时刻。</p>
  <p class="sub">在「角色档案」填写目标、说话习惯和生日。「自由空间」里点日期打开日历，也可以跳到下一个节日、保存时间节点、回顾这一年。每个空间的时间独立流逝。</p>
  <p class="sub">快速演绎使用内置情节，本机 AI 需要支持 WebGPU 的设备。你可以在故事集中编辑正史与番外的归属。</p>`,btn('完成','close','check','btn primary'));
 actions.font=k=>{state.font=({'标准':18,'大字':20,'特大':22})[k];applyPrefs();savePrefs();actions.prefs()};

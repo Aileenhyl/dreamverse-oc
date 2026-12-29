@@ -107,7 +107,7 @@ actions.recall39=(n='')=>{
 };
 actions.bag39=()=>{
  const r=activeRoom(),a=player39(r),b=session39.to;
- const mine=itemList(r).filter(x=>x.owner===a),near=itemList(r).filter(x=>!x.owner&&itemReady(r,x,a));
+ const mine=itemList(r).filter(x=>x.owner===a&&!x.room47),near=itemList(r).filter(x=>!x.owner&&itemReady(r,x,a));
  const row=(x,own)=>`<article class="entry"><h4>${I('keepsake',16)} ${esc(x.name)}</h4><p>${esc(x.description||x.type)}${x.broken?' · 已损坏':''}</p>${own?(keepsakeDue(x)?'<small>这件物品需要归还，暂时无法赠送。</small>':b?btn('递给'+getLabel(b),'pass39','letter36','link',x.id):''):btn('拾取','pickItem39','plus','link',x.id)}</article>`;
  show('我的背包',`<div class="thread">${mine.map(x=>row(x,true)).join('')||'<p class="sub">你身上暂时没有物品。</p>'}${near.length?'<h3>身边的物品</h3>'+near.map(x=>row(x,false)).join(''):''}</div><p class="sub">递出时可以附一句话，只有对方收下才会改变持有人。</p>`,btn('完成','close','check','btn primary'),'medium')
 };

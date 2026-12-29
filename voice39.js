@@ -108,6 +108,7 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
   if(/危险|快躲|快跑|^小心[！!。]*$/.test(x))return '警告';
   if(/闭嘴|滚开|住口|给我滚|不准|威胁|警告|离我远点|讨厌你|别跟着我/.test(x))return '警告';
   if(!/不喜欢|不爱|才怪|开玩笑/.test(x)&&/我(?:一直|真的|好|很|也|特别|挺|有点)?(?:喜欢你|爱你)|做我(?:的)?(?:女朋友|男朋友|恋人)|和我交往|我想和你在一起|向你表白/.test(x))return '表白';
+  if(/一起|陪我/.test(x)&&homeVoice47.recalling(x))return '询问';
   if(/一起(?:走|去|出发|吃|看|回|逛|玩)|同我(?:去|走)|陪我(?:一起|去|走|回|吃)|要不要同行|跟我来|和我一起/.test(x))return '同行';
   if(/帮帮我|帮我|帮个忙|求你|陪陪我|陪我一会|救我|需要你/.test(x))return '求助';
   if(/送给你|送你(?:一|个|件|点)|收下这/.test(x))return '赠礼';
@@ -150,7 +151,7 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
  }
  function clockScene(r,a,b,history){
   if(history.letter!=='tomorrow'||!history.kept||history.ending||worldMinutes(r)-worldMinutes(history.kept)>60)return;
-  const watch=itemList(r).find(x=>x.name==='走慢一刻的怀表'&&!x.broken);
+  const watch=itemList(r).find(x=>x.name==='走慢一刻的怀表'&&!x.broken&&!x.room47);
   return watch?.owner===a?'self':watch?.owner===b&&r.log.some(l=>l.item39===watch.id&&pair(l,a,b))?'other':'missing'
  }
  // The letter belongs to this pair on this branch. Private reading does
@@ -292,8 +293,8 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
    const answer=close?'我有些事情还没想好怎么说。等我准备好了，能先找你吗？':wary?'这事到此为止。':'我不想在这里说。你为什么想知道？';
    return result('没有说出口的事',same?'我已经说过了，请别再问。':answer,'移开视线，轻轻摇了摇头。',same?'conflict':'calm',same?-2:0,false)
   }
-  const commerce=commerceVoice46.ask(c,v);
-  if(commerce)return normal(commerce.reply,'略一思索，放轻了声音。',commerce.title);
+  const privateRecall=homeVoice47.ask(c,v)||commerceVoice46.ask(c,v);
+  if(privateRecall)return normal(privateRecall.reply,'略一思索，放轻了声音。',privateRecall.title);
   // Private recalls do not become public stage directions, loud dialogue
   // or a proposed reply for a remote provider.
   if(!session39?.remote&&!['大声','喊叫'].includes(v.volume)&&factRecallQuery43(x)&&!/刚才|我说过|我刚说|我说了/.test(x)){

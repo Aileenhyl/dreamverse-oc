@@ -1,16 +1,16 @@
 'use strict';
 // The section, filters and list limits belong to this room's view only.
-const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有计划'],missions:['秘密任务','mission43','组进行中'],items:['物品与信物','keepsake','件物品'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
+const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有计划'],missions:['秘密任务','mission43','组进行中'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
 const atDesk41=()=>page==='space'&&footView==='plans'&&!!lineHost();
 function deskView41(r){
  const view=roomState40(r);
  return view.desk||(view.desk={key:'lines',owner:'*',itemStatus:'*',limit:{},finished:false})
 }
 function deskBody41(r){
- const v=deskView41(r),key=v.key,lines=openLines(r),arcs=activeThreads(r),items=itemList(r);
+ const v=deskView41(r),key=v.key,lines=openLines(r),arcs=activeThreads(r);
  const actors=r.cast.map(who).filter(Boolean).map(c=>planOverview42(r,c));
  const rumors=pendingRepairs(r).sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
- const count={lines:lines.length,actors:actors.filter(a=>a.plans.length).length,missions:missionCount43(r),items:items.length,promises:arcs.length,rumors:rumors.length};
+ const count={lines:lines.length,actors:actors.filter(a=>a.plans.length).length,missions:missionCount43(r),promises:arcs.length,rumors:rumors.length};
  const nav=Object.entries(deskNames41).map(([k,[label,icon,unit]])=>{
   const mark=(k==='lines'&&waitingLine(r))||(k==='rumors'&&rumors.length);
   return `<button type="button" data-act="desk41" data-id="${k}" aria-pressed="${k===key}" aria-label="${label}，${count[k]} ${unit}">${I(icon,18)}<span>${label}</span><small class="${mark?'alert41':''}">${count[k]}</small></button>`
@@ -26,10 +26,6 @@ function deskBody41(r){
  }else if(key==='actors'){
   hint=actors.length?'共 '+actors.length+' 位角色，'+count.actors+' 人有计划。点名字查看或添加目标和心愿。':'角色进入空间后，可在这里安排目标。';
   body=deskRows41(v,key,actors,actorRow41)||deskEmpty41('trail','暂无在场角色')
- }else if(key==='items'){
-  action=btn('新建物品','keepsakeEdit','plus','btn soft');
-  hint=items.length?'查看物品归属、使用方式和流转记录。':'可以交给一位角色，也可以藏在某个地点。';
-  body=itemList41(r,v,items)
  }else if(key==='promises'){
   action=add('写下心愿','newPlan','wish','btn','star')+add('许下约定','newPlan','pledge','btn soft','knot');
   hint=disabled?'请先让至少两位角色进入空间。':'心愿从一个人开始，约定需要两个人一起许下。';
@@ -48,13 +44,14 @@ function itemList41(r,v,items,all=false){
  const owners=[...new Set(items.map(x=>x.owner).filter(Boolean))];
  if(v.owner&&v.owner!=='*'&&!owners.includes(v.owner))v.owner='*';
  const holder=[['*','不限'],['','无人持有'],...owners.map(id=>[id,getLabel(id)])];
- const states=[['*','不限'],['borrow','已借出'],['broken','已损坏'],['hidden','已藏匿']];
- const list=items.filter(x=>(v.owner==='*'||v.owner===x.owner)&&
-  (v.itemStatus==='*'||(v.itemStatus==='borrow'?x.lender:v.itemStatus==='broken'?x.broken:x.hidden)))
+ const states=[['*','不限'],['borrow','已借出'],['broken','已损坏'],['hidden','已藏匿'],['placed','已摆放'],['carried','随身携带']];
+ const query=(v.find47||'').trim().toLowerCase();
+ const list=items.filter(x=>(!query||[x.name,x.type,x.description,keepsakePlace(r,x)].some(s=>String(s||'').toLowerCase().includes(query)))&&(v.owner==='*'||v.owner===x.owner)&&
+  (v.itemStatus==='*'||(v.itemStatus==='borrow'?x.lender:v.itemStatus==='broken'?x.broken:v.itemStatus==='placed'?x.room47:v.itemStatus==='carried'?x.owner&&!x.room47:x.hidden)))
   .reverse().sort((a,b)=>b.history.at(-1).at-a.history.at(-1).at);
  const select=(label,change,options,value)=>`<label>${label}<select data-change="${change}">${options.map(([k,n])=>opt(k,n,value)).join('')}</select></label>`;
- const filtered=v.owner!=='*'||v.itemStatus!=='*';
- const bar=`<div class="filter41">${select('当前持有人','deskOwner41',holder,v.owner)}${select('物品状态','deskStatus41',states,v.itemStatus)}
+ const filtered=!!query||v.owner!=='*'||v.itemStatus!=='*';
+ const bar=`<div class="filter41"><label class="find47">搜索物品<input type="search" class="textin" data-input="itemFind47" placeholder="名称、类型、位置" value="${esc(v.find47||'')}"></label>${select('当前持有人','deskOwner41',holder,v.owner)}${select('物品状态','deskStatus41',states,v.itemStatus)}
  <div><small role="status">${filtered?list.length+' / ':'共 '}${items.length} 件</small>${filtered?btn('清空筛选','clearItems41','','link'):''}</div></div>`;
  const row=x=>keepsakeRow(r,x);
  return bar+(!list.length?deskEmpty41('keepsake','没有符合条件的物品'):all?list.map(row).join(''):deskRows41(v,'items',list,row))
@@ -80,7 +77,9 @@ actions.desk41=k=>{
  refreshDesk41(r,'.rail41 [aria-pressed="true"]')
 };
 actions.deskMore41=k=>{
- const r=lineHost();if(!r||(!Object.hasOwn(deskNames41,k)&&!['done','archive','stored'].includes(k)))return;
+ const r=lineHost();if(!r)return;
+ if(k==='items'){const v=deskView41(r);v.limit.items=(v.limit.items||12)+12;if(atItems47(r))repaintItems47(r);return}
+ if(!Object.hasOwn(deskNames41,k)&&!['done','archive','stored'].includes(k))return;
  const v=deskView41(r);v.limit[k]=(v.limit[k]||12)+12;
  refreshDesk41(r)
 };
@@ -90,13 +89,42 @@ function filterItems41(owner,itemStatus){
  v.owner=owner??v.owner;v.itemStatus=itemStatus??v.itemStatus;v.limit.items=12;
  const focus=itemStatus!=null&&owner==null?'[data-change="deskStatus41"]':'[data-change="deskOwner41"]';
  const popup=modal.open&&$('#ksItems',modal);
+ if(!popup&&atItems47(r))return repaintItems47(r,focus);
  if(!popup)return refreshDesk41(r,focus);
  popup.innerHTML=itemList41(r,v,itemList(r),true);
  popup.querySelector(focus)?.focus?.({preventScroll:true})
 }
 changes.deskOwner41=el=>filterItems41(el.value);
 changes.deskStatus41=el=>filterItems41(null,el.value);
-actions.clearItems41=()=>filterItems41('*','*');
+actions.clearItems41=()=>{const r=lineHost();if(r){deskView41(r).find47='';filterItems41('*','*')}};
+const atItems47=r=>!!r&&page==='space'&&!spaceSetup&&footView==='items'&&r===activeRoom()&&fullChronicle()&&!player39(r);
+function itemsPage47(r){
+ const list=itemList(r);
+ const hint=list.length?'查看归属、状态和每次转手的记录。':'可以交给角色随身携带，也可以藏起来等待发现。';
+ return `<section class="panel section41 itemsPage47"><header><div><h3>物品与信物</h3><p>${hint}</p></div>
+ ${btn('新建物品','keepsakeEdit','plus','btn primary')}</header>
+ <div id="inventory47">${itemList41(r,deskView41(r),list)}</div></section>`
+}
+function repaintItems47(r,focus){
+ const popup=modal.open&&$('#ksItems',modal),root=popup||$('#inventory47');
+ if(!root)return;
+ root.innerHTML=itemList41(r,deskView41(r),itemList(r),!!popup);
+ if(focus)root.querySelector(focus)?.focus?.({preventScroll:true})
+}
+inputs.itemFind47=el=>{
+ const r=lineHost();if(!r)return;
+ pauseClock();
+ const v=deskView41(r);
+ v.find47=el.value;v.limit.items=12;
+ const list=el.closest('#ksItems, #inventory47');if(!list)return;
+ // Preserve the input node, focus and Chinese IME composition.
+ const wrap=document.createElement('div');
+ wrap.innerHTML=itemList41(r,v,itemList(r),list.id==='ksItems');
+ const old=list.querySelector('.filter41'),fresh=wrap.querySelector('.filter41');
+ old.lastElementChild.replaceWith(fresh.lastElementChild);
+ while(old.nextElementSibling)old.nextElementSibling.remove();
+ while(fresh.nextElementSibling)list.append(fresh.nextElementSibling)
+};
 const modeHints411={
  auto:'角色自行调查和选择。关键抉择前会留下时间节点，可以回头另开分支。',
  key:'平时自动推进，遇到关键选择时暂停。你可以指定回应，也能交给角色。',

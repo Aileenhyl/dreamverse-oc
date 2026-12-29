@@ -111,7 +111,7 @@ function invite39(r,a,b,type=''){
  return record39(r,{a,b,rp39:'invite',reply39:v.text,offer39:v.type,narrate39:v.narration||'',circle39:v.circle||0,title:v.title||'有人找你',body,delta:0})
 }
 function give39(r,x,receiver,event){
- if(!x||keepsakeDue(x)||!partners39(r,x.owner,receiver))return;
+ if(!x||x.room47||keepsakeDue(x)||!partners39(r,x.owner,receiver))return;
  const previous=x.owner;
  x.owner=receiver;x.site='';x.hidden=false;
  noteKeepsake(r,x,'赠送 · '+getLabel(previous)+' → '+getLabel(receiver),event);
@@ -135,7 +135,7 @@ function myLine39(a,t){
 function commitTurn39(r,a,b,t,v,engine='基础模拟'){
  if(!partners39(r,a,b)||a!==player39(r))return;
  const s=session39,op=pending39(r,a,b),item=t.item&&keepsakeById(r,t.item);
- if(t.item&&(!item||item.owner!==a||keepsakeDue(item)))return;
+ if(t.item&&(!item||item.room47||item.owner!==a||keepsakeDue(item)))return;
  const text=myLine39(a,t),ending=otherLine39(b,v);
  const body=[text,ending].filter(Boolean).join('\n\n');
  const l=record39(r,{a,b,rp39:'talk',say39:t.text||'',reply39:v.reply||'',intent39:v.intent||'',action39:t.action||'',volume39:t.volume||'',face39:t.face||'',tone39:t.tone||'',

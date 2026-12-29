@@ -102,7 +102,7 @@
    const a=account46(r,c.id);
    return a?note(a.job||'未设置职业','余额 '+money46(r,a.balance)+' · 总资产 '+money46(r,a.assets)):''
   });
-  if(accounts.some(Boolean))html+=group('life46','职业与资产',pair(accounts,s=>s||muted('未开启生活')));
+  if(accounts.some(Boolean))html+=group('life46','职业与资产',pair(accounts,s=>s||muted('未开启收支')));
   const plans=data.map(({o,c,r})=>inWorld44(o,()=>{
    const list=r?planOverview42(r,c).plans:intentSet(null,c);
    return list.map(p=>{

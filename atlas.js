@@ -381,6 +381,7 @@ actions.atlasSave=id=>{
 actions.atlasRemove=id=>{
  const r=activeRoom(),p=atlasSite(r,id);
  if(!isAuthor()||!p||r.map.places[0]===p)return;
+ if(homes47(r).some(h=>h.site===id))return toast('有住宅设在这里，请先调整住宅的地点');
  if(atlasInUse(r,id))return toast('还有角色在这里或正在经过，请等他们离开后再删除');
  const map=structuredClone(r.map);
  map.places=map.places.filter(q=>q.id!==id);

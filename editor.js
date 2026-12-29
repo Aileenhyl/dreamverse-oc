@@ -112,6 +112,7 @@ actions.char=id=>{
  <div class="details"><h2>${esc(c.name)}</h2><div class="occupation">${esc(c.role||(author&&c.alias)||'原创角色')}</div>
  ${affiliationCard45(c,author,activeRoom())}
  ${walletNote46(c,activeRoom())}
+ ${author&&activeRoom()&&fullChronicle()&&!player39(activeRoom())?infoPair('当前住所',dwelling47(activeRoom(),id)?.name):''}
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
  ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
  ${personaSummary(c)}

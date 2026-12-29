@@ -14,11 +14,14 @@ const keepsakeById=(r,id)=>itemList(r).find(x=>x.id===id);
 const keepsakeLinks=(r,x)=>(r.lines||[]).filter(t=>t.itemId===x.id);
 function itemSite(r,x){
  if(!r?.map||!x)return '';
+ if(x.room47)return placement47(r,x)?.h.site||'';
  if(x.owner)return siteFor(r,x.owner)?.id||'';
  // A room can be upgraded from a single scene, or a place can be deleted.
  return r.map.places.find(p=>p.id===x.site)?.id||r.map.places[0].id
 }
 function keepsakePlace(r,x){
+ const display=x.room47&&placement47(r,x);
+ if(display)return [display.h.name,display.room.name,x.spot47].filter(Boolean).join(' · ');
  if(x.owner&&!r.cast.includes(x.owner))return '随持有人离场';
  if(!r.map)return r.name;
  return r.map.places.find(p=>p.id===itemSite(r,x))?.name||'途中'
@@ -32,7 +35,7 @@ function keepsakePresent(r,cid){
  return !!(site&&lifeOpen(site,worldMinutes(r),r)&&lifePermitted(site,cid))
 }
 function itemReady(r,x,cid){
- if(!x||!keepsakePresent(r,cid))return false;
+ if(!x||x.room47||!keepsakePresent(r,cid))return false;
  if(x.owner)return x.owner===cid;
  return !x.hidden&&(!r.map||siteFor(r,cid).id===itemSite(r,x))
 }
@@ -57,6 +60,7 @@ function lostItem(r,cid){
   if(x.lender===cid)x.lender='';
   if(x.claim===cid)x.claim='';
   if(x.owner!==cid)continue;
+  if(x.room47)release47(r,x);
   const at=itemSite(r,x)||r.map?.places[0]?.id||'';
   x.owner='';x.site=at;x.hidden=false;
   noteKeepsake(r,x,'持有人档案被移除，留在了'+keepsakePlace(r,x))
@@ -65,13 +69,15 @@ function lostItem(r,cid){
 function validItems(r,id){
  if(!('items' in r))return true;
  const sizes={name:42,type:28,former:80,description:480,origin:400,secret:800};
- const keys=[...Object.keys(sizes),'id','owner','site','lender','claim','worth','hidden','broken','auto','history','price46'];
+ const keys=[...Object.keys(sizes),'id','owner','site','lender','claim','worth','hidden','broken','auto','history','price46','room47','spot47'];
  const seen=new Set();
  return Array.isArray(r.items)&&r.items.every(x=>{
   if(!x||typeof x!=='object'||Array.isArray(x)||!id(x.id)||seen.has(x.id)||!Object.keys(x).every(k=>keys.includes(k)))return false;
   seen.add(x.id);
   if(!Object.entries(sizes).every(([k,n])=>typeof x[k]==='string'&&x[k].length<=n)||!x.name.trim()||!x.type.trim()||!keepsakeValues.includes(x.worth))return false;
   if(!['owner','site','lender','claim'].every(k=>x[k]===''||id(x[k]))||!['hidden','broken','auto'].every(k=>typeof x[k]==='boolean'))return false;
+  if('room47'in x&&(!id(x.room47)||!x.owner||keepsakeDue(x)||!placement47(r,x)))return false;
+  if('spot47'in x&&(!x.room47||!str46(x.spot47,16,true)))return false;
   if('price46'in x&&!int46(x.price46,1))return false;
   if(x.owner&&(x.site||x.hidden||x.owner===x.lender||x.owner===x.claim)||x.claim&&x.lender)return false;
   return Array.isArray(x.history)&&!!x.history.length&&x.history.every((row,i)=>row&&typeof row==='object'&&!Array.isArray(row)&&
@@ -81,7 +87,7 @@ function validItems(r,id){
 }
 const keepsakeDue=x=>x.lender||x.claim;
 function keepsakeOptions(r,x){
- if(!x)return {};
+ if(!x||x.room47)return {};
  const opts={},here=r.cast.filter(cid=>keepsakePresent(r,cid));
  if(!x.owner){
   const ids=here.filter(cid=>!r.map||siteFor(r,cid).id===itemSite(r,x));
@@ -95,7 +101,7 @@ function keepsakeOptions(r,x){
   if(others.includes(owed))opts.return=[owed]
  }else if(others.length){
   opts.give=others;opts.lend=others;
-  const traders=others.filter(cid=>itemList(r).some(y=>y.owner===cid&&!keepsakeDue(y)));
+  const traders=others.filter(cid=>itemList(r).some(y=>y.owner===cid&&!y.room47&&!keepsakeDue(y)));
   if(traders.length)opts.exchange=traders
  }
  opts.lose=[x.owner];opts.hide=[x.owner];opts[x.broken?'mend':'break']=[x.owner];
@@ -193,7 +199,7 @@ function itemTick(r){
  if(!r?.items?.length)return;
  for(const x of r.items){
   const last=x.history.at(-1);
-  if(!x.auto||x.hidden||worldMinutes(r)-last.at<180)continue;
+  if(!x.auto||x.room47||x.hidden||worldMinutes(r)-last.at<180)continue;
   // Don't remove a prop just before its investigator gets to see it.
   if(keepsakeLinks(r,x).some(t=>!t.closed&&!t.paused&&!t.archived42&&t.next==='seed'&&(!x.owner||t.actor===x.owner)))continue;
   if(x.owner){
@@ -220,7 +226,7 @@ function keepsakeState(r,x){
 }
 function itemSummary(c,r){
  if(!r||!c||!fullChronicle())return '';
- const mine=itemList(r).filter(x=>x.owner===c.id),owed=itemList(r).filter(x=>keepsakeDue(x)===c.id);
+ const mine=itemList(r).filter(x=>x.owner===c.id&&!x.room47),owed=itemList(r).filter(x=>keepsakeDue(x)===c.id);
  if(!mine.length&&!owed.length)return '';
  const row=x=>btn(x.name+(x.owner===c.id?x.broken?' · 已损坏':'':x.lender?' · 借出':' · 留在外面'),'keepsake',keepsakeIcon(x),'ksToken',x.id);
  return `<section class="age-card ksOwned"><div><b>随身物品 · ${mine.length} 件</b><small>${esc(r.name)}</small></div><div>${[...mine,...owed].map(row).join('')}</div></section>`
@@ -230,12 +236,12 @@ function keepsakeRow(r,x){
  return `<button type="button" class="ksRow" data-act="keepsake" data-id="${esc(x.id)}"><span class="ksBadge">${I(keepsakeIcon(x),23)}</span><span><strong>${esc(x.name)}</strong><small>${esc(keepsakeState(r,x))}</small></span><em>${esc(x.type)}</em>${I('next',15)}</button>`
 }
 actions.keepsakes=()=>{
- if(atDesk41()){modal.close();return}
+ if(atItems47(activeRoom())){modal.close();return}
  const r=keepsakeRoom();if(!r)return;
  const all=itemList(r);
  const lead=`<div class="ksLine"><small>${esc(r.name)}</small></div>`;
  const body=all.length?`<div id="ksItems">${itemList41(r,deskView41(r),all,true)}</div>`:`<div class="ksEmpty">${I('keepsake',34)}<h3>这里还没有信物</h3><p>给角色一件珍藏多年的礼物，或在某个地点藏一封信。每次转手都会留下记录。</p></div>`;
- show('物品与信物',lead+body,(page==='space'?btn('返回','weaveHub','back'):btn('关闭','close'))+'<div class="spacer"></div>'+btn('新建物品','keepsakeEdit','plus','btn primary'),'medium ksModal')
+ show('物品与信物',lead+body,btn('关闭','close')+'<div class="spacer"></div>'+btn('新建物品','keepsakeEdit','plus','btn primary'),'medium ksModal')
 };
 actions.keepsakeEdit=(id='')=>{
  const r=keepsakeRoom();if(!r)return;
@@ -275,6 +281,7 @@ actions.keepsakeSave=(id='')=>{
   Object.assign(x,changes)
  }else x=makeKeepsake(r,{...changes,owner:f.owner,site:f.site,hidden:!f.owner&&f.hidden==='yes',broken:f.broken==='yes'});
  if(!x)return toast('请检查物品名称和持有人');
+ if(!id&&atItems47(r))Object.assign(deskView41(r),{find47:'',owner:'*',itemStatus:'*'});
  save();render();actions.keepsake(x.id);toast(id?'已保存物品档案':'已创建「'+x.name+'」')
 };
 actions.keepsakeDelete=id=>{
@@ -285,7 +292,14 @@ actions.keepsakeDelete=id=>{
   r.items=itemList(r).filter(y=>y!==x);save();render();actions.keepsakes()
  })
 };
+actions.reclaim47=id=>{
+ const r=activeRoom();if(!atItems47(r))return;
+ const result=collect47(r,id);
+ if(!result.ok)return toast(result.error);
+ save();render();actions.keepsake(id);toast('已收回随身物品')
+};
 function keepsakeMenu(r,x){
+ if(x.room47)return `<section class="ksActions"><b>已摆放在住宅内</b><p class="ksHint">收回后可转赠、借出或出售。</p>${atItems47(r)?btn('收回随身','reclaim47','keepsake','btn soft',x.id):''}</section>`;
  const options=keepsakeOptions(r,x),all=Object.keys(options);
  let help='';
  if(!all.length){
@@ -314,7 +328,7 @@ actions.keepsake=id=>{
  const links=keepsakeLinks(r,x).map(t=>btn(t.title,'lineView','flow','ksToken',t.id)).join('');
  const story=`<div class="ksLinks">${links?'<b>关联剧情</b>'+links:''}${btn('以此埋下伏笔','lineItem','spark','btn soft',x.id)}</div>`;
  const history=`<details class="fold41"><summary>流转记录 · ${x.history.length} 次</summary>${keepsakeHistory(x)}</details>`;
- const foot=atDesk41()?btn('返回列表','close','back'):btn('物品清单','keepsakes','back')+'<div class="spacer"></div>'+btn('完成','close','check','btn primary');
+ const foot=atItems47(r)?btn('返回列表','close','back'):btn('物品清单','keepsakes','back')+'<div class="spacer"></div>'+btn('完成','close','check','btn primary');
  show('物品档案',anchor+meta+keepsakeMenu(r,x)+story+more+secret+history,foot,'medium ksModal')
 };
 actions.keepsakeAct=(id,el)=>{
@@ -331,7 +345,7 @@ actions.keepsakeAct=(id,el)=>{
  btn('取消','keepsake','','btn',id)+btn('确认'+verb,'keepsakeApply','check','btn primary',id,'data-op="'+key+'"'),'medium ksModal')
 };
 function keepsakeTradeOptions(r,cid){
- return itemList(r).filter(y=>y.owner===cid&&!keepsakeDue(y)).map(y=>opt(y.id,y.name+(y.broken?'（已损坏）':''))).join('')
+ return itemList(r).filter(y=>y.owner===cid&&!y.room47&&!keepsakeDue(y)).map(y=>opt(y.id,y.name+(y.broken?'（已损坏）':''))).join('')
 }
 changes.keepsakeTrade=el=>{
  const r=keepsakeRoom();if(!r)return;

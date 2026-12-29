@@ -93,7 +93,7 @@ function pickTurn39(r,s,option){
  }
  if(t.item){
   const x=keepsakeById(r,t.item);
-  if(!x||x.owner!==a||keepsakeDue(x))return;
+  if(!x||x.room47||x.owner!==a||keepsakeDue(x))return;
   t.itemName=x.name;t.action='递出物品';t.intent='赠礼'
  }
  if(t.action==='递出物品'&&!t.item){toast('请先在背包选一件要递出的物品。');return}

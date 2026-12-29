@@ -9,13 +9,16 @@ function commerceScene46(r,{kind,a,b,name,category,amount,auto}){
   return '“'+words+'”'
  };
  if(kind==='buy'){
-  const food=category==='food',rest=category==='rest';
-  const title=food?'趁着歇脚的工夫':rest?'偷得一刻清闲':category==='gift'?'好好包起来':category==='gear'?'试过才放心':'添一样小物';
+  const food=category==='food',rest=category==='rest',furniture=category==='furniture';
+  const title=furniture?'尺寸正好':food?'趁着歇脚的工夫':rest?'偷得一刻清闲':category==='gift'?'好好包起来':category==='gear'?'试过才放心':'添一样小物';
   const fact=A+'花了'+price+(rest?'享用':'买下')+item+'。';
   let summary,ending;
   if(food){
    summary=A+(auto?'走出几步，肚子却先响了。转过身，又回到了摊前。':'循着香味找过去，在摊前停下了脚步。');
    ending=fact+pick(['吃到一半才想起，一路上都没顾得上好好吃顿饭。','最后一口咽下去，紧蹙的眉头也舒展开了。','这一回，连最后一点也没剩下。'])
+  }else if(furniture){
+   summary=A+'看中了'+item+'，把记在纸上的尺寸拿出来，又请店家量了一遍。刚好放得下，还能留出一点空当。';
+   ending='付过'+price+'，'+A+'把收据夹进那张纸里。等东西送到，摆好再一看，果然和先前比画的一样。'
   }else if(rest){
    summary=A+(auto?'正想赶路，抬手揉了揉酸胀的肩膀，终于肯让自己歇一歇了。':'把手头的事情搁在一旁，给自己留出一点空闲。');
    ending=fact+pick(['再起身时，那阵挥之不去的困意终于散了些。','过了好一会儿，才慢吞吞地伸了个懒腰。','回来时，步子轻了不少。'])

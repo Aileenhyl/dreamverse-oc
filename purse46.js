@@ -8,7 +8,7 @@ const living46=(()=>{
   ledger46:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h4"/>',
   coinStack46:'<ellipse cx="9" cy="6.5" rx="6.5" ry="3"/><path d="M2.5 6.5v9c0 1.5 2 2.7 5 3m8-12v2m-13 2c0 1.5 2 2.7 5 3"/><circle cx="15.5" cy="15.5" r="6"/><path d="m15.5 13-1.6 2.5 1.6 2.5 1.6-2.5z"/>'
  });
- const tabs={wallet:['个人资产','purse46'],shop:['商店','shelf46'],trade:['交易','swap'],log:['收支记录','ledger46']};
+ const tabs={wallet:['个人资产','purse46'],homes:['住宅','roof47'],shop:['商店','shelf46'],trade:['交易','swap'],log:['收支记录','ledger46']};
  const active=()=>{
   const r=activeRoom();
   return r&&canEdit46(r)?r:null
@@ -44,17 +44,14 @@ const living46=(()=>{
  changes.purseActor46=el=>switchPerson(el.value,true);
  function view(r){
   if(!r||!canEdit46(r))return '';
-  if(!r.econ46)return `<section class="panel lifeEmpty46" id="living46">
-   <div class="lifeSeal46" aria-hidden="true">${I('coinStack46',38)}</div>
-   <h2>角色的日常开销</h2>
-   <p>给角色设定职业和生活费，让他们逛商店、做交易，或为想要的东西慢慢攒钱。</p>
-   ${btn('开启生活','purseSettings46','spark','btn primary')}
-   <small>仅在当前空间生效</small></section>`;
+  if(!r.econ46)return `<section class="panel living46" id="living46">
+   <div class="lifeNav46 navOff47"><div>${I('roof47',18)}住宅</div>${btn('开启收支','purseSettings46','purse46','btn soft','','title="开启生活收支、商店和交易"')}</div>
+   <div class="lifeBody46">${residence47(r)}</div></section>`;
   const v=ui46(r);
   if(!Object.hasOwn(tabs,v.tab))v.tab='wallet';
   if(!r.cast.includes(v.actor))v.actor=r.cast[0]||'';
   const nav=Object.entries(tabs).map(([key,[label,icon]])=>btn(label,'lifeTab46',icon,'',key,'aria-pressed="'+(key===v.tab)+'"')).join('');
-  const content=v.tab==='log'?ledger(r,v):
+  const content=v.tab==='homes'?residence47(r):v.tab==='log'?ledger(r,v):
    !v.actor?'<p class="purseMuted46">暂时没有角色在场。</p>':
    v.tab==='wallet'?wallet(r,v):v.tab==='shop'?market46(r):trade46(r);
   return `<section class="panel living46" id="living46">
@@ -71,14 +68,14 @@ const living46=(()=>{
  actions.purseSettings46=()=>{
   const r=active();if(!r)return;
   const first=!r.econ46,eco=r.econ46||defaults46(r);
-  show(first?'开启生活':'生活设置',`<form id="editor">
+  show(first?'开启收支':'生活设置',`<form id="editor">
    ${first?`<p class="purseHint46">为本空间的 ${eco.accounts.length} 位角色建立独立账户，商店将上架 ${eco.goods.length} 种商品。职业、余额和每日收支都可以单独调整。</p>${preview(r,eco)}`:''}
    ${field('货币单位','unit',eco,'如 银币、元、灵石',0,8,'required data-input="purseUnit46"')}
    ${first?'':'<p class="purseHint46">仅更换单位名称，账面数字不变。已经写下的纪事保留原文。</p>'}
    <label class="checkline"><input type="checkbox" name="auto" ${eco.auto?'checked':''}>允许角色自主消费</label>
-   <p class="purseHint46">角色会先留出生活费和储蓄目标的金额，再按需购买餐食或休闲服务。每个空间每天最多自动购买一次。关闭后仍可手动购物和交易。</p>
-   ${first?'':`<label class="checkline"><input type="checkbox" name="freeze" ${eco.freeze?'checked':''}>暂停每日收入和生活费</label>`}
-   <p class="purseNote46">每天零点先发放收入，再扣生活费。余额不足时只扣到零。${first?'各空间独立记账。':'暂停期间的收支不会补算，自主消费由上方开关控制。'}</p>
+   <p class="purseHint46">角色会先留出生活费、房租和储蓄目标的金额，再按需购买餐食或休闲服务。每个空间每天最多自动购买一次。关闭后仍可手动购物和交易。</p>
+   ${first?'':`<label class="checkline"><input type="checkbox" name="freeze" ${eco.freeze?'checked':''}>暂停每日收入、生活费和房租</label>`}
+   <p class="purseNote46">每天零点先发放收入，再扣生活费和日租。余额不足时只扣到零，欠租可在住宅中补交。${first?'各空间独立记账。':'暂停期间的收支不会补算，自主消费由上方开关控制。'}</p>
   </form>`,btn('取消','close')+btn(first?'确认开启':'保存设置','applySettings46','check','btn primary'),'purseDialog46')
  };
  inputs.purseUnit46=el=>{
@@ -88,7 +85,7 @@ const living46=(()=>{
   const r=active();if(!r)return;
   const f=formVals();if(!f)return;
   if(!f.unit)return toast('请填写货币单位');
-  const msg=r.econ46?'生活设置已更新':'已为当前空间开启生活';
+  const msg=r.econ46?'生活设置已更新':'已为当前空间开启收支';
   finish(r,setup46(r,{unit:f.unit,auto:!!f.auto,freeze:!!f.freeze}),msg)
  };
  function wallet(r,v){
@@ -126,7 +123,7 @@ const living46=(()=>{
     <div class="purseThings46">
      <div><h3>持有物品 <span class="count">${a.things.length}</span></h3><span>总资产约 <b>${cash(r,a.assets)}</b></span></div>
      ${belongings?'<ul>'+belongings+'</ul>':'<p class="purseMuted46">暂无可计入个人资产的物品。</p>'}
-     <small>总资产为余额加上物品的最近成交价。未估价、损坏、借用或待归还的物品不计入。${ready}。</small>
+     <small>${property46(r,a.id)?'房产 '+cash(r,property46(r,a.id))+'。':''}${homeExpense47(r,a.id)?'本日预留房租（含欠租）'+cash(r,homeExpense47(r,a.id))+'。':''}总资产包含余额、房产原价和物品的最近成交价。未估价、损坏、借用或待归还的物品不计入。${ready}。</small>
     </div>
    </div>
   </div>`

@@ -63,7 +63,7 @@ function nearbyListeners(r,site){
 }
 function interruptKind(l){
  if(l.tide||l.mail39||l.rp39)return '';
- if(l.commerce46)return '';
+ if(l.commerce46||l.home47)return '';
  if(l.house45)return '势力事件';
  if(l.ensemble||l.tieVerdict)return l.tag==='conflict'?'争执与险情':'感情转折';
  if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';
@@ -139,6 +139,7 @@ function runMinutes(r,n,{manual=null,jump=false,auto=false,exact=false}={}){
   }
   mail39Tick(r);
   if(!r.minute)shopTick46(r);
+  if(!r.minute&&homes47(r).length)homeTick47(r);
   if(shouldDecide(r))break;
   if(r.log.length===before||exact)continue;
   if(jump||(stops.length&&(auto||n>60))){

@@ -281,12 +281,13 @@ const {line40,stageContext40}=(()=>{
   let words='',move='',special='',plain=false;
   function replies(...choices){words=choices.filter(Boolean).join('|')}
   const recalled=c.room&&!manual&&!n&&factRecallQuery43(setting)&&commonFact43(c.room,c.cast.map(p=>p.id),setting,safe);
-  const commerce=commerceVoice46.line(c,turnOnly||!source?d.scene:msg,beatNo,manual);
+  const prompt=turnOnly||!source?d.scene:msg;
+  const recalledLine=homeVoice47.line(c,prompt,beatNo,manual)||commerceVoice46.line(c,prompt,beatNo,manual);
   const publicLine=factionVoice45.line(c,turnOnly?d.scene:setting,beatNo,manual);
   if(silentRole(a)){
    words='……';move=pick(['用手比了个稍等的动作。','抬眼看了看，微微摇头。','指尖悬在半空，过了一会儿才收了回去。'],mine.length+v)
-  }else if(commerce){
-   words=commerce
+  }else if(recalledLine){
+   words=recalledLine
   }else if(recalled&&!/沉默|不说话|一言不发|闭口/.test(setting)){
    words=factDialogue43(c.room,recalled,id)
   }else if(publicLine&&!(manual&&factRecallQuery43(msg))){

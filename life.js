@@ -271,6 +271,11 @@ function lifeFree(r,p,c,options){
  return {place:dest,activity,why,stay:pick([40,60,80])}
 }
 function lifeRoutine(r,p,c,phase,options){
+ const base=dwelling47(r,p.id),res=base?.site&&options.find(x=>x.id===base.site&&!lifeMatch(x,c.lifeShun));
+ if(res&&(phase==='sleep'||phase==='meal'&&worldMinutes(r)%1440>=1020)){
+  const sleep=phase==='sleep';
+  return {place:res,activity:sleep?'睡觉':'用餐',why:sleep?'回住处休息。':'赶回住处吃晚饭。',stay:sleep?60:40}
+ }
  const byType=(type)=>options.find(x=>x.type===type&&!lifeMatch(x,c.lifeShun));
  const current=lifePosition(r,p.at),home=r.map.places[0];
  const near=options.find(x=>x.id===current.id&&!lifeMatch(x,c.lifeShun))||options.find(x=>x.id===home.id)||options[0];

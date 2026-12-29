@@ -2,7 +2,7 @@
 // One opt-in economy per space. The only source of cash is opening funds
 // plus the journal. A transfer has ONE row, posted to both parties.
 paths.life46='<path d="M19 9V6c0-1-.7-2-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6m18 6h-5a2.5 2.5 0 1 0 0 5h5M16 14.5h.3"/>';
-const entryNames46={salary:'职业收入',cost:'生活开支',in:'额外收入',out:'额外支出',buy:'购物',sale:'买卖',gift:'赠款'};
+const entryNames46={salary:'职业收入',cost:'生活开支',in:'额外收入',out:'额外支出',buy:'购物',sale:'买卖',gift:'赠款',home:'购房与自建',rent:'房租'};
 const goodNames46={food:'餐食',rest:'休闲',daily:'日用品',gift:'礼物',gear:'装备'};
 const themes46={
  sky:{
@@ -108,7 +108,7 @@ function account46(r,id){
  const e=r?.econ46,a=e?.accounts.find(v=>v.id===id);if(!a)return;
  const {earned=0,spent=0}=tally46(e).get(id)||{},balance=a.opening+earned-spent;
  const things=itemList(r).filter(x=>x.owner===id&&!keepsakeDue(x)&&!x.hidden);
- const assets=things.reduce((s,x)=>s+(!x.broken&&x.price46||0),balance);
+ const assets=things.reduce((s,x)=>s+(!x.broken&&x.price46||0),balance+property46(r,id));
  return {...a,balance,earned,spent,assets,things}
 }
 function post46(r,kind,amount,label,{from='',to='',item='',event='',auto=false}={}){
@@ -125,7 +125,7 @@ function setup46(r,{unit,auto,freeze=r.econ46?.freeze||false}){
 }
 function profession46(r,id,input){
  if(!canEdit46(r)||!here(r,id))return bad46('请选择当前空间的角色');
- const cur=account46(r,id);if(!cur)return bad46('请先开启生活');
+ const cur=account46(r,id);if(!cur)return bad46('请先开启收支');
  const {job='',goal=''}=input,daily=num46(input.daily),cost=num46(input.cost),target=num46(input.target??0),opening=num46(input.opening??cur.opening);
  if(!str46(job,30,true)||!str46(goal,42,true))return bad46('职业最多 30 字，储蓄目标最多 42 字');
  if(![daily,cost,target,opening].every(n=>int46(n)))return bad46('金额须为 0 至 9,999,999 的整数');
@@ -147,7 +147,7 @@ function validGood46(g){
  return str46(g.name,36)&&str46(g.desc,140,true)&&Object.hasOwn(goodNames46,g.kind)&&int46(g.price,1)&&int46(g.stock,-1,9999)
 }
 function saveGood46(r,id,{name,desc='',kind,price,stock}){
- if(!canEdit46(r)||!r.econ46)return bad46('请先开启生活');
+ if(!canEdit46(r)||!r.econ46)return bad46('请先开启收支');
  const list=r.econ46.goods,old=list.find(x=>x.id===id);
  if(id&&!old)return bad46('商品已下架');
  const g={id:id||uid(),name:name?.trim(),desc:desc.trim(),kind,price:num46(price),stock:num46(stock)};
@@ -157,7 +157,7 @@ function saveGood46(r,id,{name,desc='',kind,price,stock}){
  return {ok:true,good:g}
 }
 function removeGood46(r,id){
- if(!canEdit46(r)||!r.econ46)return bad46('请先开启生活');
+ if(!canEdit46(r)||!r.econ46)return bad46('请先开启收支');
  const list=r.econ46.goods,i=list.findIndex(v=>v.id===id);
  if(i<0)return bad46('商品已下架');
  list.splice(i,1);
@@ -177,12 +177,13 @@ function settleDay46(r){
   if(a.daily)post46(r,'salary',a.daily,a.job?a.job+' · 日薪':'每日收入',{to:a.id});
   if(paid||a.cost)post46(r,'cost',paid,paid<a.cost?'生活开支 · 余额不足，未付 '+(a.cost-paid):'每日生活开支',{from:a.id})
  }
+ payRent47(r)
 }
 function available46(r,id){
  return !!(r?.econ46&&here(r,id)&&canJoin(r,id)&&keepsakePresent(r,id)&&r.econ46.accounts.some(a=>a.id===id))
 }
 const tradePair46=(r,a,b)=>a!==b&&available46(r,a)&&available46(r,b)&&canMeet(r,a,b);
-const sellable46=(r,a)=>(account46(r,a)?.things||[]).filter(x=>!x.broken);
+const sellable46=(r,a)=>(account46(r,a)?.things||[]).filter(x=>!x.broken&&!x.room47);
 function enjoy46(r,id,g){
  const p=getPerson(r,id),meal=g.kind==='food';
  p.energy=maxMin(p.energy+(meal?13:30));
@@ -211,7 +212,7 @@ function buy46(r,id,goodId,auto=false){
  if(a.balance<g.price)return bad46('余额不足，还差 '+money46(r,g.price-a.balance));
  const instant=g.kind==='food'||g.kind==='rest';
  if(g.kind==='food'&&getPerson(r,id).bodyNoFood)return bad46('这位角色无需进食，请选择其他商品');
- if(auto&&(!r.econ46.auto||!instant||a.balance-g.price<a.target+a.cost||id===player39(r)))return bad46('不符合自主消费条件');
+ if(auto&&(!r.econ46.auto||!instant||a.balance-g.price<a.target+a.cost+homeExpense47(r,id)||id===player39(r)))return bad46('不符合自主消费条件');
  const x=instant?null:makeKeepsake(r,{owner:id,name:g.name,type:keepsakeTypes[{daily:0,gift:1,gear:3}[g.kind]],description:g.desc,
   origin:'从商店购入，花费 '+money46(r,g.price)+'。',former:'商店'});
  if(!instant&&!x)return bad46('无法放入随身物品');
@@ -264,7 +265,7 @@ function shopTick46(r){
   const a=account46(r,id),p=getPerson(r,id),person=who(id);
   const locks=[person.locks,person.intentLimit].join(' ');
   if(/不花钱|不购物|拒绝消费|从不买|不能购买/.test(locks))continue;
-  const left=a.balance-a.cost-a.target,impulse=person.traits?.[2]??50;
+  const left=a.balance-a.cost-a.target-homeExpense47(r,id),impulse=person.traits?.[2]??50;
   const hunger=r.bodyOn===false?30:p.bodyHunger??30;
   const tired=Math.max(100-p.energy,r.bodyOn===false?0:p.bodySleep||0);
   for(const g of supply){

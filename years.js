@@ -125,6 +125,7 @@ function yearStep(r,end){
   if(celebrationTimes.includes(hour))feastTick(r);
   weaveTick(r);
   if(r.log.length===before)shopTick46(r);
+  if(r.log.length===before&&homes47(r).length)homeTick47(r);
   if(shouldDecide(r)||r.log.length!==before||![11+roomDay(r)%3,17+roomDay(r)%4].includes(hour))return;
   if(!scheduledPlan(r)&&!scheduleMemory(r))stepRoom(r)
  }finally{clocking.delete(r)}

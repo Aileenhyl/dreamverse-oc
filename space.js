@@ -213,7 +213,7 @@ function roomConfig(){
  <div class="params40"><label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
  <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
  ${heartSetupField(f)}${socialPanel(f)}${bodyPanel39(f)}</details>
- <div class="setupfooter"><p>${f.cast.length<2?'请至少选择两位角色':'记忆与羁绊在此空间独立保存'}</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></section></div>`
+ <div class="setupfooter"><p>${f.cast.length<2?'请至少选择两位角色':'开始后，可在「物品」里管理信物，在「生活」里安排住所。'}</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></section></div>`
 }
 function controlButtons(r){return journeyControls(r)}
 function roomLog(r){return footLog(r)}
@@ -243,7 +243,7 @@ function updateRoomCast40(cast){
  $('.count',panel).textContent=cast.length;
  const all=$('[data-act="allRoom"]',panel);
  if(all)all.textContent=cast.length===w.chars.length?'清空':'全选';
- $('.setupfooter p',panel).textContent=cast.length<2?'请至少选择两位角色':'记忆与羁绊在此空间独立保存';
+ $('.setupfooter p',panel).textContent=cast.length<2?'请至少选择两位角色':'开始后，可在「物品」里管理信物，在「生活」里安排住所。';
  $('[data-act="startSim"]',panel).disabled=cast.length<2
 }
 actions.roomActor=id=>{

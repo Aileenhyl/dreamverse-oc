@@ -9,7 +9,7 @@ function viewSwitch(){
 actions.viewMode=()=>{
  const choice=(author,icon,title,desc)=>`<button type="button" class="chooseMode ${isAuthor()===author?'chosen':''}" data-act="applyMode" data-id="${author?'author':'watch'}" aria-pressed="${author===isAuthor()}">${I(icon,23)}<div><b>${title}</b><p>${desc}</p></div>${isAuthor()===author?I('check',18):''}</button>`;
  show('切换视角',`<p class="modeWorld">${esc(w.name)}</p>
- ${choice(true,'spark','上帝视角','读心声、日记与秘密，查看双方的关系变化，决定下一段剧情。')}
+ ${choice(true,'spark','上帝视角','读心声、日记与秘密，管理自由空间的物品和住宅，决定下一段剧情。')}
  ${choice(false,'eye','观察视角','看角色的动作和对白，猜一猜他们在想什么。私下事件、真实感受和作者稿件会隐藏。')}
  <p class="sub">视角只影响这个世界的展示。角色仍会各自记忆和成长，你随时可以切回来。${aiBusy?'切换将停止当前本机演绎。':''}</p>`,btn('取消','close'),'medium modeDialog')
 };
