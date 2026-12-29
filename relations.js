@@ -38,7 +38,7 @@ function network(){
  <circle cx="320" cy="270" r="134" fill="none" stroke="#ddd3ff18"/>${edges}</svg>
  ${positions.map(({c,x,y})=>`<button class="node ${graphFocus===c.id?'focused':''}" data-act="focus" data-id="${c.id}" style="left:${x/6.4}%;top:${y/5.52}%">${ava(c)}<b>${esc(trim(c.name,7))}</b></button>`).join('')}</div></div>
  <div class="panel relations"><h3>人物关系 <span class="count">${all.length}</span></h3>
- ${all.map(r=>`<button class="rel" data-act="editRel" data-id="${r.id}"><div class="pair">${ava(who(r.a))}${ava(who(r.b))}</div><div class="reldesc"><b>${esc(who(r.a).name)} 对 ${esc(who(r.b).name)}</b><span>${esc(r.label)}${hideFeelings()?"":" · 信任 "+r.trust}${r.boundary&&r.boundary!=="free"&&Object.hasOwn(bondRules,r.boundary)?" · "+bondRules[r.boundary]:""}</span></div>${I('edit',16)}</button>`).join('')||'<p class="sub">还没有关系。可以为同一对角色分别设置双方的想法。</p>'}
+ ${all.map(r=>`<button class="rel" data-act="editRel" data-id="${r.id}"><div class="pair">${ava(who(r.a))}${ava(who(r.b))}</div><div class="reldesc"><b>${esc(who(r.a).name)} 对 ${esc(who(r.b).name)}</b><span>${esc(r.label)}${r.fixedTie?' · 已锁定':''}${hideFeelings()?"":" · 信任 "+r.trust}${r.boundary&&r.boundary!=="free"&&Object.hasOwn(bondRules,r.boundary)?" · "+bondRules[r.boundary]:""}</span></div>${I('edit',16)}</button>`).join('')||'<p class="sub">还没有关系。可以为同一对角色分别设置双方的想法。</p>'}
  </div></div>`
 }
 const personOptions=id=>w.chars.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.name)}</option>`).join('');
@@ -50,9 +50,11 @@ actions.editRel=id=>{
  show(id?'编辑关系':'添加关系',`<form id="editor">
  <div class="relfields"><label class="field">发起角色<select name="a">${personOptions(r.a)}</select></label>${ib('交换方向','swap','swap')}<label class="field">对方<select name="b">${personOptions(r.b)}</select></label></div>
  ${field('前者对后者的关系 *','label',r,'选择或自定义，如 暗恋',0,25,'required list="rels"')}
- ${choiceList('rels',['挚友','暗恋','爱慕','守护','同伴','亲人','仅限友情','宿敌','师徒','对手','怀疑','敌对','陌生人','信赖','戒备'])}
+ ${choiceList('rels',['挚友','知己','患难之交','恋人','暧昧','前任','旧友','救命恩人','精神依靠','利益伙伴','秘密同盟','亦敌亦友','竞争对手','暗恋','爱慕','守护','同伴','亲人','仅限友情','宿敌','师徒','对手','怀疑','敌对','陌生人','信赖','戒备'])}
  <label class="field">初始信任 ${hideFeelings()?'<small>从左到右逐渐增强</small>':`<output id="trustValue">${r.trust}</output> / 100`}<input type="range" name="trust" value="${r.trust}" data-input="trust"></label>
  ${field('关系细节','note',r,'过去发生了什么？有什么没有说出口的事？',3,600)}
+ <label class="checkline"><input type="checkbox" id="fixedTie" ${r.fixedTie?'checked':''}> 锁定此方向的关系与数值</label>
+ <p class="sub">保留原设，期间的相处仍会写入记忆。反方向可以独立发展。</p>
  ${boundaryForm(r)}
  ${id?'':'<label class="checkline"><input type="checkbox" id="mutual"> 同时添加相同的反向关系</label>'}
  </form>`,(id?ib('删除关系','removeRel','trash',id,'iconbtn erase'):'')+'<div class="spacer"></div>'+btn('取消','close')+btn('保存关系','saveRel','check','btn primary',id));
@@ -62,7 +64,7 @@ actions.swap=()=>{let a=$('[name=a]'),b=$('[name=b]');[a.value,b.value]=[b.value
 actions.saveRel=id=>{
  let f=formVals();if(!f)return;
  if(f.a===f.b||!f.label){toast('请选择不同角色并填写关系');return}
- f.noFeel=collectLimits();f.trust=+f.trust;const rels=[{id:id||uid(),...f}];
+ f.fixedTie=!!$("#fixedTie")?.checked;f.noFeel=collectLimits();f.trust=+f.trust;const rels=[{id:id||uid(),...f}];
  if($('#mutual')?.checked)rels.push({...f,id:uid(),a:f.b,b:f.a});
  if(rels.some(n=>w.rels.some(r=>r.id!==n.id&&r.a===n.a&&r.b===n.b))){toast('该方向已有关系，请直接编辑，或取消反向添加');return}
  w.rels=w.rels.filter(r=>r.id!==id).concat(rels);

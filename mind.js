@@ -61,10 +61,12 @@ function recoverInner(p,time,legacy=false){
 }
 function innerCast(l){
  const ids=[l.a,l.b];
+ if(l.ensemble&&l.crowd)ids.push(...l.crowd.split(','));
  if(!l.kind&&!l.arc&&!l.sealed)ids.push(l.c,l.ear,...(l.crowd||'').split(','));
  return [...new Set(ids.filter(Boolean))]
 }
 function eventCode(l,id){
+ if(l.ensemble)return ensembleCode(l,id);
  const cause=l.shifts?.find(row=>row[0]===id&&['saw','heard','clarified','crisis'].includes(row[2]))?.[2];
  if(cause==='saw'||cause==='heard')return 'envy';
  if(cause)return cause;
@@ -80,10 +82,10 @@ function positiveBeat(l){
 // no clue truth, diary text, author-only notes or future scenes are read.
 //      期待 好奇 愤怒 恐惧 悲伤 委屈 | 归属 理解 掌控 希望 表达 行动
 function nuanceEffect(l,id,code){
- const first=l.a===id,warm=positiveBeat(l);
+ const first=l.a===id,warm=l.ensemble?ensembleWarm(l,id):positiveBeat(l);
  if(code==='fragment')return [0,12,0,3,0,0, 0,0,-2,0,2,1];
  if(code==='envy')return [-7,4,7,2,10,15, -11,-8,-3,-6,-6,-3];
- if(!first&&id!==l.b)return warm?[2,3,0,-1,-1,0, 2,0,0,1,1,0]:
+ if(!l.ensemble&&!first&&id!==l.b)return warm?[2,3,0,-1,-1,0, 2,0,0,1,1,0]:
   l.tag==='risk'?[0,3,0,8,1,0, 0,0,-2,0,0,1]:[0,4,0,2,1,0, 0,0,-1,0,0,0];
  if(l.weave==='line'){
   // At the choice the keeper answers first and the investigator listens.
@@ -170,7 +172,7 @@ function nuanceAfter(l,id,code,t,before,adjust){
  const impacts=nuanceEffect(l,id,code);
  // A forthright person may become more expressive after an argument. A
  // reserved person can still be hurt even as their wish to speak recedes.
- if(code==='conflict'&&!positiveBeat(l)&&!l.weave&&(id===l.a||id===l.b)){
+ if(code==='conflict'&&!(l.ensemble?ensembleWarm(l,id):positiveBeat(l))&&!l.weave&&(l.ensemble||id===l.a||id===l.b)){
   impacts[10]=Math.round((t[3]+t[8]-100)*.16)+(id===l.a?2:-2)
  }
  const sensitivity=[
@@ -203,7 +205,7 @@ function readMindRow(p,l,id,stored){
 // who made it carries the guilt; the person who waited loses a sense of safety.
 function innerResponse(l,id,code,t,m,p){
  const adjust=temperImpact(p,l,id,code);
- const first=id===l.a,watching=!first&&l.b!==id,warm=positiveBeat(l);
+ const first=id===l.a,watching=!l.ensemble&&!first&&l.b!==id,warm=l.ensemble?ensembleWarm(l,id):positiveBeat(l);
  const response={
   vow:first?['郑重',2,4,1,-2,1,0]:['期待',6,0,3,-4,1,0],
   kept:first?['踏实',9,-7,4,-4,7,-10]:['安心',13,-8,12,-7,3,0],
@@ -277,7 +279,7 @@ function faceFor(l,id,feeling,t,after,n,temper){
 // imply identical growth. A single major event can move only free-growth OCs.
 function growthSignal(l,id,code){
  const first=l.a===id;
- if(!first&&id!==l.b&&code!=='envy')return;
+ if(!l.ensemble&&!first&&id!==l.b&&code!=='envy')return;
  switch(code){
   case 'kept':return first?[4,2,'说到做到，开始更相信自己的能力']:[7,2,'等到承诺兑现，愿意再多信任一点'];
   case 'missed':return first?[11,-3,'失约后开始重新考虑自己的做法']:[7,-4,'等来的承诺落空，变得更谨慎'];
@@ -292,12 +294,12 @@ function growthSignal(l,id,code){
   case 'clarified':case 'verify':return [2,-1,'核对了消息，学会先确认再行动'];
   case 'correct':return [3,1,'说清误会，愿意把话讲得更直接'];
   case 'crisis':return [11,-4,'和有分歧的人并肩应险，学会变通'];
-  case 'conflict':return positiveBeat(l)?[11,-2,'化解分歧，愿意换一种做法']:[9,2,'争论没有结果，更想自己做决定'];
-  case 'care':return positiveBeat(l)?[6,2,'在照应中学着待人热情']:[8,-1,'好意落空，开始收起想说的话'];
-  case 'bond':return positiveBeat(l)?[8,2,'心意得到回应，逐渐愿意表达']:[0,-2,'试着靠近却没能如愿，开始退缩'];
-  case 'risk':return positiveBeat(l)?[5,3,'共同渡过险情，应变时更加沉稳']:[2,-3,'遇险后学会三思而行'];
-  case 'mystery':return positiveBeat(l)?[1,1,'仔细推敲带来了发现，更重视分析']:[7,-1,'疑点难解，对别人的说法多了一分保留'];
-  case 'calm':return positiveBeat(l)?[0,1,'平常的小事也能让人慢慢熟络']:[0,-1,'交谈时屡有尴尬，开始习惯独处']
+  case 'conflict':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[11,-2,'化解分歧，愿意换一种做法']:[9,2,'争论没有结果，更想自己做决定'];
+  case 'care':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[6,2,'在照应中学着待人热情']:[8,-1,'好意落空，开始收起想说的话'];
+  case 'bond':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[8,2,'心意得到回应，逐渐愿意表达']:[0,-2,'试着靠近却没能如愿，开始退缩'];
+  case 'risk':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[5,3,'共同渡过险情，应变时更加沉稳']:[2,-3,'遇险后学会三思而行'];
+  case 'mystery':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[1,1,'仔细推敲带来了发现，更重视分析']:[7,-1,'疑点难解，对别人的说法多了一分保留'];
+  case 'calm':return (l.ensemble?ensembleWarm(l,id):positiveBeat(l))?[0,1,'平常的小事也能让人慢慢熟络']:[0,-1,'交谈时屡有尴尬，开始习惯独处']
  }
 }
 function advanceNature(p,l,id,code,stored){

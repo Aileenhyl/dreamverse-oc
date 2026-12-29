@@ -67,6 +67,8 @@ function hurtCause(p,l,row,peer,saw){
   return
  }
  if(!peer||l.weave||l.yearKind)return;
+ if(!first&&l.ensemble==='exclude'&&l.outcome==='cold')return ['excluded','聚会名单上唯独少了自己的名字',47];
+ if(!first&&l.ensemble==='breakaway')return ['trust','商量好的共同署名被擅自划去',53];
  if(l.kind==='missed'){
   const subject=l.subject?'「'+trim(l.subject,36)+'」':'';
   return first?['guilt','答应了'+(subject||'对方')+'，却没能按时办到',50]:['missed','说好的'+(subject||'事')+'，到了时间却没能兑现',58]

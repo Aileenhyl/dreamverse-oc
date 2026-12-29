@@ -20,7 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
- if(l.weave||l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
+ if(l.ensemble||l.pairStep||l.tieVerdict||l.weave||l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;
  const text=material(l)?.memory;
  if(text)return fillNames(text,l);
@@ -61,9 +61,10 @@ function indexEvent(data,l){
   if(l.b)add(l.b,'direct',l.fact)
  }else if(!thread){
   const fact=knownFact(root);
-  add(l.a,line.secret&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'owner':'direct',fact);
-  add(l.b,line.secret&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'secret':'direct',fact,l.kind==='confide'?l.a:'');
-  if(!line.secret){
+  add(l.a,line.secret&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'owner':'direct',fact);
+  add(l.b,line.secret&&!l.pairStep&&!l.tieVerdict&&!l.yearKind&&!l.weave&&!tideTags[l.impulse]?'secret':'direct',fact,l.kind==='confide'?l.a:'');
+  if(l.ensemble)for(const id of l.crowd.split(','))add(id,'direct',fact);
+  if(!line.secret&&!l.ensemble){
    if(l.ear)add(l.ear,'fragment',l.fragment,l.a);
    if(l.c)add(l.c,'witness',fact);
    if(l.crowd)for(const id of l.crowd.split(','))if(!line.holders.has(id))add(id,'public',fact)
@@ -71,7 +72,7 @@ function indexEvent(data,l){
  }else{
   if(['pass','distort'].includes(l.kind)){
    const prior=line.holders.get(l.a);
-   if(prior&&!line.holders.has(l.b)&&!line.secret)add(l.b,l.wrong?'mistaken':'heard',l.claim,l.a,!!l.wrong)
+   if(prior&&!line.holders.has(l.b)&&(!line.secret||l.rumor==='leak'&&root.mayLeak&&root.b===l.a))add(l.b,l.wrong?'mistaken':'heard',l.claim,l.a,!!l.wrong)
   }
   if(l.kind==='verify'&&line.holders.has(l.a))add(l.a,'checked',knownFact(root),l.b);
   if(l.kind==='correct'&&line.holders.has(l.b))add(l.b,'checked',knownFact(root),l.a);
@@ -95,19 +96,22 @@ const mindOf=(r,id)=>indexRoom(r).byPerson.get(id)||{known:new Map(),history:[]}
 const incident=(r,id)=>indexRoom(r).events.get(id);
 const wasThere=(r,id,root)=>mindOf(r,id).known.get(root);
 function memoryOptions(r,line){
- if(tideTags[line.origin.impulse]||line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
+ if(line.origin.tieVerdict||line.origin.pairStep||line.origin.ensemble&&line.secret||tideTags[line.origin.impulse]||line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
  const present=id=>members.includes(id);
  const pair=(kind,a,b)=>{if(a!==b&&present(a)&&present(b)&&canMeet(r,a,b))pairs.push({kind,a,b,ref:o.id})};
  const sources=members.filter(id=>h.has(id)),unaware=members.filter(id=>!h.has(id));
  if(line.secret){
-  if(!line.events.some(e=>e.kind==='guard'))pair('guard',o.b,o.a);
+  const leaked=line.events.some(e=>e.rumor==='leak');
+  if(!leaked&&!line.events.some(e=>e.kind==='guard'))pair('guard',o.b,o.a);
+  if(!leaked&&o.mayLeak&&o.kind==='confide'&&whisperLimits(r)&&who(o.b)&&canDivulge(who(o.b)))
+   for(const x of unaware)pair('pass',o.b,x);
   return pairs
  }
  if(!line.events.some(e=>e.kind==='recur'))pair('recur',o.a,o.b);
  for(const id of sources){
   const k=h.get(id);
-  for(const outsider of unaware){
+  if(whisperLimits(r))for(const outsider of unaware){
    pair('pass',id,outsider);
    if(isOriginal(k))pair('distort',id,outsider)
   }
@@ -128,7 +132,7 @@ function nextMemory(r){
  const streak=r.log.slice(0,3).filter(l=>l.ref).length;
  const forced=!recent.arc&&!recent.ref&&(r.log.length===1||recent.manual||recent.kind==='confide');
  const hot=recent.kind==='distort';
- if(!forced&&Math.random()>(hot?.72:streak===3?.12:streak===2?.27:.54))return null;
+ if(!forced&&Math.random()>Math.min(.87,(hot?.72:streak===3?.12:streak===2?.27:.54)*(r.activity==='quiet'?.77:r.activity==='busy'?1.18:1)))return null;
  const threads=[...new Set(r.log.slice(0,55).map(l=>db.events.get(l.id)))];
  // A long-ago intervention or unresolved report may surface again.
  if(!forced&&db.landmarks.length&&r.log.length>55){
@@ -144,7 +148,15 @@ function nextMemory(r){
   if(o.arc||(forced&&o!==recent)||(!hot&&recent.ref===o.id&&last.kind!=='verify')||line.events.length>=8)continue;
   const age=r.time-o.time;
   let options=memoryOptions(r,line);
-  const shortlist=options.filter(m=>m.kind!=='distort'||(m.a===o.a||m.a===o.b));
+  const shortlist=options.filter(m=>{
+   if(m.kind==='pass'||m.kind==='distort'){
+    if(m.kind==='distort'&&m.a!==o.a&&m.a!==o.b)return false;
+    if(line.secret&&(Math.random()>.085*whisperLimits(r)||trustOf(r,o.b,o.a)>55))return false;
+    if(m.kind==='pass'&&silentRole(who(m.a)))return false;
+    if(whisperLimits(r)<1&&Math.random()>whisperLimits(r))return false
+   }
+   return true
+  });
   if(!shortlist.length)continue;
   let rank=(forced||recent.id===last.id?3:1)*(1+Math.abs(o.delta)/6)/(1+age/15);
   if(line.pivotal&&age>55)rank=Math.max(rank,o.manual ? .65 : .28);
@@ -154,22 +166,22 @@ function nextMemory(r){
  if(!scored.length)return null;
  const {line,shortlist}=weighted(scored,s=>s.rank);
  const groups=[...new Set(shortlist.map(m=>m.kind))];
- const k=weighted(groups,t=>({recur:5,pass:5,distort:r.style==='温馨日常'?1:4,verify:hot?10:7,correct:5,guard:4,reckon:5})[t]);
+ const k=weighted(groups,t=>({recur:5,pass:5*whisperLimits(r),distort:(r.style==='温馨日常'?1:4)*whisperLimits(r),verify:hot?10:7,correct:5,guard:4,reckon:5})[t]);
  return weighted(shortlist.filter(m=>m.kind===k),m=>{
   const {traits}=psyche(r,m.a),social=traits[0],impulse=traits[2],direct=traits[3];
   let trust=trustOf(r,m.a,m.b),need=1+Math.min(12,r.time-getPerson(r,m.a).last)/4;
-  if(k==='verify')return need*(120-impulse+direct)*(.65+trust/100)*(1.5-traits[7]/110);
+  if(k==='verify')return whisperChance(r,k,m,need)*(120-impulse+direct)*(.65+trust/100)*(1.5-traits[7]/110);
   if(k==='distort')return need*(impulse+25)*(120-trustOf(r,m.b,m.a));
   return need*(.5+social/100)*(30+trust)*(.65+traits[8]/140)
  })
 }
-function privateEvent(r,owner,listener,note){
+function privateEvent(r,owner,listener,note,allowLeak=false){
  const a=who(owner),b=who(listener);
  if(!canMeet(r,owner,listener)||!a||!b||owner===listener||!r.cast.includes(owner)||!r.cast.includes(listener)||!note?.trim())return;
  const fact=endMark(note.trim());
  const summary=a.name+'等到四周安静下来，才把一直藏在心里的话告诉了'+b.name+'。';
- const closing='“'+fact+'”\n\n'+nameTurn(b)+'。“你愿意亲口告诉我，我就替你收好。哪天你想说了，让我陪你去。”';
- return appendBranch(r,{kind:'confide',title:'只说给你听',a:owner,b:listener,summary,closing,tag:'bond',fact,sealed:true,manual:true},4,'释然','郑重')
+ const closing=allowLeak?'“'+fact+'”\n\n'+nameTurn(b)+'。“我会小心。可要是有人问起，我怕自己藏不住。”':'“'+fact+'”\n\n'+nameTurn(b)+'。“你愿意亲口告诉我，我就替你收好。哪天你想说了，让我陪你去。”';
+ return appendBranch(r,{...(allowLeak?{mayLeak:true}:{}),kind:'confide',title:'只说给你听',a:owner,b:listener,summary,closing,tag:'bond',fact,sealed:true,manual:true},4,'释然','郑重')
 }
 function appendBranch(r,fields,drift,feelingA,feelingB){
  const {a,b,summary,closing,...meta}=fields;
@@ -212,15 +224,7 @@ function enactMemory(r,request,directed=false){
   event.title=trim(o.title,12)+' · 余波';event.cause=o.id;
   return create(n+'和'+m+'又碰了面。'+(positive?'这一次，先认出对方的是'+n+'。':'两人都记得'+old+'的不愉快，谁也没有马上开口。'),line1,positive?3:(trusting?2:-2),positive?'愉快':trusting?'释然':'迟疑',positive?'亲近':'沉思')
  }
- if(kind==='pass'||kind==='distort'){
-  const wrong=kind==='distort'||k.incorrect,claim=kind==='distort'?rumorText(o):k.statement;
-  Object.assign(event,{wrong,claim,title:kind==='distort'?'隔着半扇门':isRumor(k)?'辗转的一句话':'说给另一个人听'});
-  let heard=trim(kind==='distort'||o.manual||k.mode==='fragment'?claim:personWords(claim,o,a,b),220);
-  if(kind==='distort')return create(m+'从门外走过时，听见'+n+'在说话。风把门掩上了，后半句话被挡在门内。',
-   m+'把那几个词在心里拼了拼，得出了一个猜想。\n\n“'+heard+'”\n\n'+(y.traits[2]<45?'这还不能当真，得找机会亲口问问。':'越往下想，越觉得只有这样才说得通。'),-1,'平静','疑惑');
-  return create(n+'把'+m+'叫到一旁。'+(isRumor(k)?'“这件事我也只是听来的，先别急着下结论。”':'“有件事，我想你应该知道。”'),
-   '“'+heard+'”\n\n'+nameTurn(y)+'。'+(trustOf(r,b,a)>65?'“我相信你。只是还有些细节，我想自己问一问。”':'“我记下了。等我亲眼确认，再说别的。”'),trusting?2:1,'放松',wrong?'疑惑':'好奇')
- }
+ if(kind==='pass'||kind==='distort')return newWhisper(r,line,event,k,request.style,directed,create);
  if(kind==='verify'||kind==='correct'){
   const seeker=kind==='verify'?x:y,witness=kind==='verify'?y:x,past=kind==='verify'?k:h;
   const u=seeker.name,v=witness.name;
@@ -271,13 +275,15 @@ function personalVersion(row,id){
  if(l.ear===id&&k.mode==='fragment')return {title:'只听清了半句',body:k.statement,mode:'听见片段',mood:'疑惑',time:l.time};
  const own=role==='a',other=own?l.nb:l.na;
  let title=l.title,body='',mode=personalLabels[k.mode],mood=own?l.moodA:role==='b'?l.moodB:l.moodC;
- if(l.weave||l.yearKind)return {title,body:personWords(k.statement,l,id),mode,mood:mood||'',time:l.time};
+ if(l.ensemble)return {title,body:k.statement+'\n'+ensembleVoice(l,id),mode,mood:l.inner?.find(row=>row.id===id)?.feeling||mood||'',time:l.time};
+ if(l.tieVerdict||l.pairStep||l.weave||l.yearKind)return {title,body:personWords(k.statement,l,id),mode,mood:mood||'',time:l.time};
  switch(l.kind){
   case 'distort':
    title=own?'没说完的话':'半句话';
    body=own?'说到一半，门被风吹上了。我想起了这件事。'+k.statement:'我在门外听见'+l.na+'说了几句话。我的猜想是，'+k.statement+'还得找人确认。';break;
   case 'pass':
    title=own?'一次私谈':'听来的消息';
+   if(l.rumor){body=own?(l.rumor==='lie'?'我编了一套说辞。':l.rumor==='leak'?'我把受托保守的事告诉了'+other+'。':'我把记得的经过讲给了'+other+'。')+l.claim:other+'告诉我，'+k.statement+'\n'+whisperBelief(l);break}
    body=own?'我把自己知道的那一部分告诉了'+other+'。'+(origin.manual?k.statement:personWords(k.statement,origin,id)):other+'告诉我，'+k.statement+'我没有亲眼见过。';break;
   case 'verify':case 'correct':
    title=own===(l.kind==='verify')?(l.wasWrong?'我先前弄错了':'终于核实了'):'把话说清';

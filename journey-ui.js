@@ -84,7 +84,7 @@ function journeyHeader(r,view){
  <div id="walkViews">${selector.map(([key,name,icon])=>btn(name,'journeyTab',icon,'walkView'+(view===key?' selected':''),key,'aria-pressed="'+(view===key)+'"')).join('')}</div></div>
  <div class="panel simcontrols walkControls" id="simControls">${controlButtons(r)}</div>
  ${r.cast.length<2?'<p class="errorinfo">当前不足两人。请在「调整空间」中添加角色后继续。</p>':''}
- ${view==='follow'?'':isAuthor()?planBar(r):observeNotice()}
+ ${view==='follow'?'':isAuthor()?planBar(r)+socialBanner(r):observeNotice()}
  ${latest?`<button type="button" class="walkLatest" data-act="journeyTab" data-id="log"><span>${I('feather',16)}最新纪事</span><time>${atMinute(worldMinutes(latest))}</time><b>${esc(latest.place)} · ${esc(isAuthor()?latest.title:trim(latest.summary,28))}</b>${I('next',13)}</button>`:''}`
 }
 function meetOptions(r,ids,chosen,withId=''){

@@ -8,9 +8,9 @@ function graphTools(live){
  <div class="graphoptions">${live&&r?`<select aria-label="查看空间" data-change="graphRoom">${w.spaces.map(x=>opt(x.id,x.name,r.id)).join('')}</select>`:''}
  ${btn('羁绊设置','bondOptions','sliders','link')}</div></div>`
 }
-actions.graphMode=t=>{graphMode=t;graphFocus='';graphPage=0;render()};
+actions.graphMode=t=>{socialView='全部关系';graphMode=t;graphFocus='';graphPage=0;render()};
 changes.graphRoom=el=>{graphRoom=el.value;graphFocus='';graphPage=0;render()};
-actions.roomNetwork=()=>{graphMode='实时关系';graphFocus='';graphPage=0;graphRoom=activeRoom().id;navigate('net')};
+actions.roomNetwork=()=>{socialView='全部关系';graphMode='实时关系';graphFocus='';graphPage=0;graphRoom=activeRoom().id;navigate('net')};
 actions.bondOptions=()=>{
  const r=graphSpace();
  show('羁绊设置',`<div class="settingline"><label for="shyMode">隐藏情感数值</label><input type="checkbox" id="shyMode" ${hideFeelings()?'checked':''}></div>
@@ -90,9 +90,9 @@ function liveRelations(r,ids){
  return edges.sort((x,y)=>y.last-x.last)
 }
 function heartColor(f){return bondColors[bondTone(f)]}
-function bondPill(f){return `<span class="feelingTag" style="--hue:${heartColor(f)}">${bondLabel(f)}</span>`}
+function bondPill(f){return `<span class="feelingTag" style="--hue:${heartColor(f)}">${esc(trim(f.tie||bondLabel(f),8))}</span>`}
 function bondPairButton({a,b,f,g,id,last}){
- return `<button class="livepair" aria-label="${esc(getLabel(a))} · ${bondLabel(f)}，${esc(getLabel(b))} · ${bondLabel(g)}" data-act="seePair" data-id="${id}">
+ return `<button class="livepair" aria-label="${esc(getLabel(a))} · ${esc(f.tie||bondLabel(f))}，${esc(getLabel(b))} · ${esc(g.tie||bondLabel(g))}" data-act="seePair" data-id="${id}">
  <span class="side">${ava(who(a))}<b>${esc(getLabel(a))}</b>${bondPill(f)}</span>
  <span class="midmark">${I('swap',20)}<small>${last?'第 '+getDay(last)+' 天':'初始'}</small></span>
  <span class="side">${ava(who(b))}<b>${esc(getLabel(b))}</b>${bondPill(g)}</span></button>`
@@ -114,12 +114,18 @@ document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('bondpath')){e.preventDefault();actions.seePair(e.target.dataset.id)}
 });
 function liveGraph(top){
- const r=graphSpace();
+ let r=graphSpace();
  if(!r)return top+empty('net','开启自由空间后，两人的每次相遇都会在这里留下痕迹。',btn('前往自由空间','go','planet','btn primary','space'));
+ top+=socialNav(r);
+ const pane=socialSubview(r);
+ if(pane)return top+pane;
+ if(socialView==='历史回顾'){const snapshot=historyView(r);top+=snapshot.bar;r=snapshot.view}
+ else{const waiting=tiePending(r);if(waiting)top+='<div class="socialBanner"><b>有关系濒临决裂</b>'+waiting+'</div>'}
  const ids=r.people.map(p=>p.id).filter(who);
  if(!ids.includes(graphFocus))graphFocus='';
+ if(r.isPast&&ids.length<2)return top+empty('users','这时还没有两人相遇的记录。');
  if(ids.length<2)return top+empty('users','至少需要两位角色参与这个空间。',btn('调整空间','changeGraphSpace','sliders','btn primary',r.id));
- const pairs=liveRelations(r,ids);
+ const pairs=liveRelations(r,ids).filter(socialMatch);
  const other=ids.filter(id=>id!==graphFocus),per=graphFocus?8:9;
  const pages=Math.ceil(other.length/per);
  graphPage=Math.min(pages-1,graphPage);
@@ -146,7 +152,7 @@ function liveGraph(top){
  <p class="graphhint">点击头像聚焦，点连线看经过。靠近谁的一端，就表示谁的感受。${hideFeelings()?'':'线越粗，感受越强。'}</p></div>
  <div class="panel relations pairlist"><h3>${graphFocus?'与'+esc(trim(getLabel(graphFocus),8))+'的羁绊':'两个人的羁绊'}<span class="count">${pairs.length}</span></h3>
  <p class="graphhint">按最近变化排序 · 点开查看双方视角</p>
- ${pairs.map(bondPairButton).join('')||'<p class="sub">尚未有互动。点头像，查看这个角色与其他人的初始感受。</p>'}
+ ${pairs.map(bondPairButton).join('')||'<p class="sub">这个视图中还没有符合条件的关系。</p>'}
  </div></div>`
 }
 actions.changeGraphSpace=id=>{w.spaceId=id;resetSpaceView();navigate('space');actions.setupRoom(id)};
@@ -154,21 +160,22 @@ function personalHearts(r,id){
  const ids=r.people.map(p=>p.id).filter(x=>who(x)&&x!==id);
  return `<h3 class="labelhead">我眼中的他们</h3>${ids.map(x=>{
  const f=feelings(r,id,x);
- return `<button class="povHeart" data-act="seePersonal" data-id="${x}">${ava(who(x))}<div><b>${esc(getLabel(x))} ${bondPill(f)}</b><p>${bondReading(f,r,id,x)}</p></div>${I('next',16)}</button>`
+ return `<button class="povHeart" data-act="seePersonal" data-id="${x}">${ava(who(x))}<div><b>${esc(getLabel(x))} ${bondPill({...f})}</b><p>${bondReading(f,r,id,x)}</p></div>${I('next',16)}</button>`
  }).join('')}<p class="sub">这是我自己的感受。对方的想法，得等对方亲口告诉我。</p>`
 }
 
 actions.seePersonal=id=>{pairView={a:journal.id,b:id,r:journal.r,solo:true,limit:8};showPair()};
 actions.seePair=id=>{
  const [a,b]=id.split(',');if(!who(a)||!who(b))return;
- pairView={a,b,r:graphSpace(),solo:false,limit:8};showPair()
+ pairView={a,b,r:socialView==='历史回顾'&&pastPreview?.id===graphSpace()?.id?pastPreview:graphSpace(),solo:false,limit:8};showPair()
 };
 actions.backStatus=()=>showNotebook();
-function portraitHeart(r,a,b){
+function portraitHeart(r,a,b,solo=false){
  const f=feelings(r,a,b),base=initialEdge(a,b),locked=bondLimits(a,b);
  const barColors=['#f0acbf','#8ed8cf','#baa6fa','#91c2ed','#fc96bc','#eccc8d','#f4b785','#e8888e'];
  return `<section class="heartcolumn">
- <div class="heartwho">${ava(who(a))}<div><strong>${esc(getLabel(a))}</strong><small>对 ${esc(getLabel(b))}</small></div>${bondPill(f)}</div>
+ <div class="heartwho">${ava(who(a))}<div><strong>${esc(getLabel(a))}</strong><small>对 ${esc(getLabel(b))}</small></div>${bondPill({...f})}</div>
+ ${tiePanel(r,a,b,solo)}
  <div class="privateVoice">“${bondReading(f,r,a,b)}”</div>
  ${hideFeelings()?'':`<div class="values">${heartKeys.map((k,i)=>`<div class="valueLine"><span>${heartNames[k]}</span>
  <div><i style="width:${f[k]}%;background:${barColors[i]}"></i></div><b>${locked.has(k)&&k!=='trust'?I('lock',13):f[k]}</b></div>`).join('')}</div>`}
@@ -202,12 +209,13 @@ function turnInHeart(item){
 function showPair(){
  const {r,a,b,solo,limit}=pairView;
  const events=heartHistory(r,a,b,solo);
- const panels=portraitHeart(r,a,b)+(solo?'':portraitHeart(r,b,a));
+ const panels=portraitHeart(r,a,b,solo)+(solo?'':portraitHeart(r,b,a));
  const left=solo?btn('返回状态','backStatus','back'):btn('关闭','close');
- const right=solo?'':btn('带入演绎','actPair','feather','btn primary');
- show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${esc(r.name)} · ${atMinute(worldMinutes(r))}${solo?'':' · 作者视角'}</div>
+ const right=solo||r.isPast?'':btn('带入演绎','actPair','feather','btn primary');
+ show(solo?'我的感受':'双向羁绊',`<div class="heartHeader">${I('planet',16)}${r.isPast?'历史回顾 · ':''}${esc(r.name)} · ${atMinute(worldMinutes(r))}${solo?'':' · 作者视角'}</div>
  <div class="heartcolumns ${solo?'solo':''}">${panels}</div>
- ${!solo?hurtPair(r,a,b)+relationLines(r,a,b)+goalRelation(r,a,b)+pairYears(r,a,b):''}
+ ${!r.isPast&&typeof impressionPair==='function'?impressionPair(r,a,b,solo):''}
+ ${!r.isPast&&!solo?hurtPair(r,a,b)+relationLines(r,a,b)+goalRelation(r,a,b)+pairYears(r,a,b):''}
  <h3 class="labelhead">关系变化 <span class="count">${events.length}</span></h3>
  ${events.length?`<div class="thread heartTrail">${events.slice(0,limit).map(turnInHeart).join('')}</div>`:'<p class="sub">还没有改变这段关系的经历。</p>'}
  ${events.length>limit?btn('更早的变化','moreHearts','down','btn widebtn'):''}`,left+right,solo?'medium heartDetail':'wide heartDetail')

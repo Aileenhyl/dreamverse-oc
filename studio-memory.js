@@ -62,7 +62,7 @@ function canUseStory(d,s){
    return last>=0&&line.events.slice(0,last+1).every(e=>d.cast.every(id=>id===e.a||id===e.b))
   }
   const event=line.events.find(e=>e.id===s.sourceEvent);
-  if(!event||['distort','pass'].includes(event.kind)||!d.cast.every(id=>[event.a,event.b,event.c].includes(id)))return false
+  if(!event||['distort','pass'].includes(event.kind)||!d.cast.every(id=>(event.ensemble?ensembleIds(event):[event.a,event.b,event.c]).includes(id)))return false
  }
  return d.cast.every(id=>{const k=line.holders.get(id);return k&&!isRumor(k)})
 }
@@ -72,9 +72,14 @@ function parentNotice(d){
 function draftStamp(d){
  return {...(draftRoom(d)?{generatedDay:roomDay(draftRoom(d))}:{generatedDay:''}),generatedLine:studioRecall(d)?.line.origin.lineId?(d.focusLine||studioRecall(d).line.origin.lineId):'',generatedSpace:draftRoom(d)?.id||'',generatedRef:studioRecall(d)?.line.origin.id||''}
 }
+function speakerForChoice(know,out){
+ const name=know[0].c.name;
+ return name+'想起自己曾经下过的决心。'+(out.length?'目光在对方身上停了一瞬，又移开了。':'这句话，还是先留在心里。')
+}
 function memoryPassage(mem){
  if(!authorStudio()||!mem)return '';
  const {r,line,know,out}=mem,o=line.origin;
+ if(o.tieVerdict)return speakerForChoice(know,out);
  if(o.weave)return weavePassage(mem);
  if(o.arc)return arcPassage(mem);
  const from=id=>know.find(p=>p.c.id===id);
@@ -88,6 +93,11 @@ function memoryPassage(mem){
   if(o.yearKind==='early')return speaker+'忘不了上回那张写错的贺卡。'+first.k.statement+(witness&&partner?'这一次，'+witness.c.name+'把日期在心里又念了一遍，才开口。':'');
   if(o.yearKind==='birthday')return '又说起那天的事，'+speaker+'还记得当时的情形。'+first.k.statement;
   return speaker+'的思绪又回到了'+o.place+'。'+first.k.statement
+ }
+ if(line.secret&&(o.ensemble||o.pairStep||o.impulse||line.events.some(e=>e.rumor==='leak'))){
+  if(out.length)return speaker+'想起了一段不方便当众提起的往事，只抬头看了看附近的人。';
+  if(o.ensemble||o.pairStep||o.impulse)return speaker+'还记得那天的情形。'+trim(first.k.statement,150);
+  return speaker+'想起那句本该保密的话，话到嘴边，又低头去整理自己的衣角。'
  }
  if(line.secret){
   const recipient=from(o.b);
@@ -159,15 +169,15 @@ function promptMemory(d){
 function stageBond(room,a,b){
  if(!a||!b||a===b)return;
  const rel=w.rels.find(e=>e.a===a.id&&e.b===b.id);
- const blocked=typeof bondLimits==='function'?bondLimits(a.id,b.id):new Set();
+ const blocked=typeof bondLimits==='function'?bondLimits(a.id,b.id,room):new Set();
  const f=typeof feelings==='function'?feelings(room||null,a.id,b.id):{
    trust:room?trustOf(room,a.id,b.id):rel?.trust??50,
    love:/暗恋|爱慕|心动/.test(rel?.label)?50:0
  };
  const {traits:t,masked}=stageState(room,a);
  const barred=blocked.has('love'),quiet=masked||t[0]<40||t[3]<30||t[8]<31||/内向|寡言|腼腆|含蓄/.test(a.personality);
- const cool=f.trust<38||f.hate>=40;
- const drawn=!barred&&f.love>=24;
+ const cool=(room&&relationState(room,a.id,b.id).parted)||f.trust<38||f.hate>=40;
+ const drawn=!barred&&!cool&&f.love>=24;
  const trace=room&&hurtContext(room,a.id,b.id);
  const tone=trace&&trace.severity>=28?(trace.trigger==='place'?'placeEcho':'scar'):f.hate>=40&&f.respect>=50?'rival':cool?(f.hate>=40?'hate':'doubt'):f.envy>=14?'envy':drawn?'love':
    f.need>=40?'need':f.respect>=50?'respect':f.close>=44?'close':f.trust>=72?'trust':

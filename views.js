@@ -27,7 +27,7 @@ actions.copyPage=()=>{
 };
 function personStatus(r,id){
  const c=who(id);
- return personalPlans(r,id)+infoPair('性格',c.personality)+infoPair('个人目标',c.goal)+infoPair('我的秘密',c.secret)+personalHearts(r,id)
+ return (typeof circleSummary==="function"?circleSummary(r,id):"")+personalPlans(r,id)+infoPair('性格',c.personality)+infoPair('个人目标',c.goal)+infoPair('我的秘密',c.secret)+personalHearts(r,id)
 }
 function personalEntries(mind,id,limit){
  return `<div class="thread">${mind.history.slice(-limit).reverse().map(row=>{
@@ -90,7 +90,7 @@ function branchForm(){
  if(!choices.length)return '<p class="sub">暂时没有可触发的后续。地图中需要让相关角色在同一地点碰面。</p>';
  return `<div class="two"><label class="field">发展方向<select data-change="branchKind">${kinds.map(k=>opt(k,memoryKinds[k],kind)).join('')}</select></label>
  <label class="field">相关角色<select id="branchPair" aria-label="相关角色">${choices.map((q,i)=>q.kind===kind?opt(i,pairText(q)):'').join('')}</select></label></div>
- <p class="sub">${actionHelp[kind]}</p>`
+ <p class="sub">${actionHelp[kind]}</p>${whisperForm()}`
 }
 changes.branchKind=e=>{directing.kind=e.value;$('#branchForm').innerHTML=branchForm()};
 function personKnowledge(line,id){
@@ -98,7 +98,7 @@ function personKnowledge(line,id){
  const source=k?.source?getLabel(k.source,event?.a===id?event.nb:event?.na):'';
  const value=k?fullLabels[k.mode]:'不知情';
  const detail=k?.mode==='fragment'?k.statement:!k?'没有接触过这件事':isRumor(k)?'来自'+source+' · '+k.statement:k.mode==='checked'?'已向'+source+'核实':source?'由'+source+'亲口托付':'知道事情原委';
- return `<div class="knownrow ${!k?'unknown':''}">${ava(c)}<div><b>${esc(c.name)}</b><span class="tag ${k?.incorrect?'canon':''}">${value}</span>${k?'<small>'+readableTime(k.acquired,k.minute)+'</small>':''}<p>${esc(detail)}</p></div></div>`
+ return `<div class="knownrow ${!k?'unknown':''}">${ava(c)}<div><b>${esc(c.name)}</b><span class="tag ${k?.incorrect?'canon':''}">${value}</span>${k?'<small>'+readableTime(k.acquired,k.minute)+'</small>':''}<p>${esc(detail)}${isRumor(k)&&event?.credibility?' · '+whisperBelief(event):''}</p></div></div>`
 }
 actions.trace=id=>{
  const r=activeRoom(),line=incident(r,id);if(!line)return;
@@ -113,7 +113,7 @@ actions.trace=id=>{
  const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
  const all=[...new Set([root.a,root.b,...line.holders.keys()])].filter(who);
- show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${line.secret&&(root.yearKind||root.weave)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
+ show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${root.mayLeak?'<small>本次允许受托人单独向一人透露。</small>':line.secret&&(root.yearKind||root.weave||root.ensemble||root.tieVerdict||root.pairStep||root.impulse)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
  <div id="branchForm">${branchForm()}</div>
  ${r.cast.map(cid=>personKnowledge(line,cid)).join('')}
@@ -131,7 +131,9 @@ function completedMemory(l){
 actions.advanceBranch=()=>{
  const {r,choices}=directing;
  if(r!==activeRoom())return;
- completedMemory(enactMemory(r,choices[Number($('#branchPair').value)],true))
+ const selected=choices[Number($('#branchPair').value)],style=$('#tellStyle',modal)?.value;
+ if(style==='lie'&&!canLie(who(selected.a)))return toast('角色的底线不允许有意编造');
+ completedMemory(enactMemory(r,{...selected,style},true))
 };
 actions.writeThread=()=>{
  const {r,line}=directing,o=line.origin;
@@ -153,7 +155,8 @@ actions.confide=()=>{
  <label class="field">倾诉者<select name="owner" data-change="owner">${personOpts(members,first)}</select></label>
  <label class="field">只告诉<select name="listener">${personOpts(others,second)}</select></label></div>
  ${field('想告诉对方的话','note',{note:who(first).secret||''},'写下只有两人知道的事。',5,600,'required')}
- <p class="sub">默认带入倾诉者档案中的秘密。这里的修改只影响本次谈话。受托人会保密，其他角色无法听到或转述。</p></form>`,btn('返回','backToEvent')+btn('托付并推进 1 小时','tell','lock','btn primary'))
+ <label class="checkline"><input type="checkbox" id="secretRisk" ${!whisperLimits(r)?'disabled':''}> 本次允许受托人向另一人泄露秘密</label>
+ <p class="sub">默认严格保密。勾选后受托人可能失言，只有听见的人会得知。${!whisperLimits(r)?'此空间已关闭流言。':''}</p></form>`,btn('返回','backToEvent')+btn('托付并推进 1 小时','tell','lock','btn primary'))
 };
 changes.owner=e=>{
  const listener=$('[name=listener]',modal);
@@ -163,6 +166,6 @@ changes.owner=e=>{
 actions.tell=()=>{
  const f=formVals();if(!f)return;
  if(!f.note)return toast('请填写要托付的秘密');
- completedMemory(privateEvent(activeRoom(),f.owner,f.listener,f.note))
+ completedMemory(privateEvent(activeRoom(),f.owner,f.listener,f.note,!!$('#secretRisk')?.checked))
 };
 

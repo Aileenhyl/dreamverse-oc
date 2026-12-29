@@ -111,7 +111,7 @@ function outsideStory(r,l){
  // Never interpolate memory facts, alternate versions, private wishes or intent.
  const speech=l.body.slice(l.summary.length).match(/“[^”\n]{1,130}”/g)||[];
  const spoken=speech.slice(0,3).join('\n');
- return `<article class="entry publicEvent"><div class="logmeta"><time>${atMinute(worldMinutes(l))}</time>${esc([l.na,l.nb,l.nc].filter(Boolean).join('、'))}</div>
+ return `<article class="entry publicEvent"><div class="logmeta"><time>${atMinute(worldMinutes(l))}</time>${esc((l.ensemble?ensembleNames(l):[l.na,l.nb,l.nc].filter(Boolean)).join('、'))}</div>
  <p>${esc(l.summary)}${spoken?'\n\n'+esc(spoken):''}</p><p class="outMoves">${esc(outsideMoves(r,l))}</p></article>`
 }
 function streetLog(r){

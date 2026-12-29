@@ -62,18 +62,18 @@ function footPublicEntry(r,l){
  const spoken=speech.slice(0,3).join('\n');
  const visible=new Set(footActors(l,false));
  const gestures=(innerIndex(r).events.get(l.id)||[]).filter(x=>visible.has(x.id)).map(x=>x.gesture).join(' ');
- return `<article class="entry publicEvent"><div class="logmeta"><time>${esc(atMinute(worldMinutes(l)))}</time>${footPin(l.place)}${esc([l.na,l.nb,l.nc].filter(Boolean).join('、'))}</div>
+ return `<article class="entry publicEvent"><div class="logmeta"><time>${esc(atMinute(worldMinutes(l)))}</time>${footPin(l.place)}${esc((l.ensemble?ensembleNames(l):[l.na,l.nb,l.nc].filter(Boolean)).join('、'))}</div>
  <p>${esc(l.summary)}${spoken?'\n\n'+esc(spoken):''}</p><p class="outMoves">${esc(gestures)}</p></article>`
 }
 function footAuthorEntry(r,l,first){
  const saved=w.stories.find(s=>s.id===l.storyId);
- const tag=l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  return `<article class="entry" id="evt-${esc(l.id)}">
  <div class="logmeta"><time>${esc(atMinute(worldMinutes(l)))}</time>${footPin(l.place)}<span>${esc(l.weather)}</span><span class="tag ${l.manual?'canon':''}">${esc(tag)}</span>${importantBeat(l)?'<span class="footNotable">'+I('diamond',12)+'重要</span>':''}</div>
  <h4>${esc(l.title)}</h4>${originLink(r,l)}<p class="summaryline">${esc(l.summary)}</p>${absent}${aside}
- ${impactRow(l)}${listenStrip(r,l,first)}
+ ${impactRow(l)}${listenStrip(r,l,first)}${l.ensemble?ensembleLink(r,l):""}
  <details class="entrybody" ${first?'open':''} data-id="${esc(l.id)}"><summary>事件后续</summary>
  <p>${esc(l.body.slice(l.summary.length).trim())}</p>
  <div class="logactions">${saved?btn('已存入故事集','read','book','link',saved.id):btn('存为番外','saveEvent','bookmark','link',l.id)}${eventLoomButton(r,l)}${yearPin(l,r)}${btn('复制','copyEvent','copy','link',l.id)}</div></details>${knowledgeButton(r,l)}</article>`

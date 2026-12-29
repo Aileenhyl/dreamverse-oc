@@ -12,11 +12,12 @@ const isOfAge=c=>/^\d+\s*(岁|周岁)?$/.test(String(c?.age||'').trim())&&parseI
 function familyBond(e){
  return e?.boundary==='kin'||/亲属|亲人|家人|亲情|家族血亲|血缘|父|母|兄|弟|姐|妹|祖|奶奶|爷爷|叔|舅|姑妈|姑侄|姨|表亲|收养|养子|养女|子女|儿子|女儿|孙子|孙女|堂亲|双胞胎|双生|爸爸|妈妈|爹|娘亲/.test(e?.label||'')
 }
-function bondLimits(a,b){
+function bondLimits(a,b,r){
  const c=who(a),d=who(b),e=initialEdge(a,b),rev=initialEdge(b,a);
  const locks=new Set([...limitsOf(c),...limitsOf(e)]);
  if(!isOfAge(c)||!isOfAge(d)||[e,rev].some(x=>familyBond(x)||x?.boundary==='friends'||/仅限?友情|纯友谊|师徒/.test(x?.label||'')))locks.add('love');
  if([e,rev].some(x=>x?.boundary==='rival'||x?.label==='宿敌'))for(const k of ['like','close','need','love'])locks.add(k);
+ if(r&&!romanceAllowed(r,a,b))locks.add('love');
  return locks
 }
 function seedBond(e){
@@ -29,6 +30,12 @@ function seedBond(e){
  else if(/对手|竞争|劲敌/.test(s))Object.assign(f,{like:28,hate:34,respect:47,envy:10});
  else if(/戒|怀疑|提防|不信/.test(s))Object.assign(f,{like:24,hate:16,close:3});
  else if(/嫉妒|妒忌/.test(s))Object.assign(f,{envy:44,like:31,respect:37});
+ else if(/患难之交/.test(s))Object.assign(f,{like:75,close:61,need:18,respect:54});
+ else if(/救命恩人/.test(s))Object.assign(f,{like:69,respect:70,need:31,close:32});
+ else if(/精神依靠/.test(s))Object.assign(f,{like:69,close:55,need:60,respect:42});
+ else if(/暧昧/.test(s))Object.assign(f,{like:70,close:43,love:34});
+ else if(/决裂/.test(s))Object.assign(f,{like:10,hate:53,close:3});
+ else if(/同盟|利益伙伴/.test(s))Object.assign(f,{like:54,close:22,respect:46});
  else if(/挚友|知己|生死之交|闺蜜|发小/.test(s))Object.assign(f,{like:78,close:72,need:25,respect:48});
  else if(/依赖|依恋|依靠/.test(s))Object.assign(f,{like:65,close:48,need:58,respect:44});
  else if(/崇拜|敬|师徒|仰慕/.test(s))Object.assign(f,{like:58,close:25,respect:69});
@@ -69,7 +76,7 @@ const bondColors=['#fd908f','#efbf7f','#ff99ca','#7ee0d3','#9cbdfd','#b9a8ea'];
 function bondStrength(f){return Math.max(f.hate,f.envy,f.love,f.close,f.need,f.respect*.85,Math.abs(f.trust-50)*1.6,Math.abs(f.like-40))}
 function trustAfter(r,a,b,delta,important=false){
  const base=trustOf(r,a,b);
- if(!delta||bondLimits(a,b).has('trust'))return base;
+ if(!delta||initialEdge(a,b)?.fixedTie||bondLimits(a,b).has('trust'))return base;
  // Small talk alone should not push every friendship to complete trust.
  const ease=delta>0&&!important?maxMin((96-base)/30,0,1):1;
  const amount=Math.max(ease===1?1:0,Math.round(Math.abs(delta)*heartRate(r)*ease));
@@ -85,7 +92,7 @@ function bondBook(r){
  if(db&&db.size===r.log.length&&db.last===r.log[0]?.id)return db;
  let n=r.log.length-(db?.size||0);
  if(!db||n<=0||r.log[n]?.id!==db.last){
-  db={pairs:new Map(),rows:new Map(),facts:new Map(),size:0};n=r.log.length
+  db={ties:new Map(),pairs:new Map(),rows:new Map(),facts:new Map(),size:0};n=r.log.length
  }
  for(let i=n-1;i>=0;i--){
   const l=r.log[i],rows=l.shifts||eventShifts(r,db,l,true);
@@ -100,6 +107,7 @@ function bondBook(r){
    if((l.reverse||l.kind==='distort')?(a===l.b&&b===l.a):(a===l.a&&b===l.b))f.trust=l.trust;
    pair.trail.push({l,row})
   }
+  tieStep(db,l,rows)
  }
  db.size=r.log.length;db.last=r.log[0]?.id;bondBooks.set(r,db);return db
 }
@@ -110,18 +118,23 @@ function projectedBond(db,a,b){
   pair.values=seedBond(initialEdge(a,b));pair.seed=edgeSignature(a,b);
   for(const {row} of pair.trail)heartKeys.forEach((k,j)=>{pair.values[k]=maxMin(pair.values[k]+row[j+3])})
  }
- const f=pair?.values;
+ const f=initialEdge(a,b)?.fixedTie?null:pair?.values;
  return enforceBond(f?{...f}:seedBond(initialEdge(a,b)),a,b)
 }
 function feelings(r,a,b){
  const f=projectedBond(r?bondBook(r):null,a,b);
- if(r)f.trust=trustOf(r,a,b);
+ if(r){
+  if(!r.isPast)f.trust=trustOf(r,a,b);
+  Object.defineProperty(f,'tie',{value:relationState(r,a,b).label})
+ }
  return f
 }
 function recordEncounter(r,l){
  assignSite(r,l);
  if(typeof stampHurt==='function')stampHurt(r,l);
- l.shifts=eventShifts(r,bondBook(r),l,false);
+ stampSocial(r,l);
+ l.shifts=eventShifts(r,bondBook(r),l,false).filter(([a,b])=>!initialEdge(a,b)?.fixedTie);
+ if(l.ensemble)for(const row of l.shifts)if(!romanceAllowed(r,row[0],row[1]))row[7]=0;
  r.log.unshift(l);
  l.inner=innerIndex(r).events.get(l.id).map(storeMindRow);
  noteTurningPoint(r,l);
@@ -159,12 +172,14 @@ function affinity(a,b){
  return value%5===0
 }
 function eventShifts(r,db,l,legacy){
+ if(l.ensemble)return ensembleShifts(r,db,l);
+ if(l.tieVerdict)return [[l.a,l.withId,'conflict',0,0,0,0,0,0,0,0]];
  const {a,b}=l;if(!b||a===b||!who(a)||!who(b)||l.stage==='vow')return [];
  const rows=[],rate=legacy?1:heartRate(r),flip=l.reverse||l.kind==='distort';
  const [from,to]=flip?[b,a]:[a,b];
  function write(x,y,reason,drift){
   if(!x||!y||x===y||!who(x)||!who(y))return;
-  const f=projectedBond(db,x,y),locked=bondLimits(x,y);
+  const f=projectedBond(db,x,y),locked=bondLimits(x,y,legacy?null:r);
   const delta=heartKeys.map(k=>{
    if(k==='trust')return x===from&&y===to?l.delta:0;
    if(locked.has(k)||!drift[k])return 0;
@@ -203,7 +218,7 @@ function eventShifts(r,db,l,legacy){
   }
   if(f.envy&&((favorable&&warm)||['kept','mended','guard'].includes(kind)))drift.envy=l.motive==='envy'?-14:-4;
   if((kind==='kept'||(!l.kind&&warm&&['care','bond','risk'].includes(l.tag)))&&f.like>=60&&f.trust>=55&&f.hate<20){
-   if(f.love>0||(affinity(x,y)&&f.close>=46&&!initialEdge(x,y)?.label?.includes('友')))drift.love=l.motive==='love'?5:3
+   if(f.love>0||f.close>=46&&(r.romance==='choose'&&!legacy||affinity(x,y)&&!initialEdge(x,y)?.label?.includes('友')))drift.love=l.motive==='love'?5:3
   }
   write(x,y,reason,drift)
  }
@@ -244,8 +259,8 @@ function heartScene(r,a,b,prev){
  const quiet=a.traits[0]<40||a.traits[3]<30||/内向|寡言|腼腆|含蓄/.test(a.personality);
  if(heartConflict(r)&&f.envy>=14)pool.push('envy','envy');
  if(heartConflict(r)&&(f.trust<38||f.hate>=40))pool.push('doubt','doubt');
- if(f.hate<40&&f.trust>=38){
-  if(f.love>=24)pool.push('love','love');
+ if(f.hate<40&&f.trust>=38&&!relationState(r,a.id,b.id).parted){
+  if(f.love>=24&&romanceAllowed(r,a.id,b.id)&&!relationState(r,a.id,b.id).parted&&!relationState(r,a.id,b.id).pending)pool.push('love','love');
   if(f.need>=40)pool.push('rely');
   if(f.like>=60||f.close>=44)pool.push(quiet?'quiet':'seek')
  }

@@ -24,7 +24,7 @@ function weighted(arr,score){
 }
 function buildSetup(r){
  let venue=r?.venue||Object.keys(venues).find(k=>venues[k].theme===w.theme)||'own';
- return {...heartOptions(r),id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
+ return {...socialSettings(r),...heartOptions(r),id:r?.id||'',name:r?.name||venues[venue].name,cast:r?[...r.cast]:w.chars.slice(0,5).map(c=>c.id),bondPace:r?.bondPace||'自然',style:r?.style||'自然发展',weather:r?.weather||'晴朗',venue}
 }
 function resetSpaceView(){spaceSetup=null;eventLimit=8;selectedDay='all';speed=1;footView='';resetFootFilters()}
 function makePerson(id,time){return {id,energy:85,mood:'平静',last:time-4}}
@@ -36,6 +36,7 @@ function startRoom(form){
  }
  if(r.name!==form.name)delete r.sceneName;
  applyHeartOptions(r,form);
+ Object.assign(r,socialSettings({...r,...form}));
  Object.assign(r,{name:form.name,cast:[...form.cast],venue:form.venue,weather:form.weather,style:form.style,bondPace:form.bondPace||"自然"});
  for(let id of r.cast)if(!getPerson(r,id))r.people.push(makePerson(id,r.time));
  w.spaceId=r.id;
@@ -50,11 +51,12 @@ function startRoom(form){
  return r
 }
 function trustOf(r,a,b){
- if(bondLimits(a,b).has('trust'))return maxMin(initialEdge(a,b)?.trust??50);
+ if(initialEdge(a,b)?.fixedTie||bondLimits(a,b).has('trust'))return maxMin(initialEdge(a,b)?.trust??50);
  const edge=r.bonds.find(e=>e.a===a&&e.b===b);
  return edge?.trust??w.rels.find(e=>e.a===a&&e.b===b)?.trust??50
 }
 function setTrust(r,a,b,n){
+ if(initialEdge(a,b)?.fixedTie)return;
  let e=r.bonds.find(k=>k.a===a&&k.b===b);
  if(!e){e={a,b};r.bonds.push(e)}
  e.trust=maxMin(n)
@@ -69,6 +71,12 @@ function stepRoom(r,manual=null,group=null){
  if(cast.length<2)return;
  if(!manual&&!r.map&&!clocking.has(r)){const continuation=scheduledPlan(r)||scheduleMemory(r);if(continuation){settleTogether(r);return continuation}}
  if(!clocking.has(r))spendEncounter(r,[...members,manual?.hearer]);
+ if(!manual&&r.activity==='quiet'&&r.log.length&&Math.random()<.33){
+  for(const id of members){const p=getPerson(r,id);if(p)p.energy=maxMin(p.energy+5)}
+  if(!clocking.has(r))settleTogether(r);
+  return
+ }
+ if(!manual){const multi=collectiveScene(r,members);if(multi){if(!clocking.has(r))settleTogether(r);return multi}}
  const night=r.time%24<6||r.time%24>=22;
  for(let p of r.people)p.energy=maxMin(p.energy+(night?12:4));
  const actorWeight=c=>{
@@ -77,7 +85,7 @@ function stepRoom(r,manual=null,group=null){
  };
  const a=cast.find(c=>c.id===manual?.a)||weighted(cast.filter(c=>c.id!==manual?.b),actorWeight);
  const others=cast.filter(c=>c!==a);
- const b=others.find(c=>c.id===manual?.b)||weighted(others,c=>actorWeight(c)*encounterWeight(r,a.id,c.id)*(seekRepair(psyche(r,a.id),c.id)?2.5:1));
+ const b=others.find(c=>c.id===manual?.b)||weighted(others,c=>actorWeight(c)*socialWeight(r,a.id,c.id)*encounterWeight(r,a.id,c.id)*(seekRepair(psyche(r,a.id),c.id)?2.5:1));
  const pa=getPerson(r,a.id),pb=getPerson(r,b.id);
  const venueSite=siteFor(r,a.id);
  let theme=r.map?({fantasy:'sky',east:'eastern',palace:'eastern',island:'modern',campus:'modern',city:'modern',future:'cyber'}[r.map.theme]||'any'):venues[r.venue].theme||w.theme,prev=r.log.slice(0,27);
@@ -90,9 +98,11 @@ function stepRoom(r,manual=null,group=null){
  const base=trustOf(r,a.id,b.id),otherTrust=trustOf(r,b.id,a.id);
  const fa=feelings(r,a.id,b.id),fb=feelings(r,b.id,a.id);
  const mindA=psyche(r,a.id),mindB=psyche(r,b.id);
- const scenario=(!manual&&(impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)||localScene(venueSite,prev,r)))||weighted(pool,s=>{
+ const scenario=(!manual&&(tieProposal(r,a,b,fa,fb,prev)||impulseScene(r,a,b,prev,mindA,fa)||heartScene(r,a,b,prev)||localScene(venueSite,prev,r)))||weighted(pool,s=>{
   let n=styles[r.style][tagList.indexOf(s.tag)];
   if(s.place===theme)n*=4;
+  if(r.drama==='calm')n*=['risk','conflict','mystery'].includes(s.tag)?.4:1.4;
+  if(r.drama==='intense')n*=['risk','conflict','mystery'].includes(s.tag)?1.95:.78;
   if(prev.slice(0,8).some(l=>l.tag===s.tag&&[l.a,l.b].includes(a.id)&&[l.a,l.b].includes(b.id)))n*=.18;
   if(s.tag==='care')n*=.5+(a.traits[6]+a.traits[10])/170;
   if(s.tag==='risk')n*=.5+mindA.mind[4]/92;
@@ -110,7 +120,7 @@ function stepRoom(r,manual=null,group=null){
  });
  const tag=manual?.tag||scenario.tag;
  let moodEffect=(['戒备','不悦'].includes(pa.mood)?-6:0)+(['安心','愉快'].includes(pb.mood)?6:0);
- let chance=maxMin(tideChance(r,a.id,b.id,tag)+(base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
+ let chance=maxMin(socialBias(r,b.id,a.id)+tideChance(r,a.id,b.id,tag)+(base+otherTrust)/2+8+(mindResponse(mindA,tag)+mindResponse(mindB,tag))/2+moodEffect+bondChance(fa,fb)+planImpulse(r,a.id,b.id)+(gentle?6:0)-(tag==='conflict'?22:0)+(tag==='care'?19:0)-(tense?5:0)+(r.style==='温馨日常'?14:0),8,96);
  const warm=Math.random()*100<chance;
  const spot=venueSite?venueSite.name:scenario.title==='午夜配送单'?(r.sceneName||r.name):pick(venues[r.venue].spots);
  const sub=s=>s.replace(/\{(A|B|R)\}/g,(_,k)=>({A:a.name,B:b.name,R:spot})[k]);
@@ -131,7 +141,7 @@ function stepRoom(r,manual=null,group=null){
    pick(['“等你把瞒着我的事也说出来，再谈吧。”两人间又隔开了半步。','“你是早就知道了，还是刚刚才发现？”'+a.name+'的迟疑让气氛有些尴尬。']))
  }
  let bystander;
- if(!manual&&!scenario.motive&&!scenario.impulse&&cast.length>=3&&Math.random()<.32){
+ if(!manual&&!scenario.pairStep&&!scenario.motive&&!scenario.impulse&&cast.length>=3&&Math.random()<.32){
   bystander=weighted(cast.filter(c=>c!==a&&c!==b),actorWeight);
   const pc=getPerson(r,bystander.id);
   pc.mood=warm?'愉快':'疑惑';pc.last=r.time;pc.energy=maxMin(pc.energy-3);
@@ -152,6 +162,7 @@ function stepRoom(r,manual=null,group=null){
  pa.mood=mood[tagList.indexOf(tag)];pb.mood=warm?pick(['愉快','安心','好奇']):pick(['疑惑','失落','戒备']);
  pa.energy=maxMin(pa.energy-(tag==='risk'?16:9));pb.energy=maxMin(pb.energy-7);
  const l={id:uid(),time:r.time,title,summary,body:summary+'\n\n'+ending,tag,weather:r.weather,a:a.id,b:b.id,na:a.name,nb:b.name,delta,trust,manual:!!manual,place:r.name,outcome:warm?'warm':'cold',moodA:pa.mood,moodB:pb.mood};
+ if(scenario.pairStep){l.pairStep=warm?'together':'pause';l.sealed=true;l.fact=l.body}
  if(scenario.impulse){l.impulse=scenario.impulse;l.fact=endMark(summary);if(tideTags[l.impulse]){l.sealed=true;l.fact=l.body}}
  if(scenario.motive){l.motive=scenario.motive;l.fact=sub(warm?scenario.warmFact:scenario.coldFact)}
  if(manual?.visibility==='all')l.crowd=members.join(',');
@@ -194,7 +205,7 @@ function roomConfig(){
  ${field('空间名称','name',f,'填写房间或地点名称',0,36,'data-input="roomName"')}
  <label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
  <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
- ${heartSetupField(f)}
+ ${heartSetupField(f)}${socialPanel(f)}
  <div class="formbar"><h3>参与角色 <span class="count">${f.cast.length}</span></h3>
  <div class="row">${available.length>=2?btn(available.length===f.cast.length?'清空':'全选','allRoom','','link'):''}${btn('创建角色','editChar','plus','link')}</div></div>
  ${available.length?`<div class="roomactors">${available.map(c=>`<button class="member ${f.cast.includes(c.id)?'chosen':''}" data-act="roomActor" data-id="${c.id}" aria-pressed="${f.cast.includes(c.id)}">${ava(c)}<div><b>${esc(c.name)}</b><span>${esc(c.role||'角色')}</span></div>${f.cast.includes(c.id)?I('check',16):''}</button>`).join('')}</div>`:''}
@@ -272,6 +283,6 @@ actions.copyEvent=id=>{const l=eventById(id);copyText(l.title+'\n'+l.place+' · 
 actions.saveEvent=id=>{
  pauseClock(false);const l=eventById(id);
  if(!l||w.stories.some(s=>s.id===l.storyId))return;
- const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,lineId:l.lineId||"",title:l.title,names:[l.na,l.nb,l.nc].filter(Boolean),cast:[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
+ const story={id:uid(),storyDay:roomDay(l),spaceId:activeRoom().id,originId:l.ref||l.id,sourceEvent:l.id,lineId:l.lineId||"",title:l.title,names:l.ensemble?ensembleNames(l):[l.na,l.nb,l.nc].filter(Boolean),cast:l.ensemble?ensembleIds(l):[l.a,l.b,l.c].filter(Boolean),event:l.summary,body:l.place+' · '+simTime(l.time,l.minute)+' · '+l.weather+'\n\n'+l.body,canon:false,mood:'自由空间',engine:'自由空间',time:Date.now(),fav:false};
  l.storyId=story.id;w.stories.unshift(story);save();render();toast('已存入故事集 · 番外')
 };

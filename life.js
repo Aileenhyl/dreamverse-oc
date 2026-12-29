@@ -246,7 +246,7 @@ function lifeFree(r,p,c,options){
   const place=visible?p.at:known.get(id);
   if(!place||!options.some(x=>x.id===place))continue;
   const f=feelings(r,p.id,id),repair=seekRepair(stateOfMind,id);
-  if(id===c.lifeSeek||repair||f.hate<35&&f.trust>=48)company.push({id,place,visible,repair,score:(id===c.lifeSeek?160:0)+(repair?110:0)+f.trust+f.like*.22+f.need+f.close*.2})
+  if(id===c.lifeSeek||repair||f.hate<35&&f.trust>=48)company.push({id,place,visible,repair,score:(socialWeight(r,c.id,id)-1)*68+(id===c.lifeSeek?160:0)+(repair?110:0)+f.trust+f.like*.22+f.need+f.close*.2})
  }
  const friend=company.sort((a,b)=>b.score-a.score)[0];
  if(friend&&(!alone||friend.repair||friend.id===c.lifeSeek)&&Math.random()<(friend.id===c.lifeSeek||friend.repair ? .82 : Math.min(.73,.2+lonely/110+traits[0]/380))){

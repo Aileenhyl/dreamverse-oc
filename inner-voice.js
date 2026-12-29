@@ -165,6 +165,10 @@ const composeInnerVoice=(()=>{
   // Give the two speakers opposite gesture variants in a shared beat.
   const variant=watch?index:lineIndex(l.a,surface)+ordinal+Math.floor(Math.max(0,l.time||0)/6)+(b?3:0);
   const gesture=name+gestures[variant%gestures.length];
+  if(l.rumor&&whisperVoice(l,id))return {gesture,thought:whisperVoice(l,id)};
+  if(l.tieVerdict)return {gesture,thought:l.tieVerdict==='break'?'原来我也可以先说再见。':'这一次，我想听听接下来会有什么不同。'};
+  if(l.pairStep)return {gesture,thought:l.pairStep==='together'?'以后可以大大方方地牵手了。':a?'该说的话我已经说了，等一个答案吧。':'等我想清楚，再好好回答。'};
+  if(l.ensemble)return {gesture,thought:ensembleVoice(l,id)};
   if(!watch&&tideVoices[l.impulse])return {gesture,thought:tideVoices[l.impulse][a?0:1]};
   if(l.weave&&code!=='envy')return {gesture,thought:loomThought(l,id)};
   if(l.yearKind&&code!=='envy')return {gesture,thought:feastThought(l,id,masked)};

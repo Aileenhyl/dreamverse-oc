@@ -44,7 +44,7 @@ function assignSite(r,l){
  if(l.stage==='missed'&&!canMeet(r,l.a,l.b)){
   l.awaySite=siteFor(r,l.a)?.id||'';l.awayPlace=siteFor(r,l.a)?.name||'途中'
  }
- if(l.yearKind||l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
+ if(l.ensemble||l.yearKind||l.kind||l.arc||l.sealed||(l.manual&&!l.spill)||l.motive||l.impulse)return;
  // Only a raised voice within one short connecting path can carry. Never
  // copy the source fact, outcome, private subtext or full line into memory.
  if(!l.spill&&(!['conflict','risk'].includes(l.tag)||Math.random()>.58))return;
@@ -62,6 +62,7 @@ function nearbyListeners(r,site){
 }
 function interruptKind(l){
  if(l.tide)return '';
+ if(l.ensemble||l.tieVerdict)return l.tag==='conflict'?'争执与险情':'感情转折';
  if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';
  if(l.weave)return '剧情线与物品';
  if(l.yearKind)return '节日与纪念';
