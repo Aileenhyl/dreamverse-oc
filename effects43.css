@@ -1,0 +1,24 @@
+.effects43{container-type:inline-size;margin-top:22px;min-width:0}
+.effects43 h3{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:16px;line-height:1.55;font-weight:600}
+.effects43 h3 small{font:400 13px/1.5 system-ui;color:var(--muted)}
+.efBlock43{border:1px solid var(--line);border-radius:11px;margin:7px 0;overflow-wrap:anywhere}
+.efBlock43:has(.efHead43 input:checked){border-color:#ae95f85c;background:#ab97ff08}
+.efHead43{min-height:46px;display:flex;align-items:center;cursor:pointer;gap:9px;padding:9px 14px;font-size:15px;color:#dad9f1}
+.efHead43:hover{background:#af91ff0c;border-radius:inherit}
+.efHead43 input,.efNeeds43 input{margin:0;flex:none}
+.efHead43 svg{color:#bda5fe;margin-left:3px}
+.efHead43:has(input:checked){color:var(--light);font-weight:500}
+.efFields43{padding:2px 15px 15px;display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.efBlock43:not(:has(.efHead43 input:checked)) .efFields43,.effects43:not(:has([name=efItem]:checked)) .efNeeds43{display:none}
+.efFields43 .field{margin:0;min-width:0}
+.efFields43 select{text-overflow:ellipsis}
+.efFields43 p,.efHint43,.efNeeds43 .checkline{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.efFields43 p{margin-top:-7px}
+.efHint43{color:var(--gold)}
+.efNeeds43 .checkline{display:flex;align-items:center;gap:8px;font-size:14px;color:#dedbf1;cursor:pointer}
+.efPair43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@container(max-width:450px){
+ .efHead43{padding:9px 11px}
+ .efFields43{padding:2px 11px 12px}
+ .efPair43{grid-template-columns:minmax(0,1fr)}
+}

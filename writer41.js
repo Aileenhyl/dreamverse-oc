@@ -190,8 +190,8 @@ actions.previewWriter41=()=>{
  const foot=btn('返回修改','close')+'<div class="spacer"></div>'+(original?
   btn('确认更新原文','publishWriter41','check','btn primary','update'):
   (target!==true?accept('extra','存为番外'):'')+(target!==false?accept('canon','写入正史'):''));
- const note=original?'确认后将替换原文，保留原来的分类和收藏状态。':
-  (section?'将收录到「'+section+'」。':'这份旧草稿尚未分类，请选择正史或番外。')+'正文不会自动写入角色记忆。';
+ const note=original?'确认后将替换原文，保留原来的分类和收藏状态。已写回的事实不会跟随修改。':
+  (section?'将收录到「'+section+'」。':'这份旧草稿尚未分类，请选择正史或番外。')+'正文不会自动写入角色记忆。正史收录后可在故事里点「写回自由空间」。';
  show('预览'+(section||'故事'),`<p class="writerNote41">${note}</p><h3>${esc(d.title.trim())}</h3>
   <div class="storymeta">${esc(byline41(d).join('、')||'未指定角色')} · ${wordCount41(d.body)}</div>
   <div class="prose">${esc(d.body)}</div>`,foot,'medium writerPreview41')
@@ -208,5 +208,5 @@ actions.publishWriter41=mode=>{
  w.manuscripts41=manuscripts41().filter(m=>m!==d);
  bookMode=groupLabel41(original?.canon??(mode==='canon'));bookQuery='';resetBookDates();
  modal.close();save();render();window.scrollTo(0,0);
- if(saveState!=='尚未保存')toast(original?'已更新原文':mode==='canon'?'已写入正史':'已存为番外')
+ if(saveState!=='尚未保存')toast(original?'已更新原文':mode==='canon'?'已收录正史 · 打开故事可写回自由空间':'已存为番外')
 };

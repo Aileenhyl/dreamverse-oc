@@ -60,6 +60,7 @@ function recoverInner(p,time,legacy=false){
  return res
 }
 function innerCast(l){
+ if(l.fact43)return [];
  const ids=[l.a,l.b];
  if(l.ensemble&&l.crowd)ids.push(...l.crowd.split(','));
  if(!l.kind&&!l.arc&&!l.sealed)ids.push(l.c,l.ear,...(l.crowd||'').split(','));

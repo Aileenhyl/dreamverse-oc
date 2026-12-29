@@ -10,7 +10,7 @@ function arcStory41(r,line){
 function collectionSource41(r,kind,id,entry){
  if(!r||r!==activeRoom()||!fullChronicle())return;
  if(kind==='event'){
-  const e=entry||r.log.find(l=>l.id===id);if(!e)return;
+  const e=entry||r.log.find(l=>l.id===id);if(!e||e.fact43)return;
   const saved=w.stories.find(s=>s.engine==='自由空间'&&!s.arcEnd&&
    ((s.id===e.storyId&&(!s.spaceId||s.spaceId===r.id))||(s.spaceId===r.id&&s.sourceEvent===id)));
   return {end:id,saved,entry:e,make:()=>eventStory41(r,e)}

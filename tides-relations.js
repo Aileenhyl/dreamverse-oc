@@ -48,7 +48,7 @@ function tieStep(db,l,rows){
   if(t.locked)continue;
   const f=projectedBond(db,a,b),g=projectedBond(db,b,a);
   const direct=rows.filter(v=>v[0]===a&&v[1]===b),row=direct[0];
-  const met=row&&!['saw','heard','clarified'].includes(row[2])&&!l.tieVerdict;
+  const met=row&&!l.fact43&&!['saw','heard','clarified'].includes(row[2])&&!l.tieVerdict;
   if(met)t.meetings++;
   const down=met&&direct.some(v=>v[4]<=-3||v[3]<=-3||v[10]>=4);
   const up=met&&!down&&direct.some(v=>v[4]>=2||v[3]>1||v[5]>1);

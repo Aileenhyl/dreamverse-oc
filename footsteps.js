@@ -71,6 +71,7 @@ function footPublicEntry(r,l){
  <p>${esc(l.summary)}${spoken?'\n\n'+esc(spoken):''}</p><p class="outMoves">${esc(gestures)}</p></article>`
 }
 function footAuthorEntry(r,l,first){
+ if(l.fact43)return entryFact43(r,l,first);
  const tag=l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';

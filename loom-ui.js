@@ -44,7 +44,7 @@ function openLineForm(data){
  const gate=data.gate||'auto';
  show(data.id?'调整伏笔':'埋下伏笔',`<form id="editor" class="loomForm">
  <div class="loomSection"><small>仅上帝视角可查看完整设定</small>${btn('随机灵感','lineIdea','dice','link')}</div>
- ${!data.id&&!data.itemId?`<label class="field">起始纪事<select data-change="source40">${opt('','独立剧情线',data.source)}${r.log.filter(l=>!l.lineId&&here(r,l.a)).map(l=>opt(l.id,atMinute(worldMinutes(l))+' · '+trim(l.title,32),data.source)).join('')}</select></label>`:''}
+ ${!data.id&&!data.itemId?`<label class="field">起始纪事<select data-change="source40">${opt('','独立剧情线',data.source)}${r.log.filter(l=>!l.lineId&&here(r,l.a)).map(l=>opt(l.id,atMinute(worldMinutes(l))+' · '+trim(l.fact43?'正史记忆 · '+l.fact:l.title,32),data.source)).join('')}</select></label>`:''}
  ${field('剧情线名称 *','title',info,'例如，银色怀表',0,60,'required')}
  ${lineFields42(r,data)}
  ${field('表面线索 *','surface',info,'角色最早能够察觉的异常',2,1000,'required')}

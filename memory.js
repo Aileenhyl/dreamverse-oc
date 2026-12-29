@@ -20,6 +20,7 @@ function fillNames(s,l,listener){
  return s.replace(/\{(A|B|C|R)\}/g,(_,k)=>({A:l.na,B:l.nb,C:listener||l.nc||'同行的人',R:l.place})[k])
 }
 function knownFact(l){
+ if(l.fact43)return l.fact;
  if(l.rp39||l.mail39)return l.body;
  if(l.ensemble||l.pairStep||l.tieVerdict||l.weave||l.yearKind||l.arc||l.motive||l.impulse)return l.fact;
  if(l.kind==='confide')return l.fact;
@@ -49,7 +50,7 @@ function indexEvent(data,l){
  if(!thread){
   data.roots.set(l.id,line);
   if(l.arc)data.arcs.push(line);
-  else if(!l.weave&&(l.manual||Math.abs(l.delta)>=4||line.secret)){line.pivotal=true;data.landmarks.push(line)}
+  else if(!l.weave&&!l.fact43&&(l.manual||Math.abs(l.delta)>=4||line.secret)){line.pivotal=true;data.landmarks.push(line)}
  }else if(l.wrong&&!line.pivotal){line.pivotal=true;data.landmarks.push(line)}
  data.events.set(l.id,line);line.events.push(l);
  function add(id,mode,statement,source='',incorrect=false){
@@ -57,7 +58,8 @@ function indexEvent(data,l){
   const item={id,mode,statement,source,incorrect,acquired:l.time,minute:l.minute||0,origin:root.id,evidence:l.id};
   line.holders.set(id,item)
  }
- if(l.arc){
+ if(l.fact43)factReaders43(l,add);
+ else if(l.arc){
   add(l.a,'direct',l.fact);
   if(l.b)add(l.b,'direct',l.fact)
  }else if(!thread){
@@ -97,6 +99,7 @@ const mindOf=(r,id)=>indexRoom(r).byPerson.get(id)||{known:new Map(),history:[]}
 const incident=(r,id)=>indexRoom(r).events.get(id);
 const wasThere=(r,id,root)=>mindOf(r,id).known.get(root);
 function memoryOptions(r,line){
+ if(line.origin.fact43)return [];
  if(line.origin.mail39||line.origin.rp39&&line.secret)return [];
  if(line.origin.tieVerdict||line.origin.pairStep||line.origin.ensemble&&line.secret||tideTags[line.origin.impulse]||line.origin.weave||line.origin.arc||line.origin.yearKind&&line.secret)return [];
  const pairs=[],members=r.cast.filter(who),o=line.origin,h=line.holders;
@@ -132,7 +135,7 @@ function nextMemory(r){
  const db=indexRoom(r),recent=r.log[0];
  if(!recent)return null;
  const streak=r.log.slice(0,3).filter(l=>l.ref).length;
- const forced=!recent.arc&&!recent.ref&&(r.log.length===1||recent.manual||recent.kind==='confide');
+ const forced=!recent.fact43&&!recent.arc&&!recent.ref&&(r.log.length===1||recent.manual||recent.kind==='confide');
  const hot=recent.kind==='distort';
  if(!forced&&Math.random()>Math.min(.87,(hot?.72:streak===3?.12:streak===2?.27:.54)*(r.activity==='quiet'?.77:r.activity==='busy'?1.18:1)))return null;
  const threads=[...new Set(r.log.slice(0,55).map(l=>db.events.get(l.id)))];
@@ -273,6 +276,7 @@ function personWords(s,root,speaker,listener=''){
 }
 function personalVersion(row,id){
  const {event:l,seen:k,role,origin}=row;
+ if(l.fact43)return ownFact43(row);
  if(l.rp39||l.mail39)return {title:l.title,body:k.statement,mode:l.mail39?'通讯':l.sealed?'私下交谈':'在场',mood:'',time:l.time};
  if(l.arc)return planPersonal(l,id);
  if(l.ear===id&&k.mode==='fragment')return {title:'只听清了半句',body:k.statement,mode:'听见片段',mood:'疑惑',time:l.time};

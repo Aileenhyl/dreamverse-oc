@@ -184,7 +184,7 @@ function roleAdvance39(r,minutes,chat=false){
   clocking.add(r);
   try{
    settleTogether(r);
-   if(!r.minute&&!shouldDecide(r)){
+   if(!r.minute&&!shouldDecide(r)&&!(r.missions43?.length&&missionTick43(r,frozen))){
     const groups=availableGroups(r).map(g=>g.filter(x=>!frozen.has(x))).filter(g=>g.length>=2);
     if(groups.length&&!scheduleOther39(r,frozen))stepRoom(r,null,pick(groups))
    }

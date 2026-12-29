@@ -141,8 +141,8 @@ function copyName(name,tag){
 actions.prefs=()=>show('偏好设置',`
  <div class="settingline"><b>故事字号</b>${toggles(['标准','大字','特大'],({18:'标准',20:'大字',22:'特大'})[state.font],'font')}</div>
  <div class="settingline"><label for="reduce">减少动态效果</label><input id="reduce" type="checkbox" data-change="reduce" ${state.reduce?'checked':''}></div>
- <h3 class="labelhead">造梦纪 V4.2 · 经纬</h3>
- <p class="sub">在「未完的事」里，点剧情线旁的「设置」就能单独选择推进模式、分类和置顶。点「角色计划」中的名字，可以给同一个人安排多项目标和心愿。</p>
+ <h3 class="labelhead">造梦纪 V4.3 · 因果</h3>
+ <p class="sub">打开故事集中的正史，点「写回自由空间」，选择谁亲历、谁听说，再决定物品、信任和调查线的变化。也可以在「自由空间 → 未完的事 → 秘密任务」里，为同一场戏的不同角色安排各自的目的。</p>
  <h3 class="labelhead">入梦</h3>
  <p class="sub">进入自由空间，点「扮演」选择自己要扮演的角色。直接交谈、回信、赴约，或者留一点时间给自己。</p>
  ${btn('试演「第九声之前」','intro39','moon','link')}

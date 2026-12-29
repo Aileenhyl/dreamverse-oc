@@ -71,7 +71,7 @@ function branchFrom(r,n){
  fork.log=structuredClone(r.log.slice(r.log.length-n.count));
  const pins=new Map(n.pins);
  for(const l of fork.log){
-  delete l.storyId;
+  if(!l.fact43)delete l.storyId;
   if(pins.has(l.id))l.yearPin=pins.get(l.id);else delete l.yearPin
  }
  if(fork.map)ensureLife(fork);

@@ -1,0 +1,77 @@
+/* Secret assignments use the same desk and author dialog as actor plans. */
+.m43sample,.m43filter,.m43entry,.m43icons,.m43num,.m43panel header,.m43ops,.m43summary{display:flex;align-items:center;gap:12px}
+.m43sample{background:#b098ff0a;border:1px solid var(--line);border-radius:13px;padding:16px;flex-wrap:wrap}
+.m43sample svg,.m43num,.m43panel .m43gate{color:var(--lilac)}
+.m43sample>div{flex:1 1 230px}
+.m43sample p,.m43help,.m43entry small,.m43panel small{color:var(--muted);font-size:14px;line-height:1.65;display:block}
+.m43sample p,.m43entry small{margin-top:4px}
+.m43filter,.m43summary{justify-content:space-between;flex-wrap:wrap}
+.m43filter{margin-bottom:12px}
+.m43filter label{display:flex;align-items:center;gap:9px;color:var(--muted);white-space:nowrap;font-size:14px}
+.m43filter select{margin:0;width:142px;font-size:14px;min-width:0;text-overflow:ellipsis}
+button.m43entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-top:1px solid var(--line);font-size:16px;text-align:left;padding:16px 8px;width:100%;line-height:1.5}
+button.m43entry:hover{background:#ad9cf411}
+.m43entry b,.m43panel b{font-weight:550}
+.m43icons{gap:0}
+.m43num{font-size:14px;gap:6px}
+.m43icons .avatar,.m43panel .avatar{width:36px;height:36px;border:2px solid #252340;border-radius:50%}
+.m43icons .avatar+.avatar{margin-left:-12px}
+.m43panel .mbody,.m43panel .mtop h2,.m43entry{overflow-wrap:anywhere}
+.m43panel .mfoot{flex-wrap:wrap}
+.m43panel .mfoot>.link:first-child{margin-right:auto}
+.m43summary{gap:5px 16px;margin-bottom:9px}
+.m43summary p{width:100%;line-height:1.65}
+.m43help{margin:0 0 13px}
+.m43assign,.m43card{min-width:0;padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:#9d93ed08}
+.m43assign+.m43assign,.m43card+.m43card{margin-top:12px}
+.m43assign header,.m43card header{gap:9px;flex-wrap:wrap}
+.m43assign header{margin-bottom:10px}
+.m43assign header b{margin-right:auto}
+.m43assign header .link,.m43ops .link{font-size:14px}
+.m43assign header .iconbtn{width:30px;height:30px}
+.m43fields,.m43heading{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px}
+.m43heading{grid-template-columns:minmax(0,1fr) minmax(105px,27%)}
+.m43form .field,.m43form select,.m43form input{min-width:0;text-overflow:ellipsis}
+.m43form .field{margin-bottom:12px}
+.m43assign summary{font-size:14px;color:var(--lilac);cursor:pointer;padding:4px 0}
+.m43assign details[open] summary{margin-bottom:9px}
+.m43assign details .field:last-child{margin-bottom:0}
+.m43card header>div{flex:1;min-width:0}
+.m43card>p{line-height:1.7;font-size:16px;margin-top:10px;white-space:pre-wrap}
+.m43badge{color:var(--gold);background:#eac08a0f;border-radius:6px;font-size:13px;padding:4px 7px}
+.m43badge.won{color:#94dcca;background:#9ee9d011}
+.m43badge.lost,.m43badge.late{color:#efacbe;background:#e493af10}
+.m43card>small{margin-top:4px}
+.m43ops{gap:12px;flex-wrap:wrap;margin-top:5px}
+.m43history{padding-left:18px;color:var(--lilac)}
+.m43history li{padding:0 0 13px 3px}
+.m43history p{font-size:15px;line-height:1.7;color:#e4e1ef;margin-top:3px}
+@container(max-width:510px){
+ .m43filter{gap:6px}
+ .m43filter label,.m43filter select,.m43filter .link{font-size:13px}
+ .m43filter select{width:105px;padding:8px 26px 8px 6px}
+ .m43sample{padding:13px;gap:9px}
+ .m43sample>svg,.m43num svg,.m43filter .link svg{display:none}
+ .m43entry small,.m43sample p,.m43num{font-size:13px}
+ button.m43entry{padding:13px 3px;gap:7px;font-size:15px}
+ .m43icons .avatar{width:29px;height:29px}
+}
+@media(max-width:550px){
+ .m43panel .mbody{padding:14px 13px}
+ .m43assign,.m43card{padding:11px}
+ .m43assign header{gap:5px}
+ .m43panel small,.m43help,.m43assign header .link{font-size:13px}
+ .m43panel .mfoot{padding:12px;gap:6px}
+ .m43panel .mfoot button{padding:8px;font-size:14px}
+ .m43panel .mfoot .btn svg{display:none}
+ .m43fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+ .m43fields .field:nth-child(3){grid-column:1/-1}
+ .m43heading{grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+ .m43panel .avatar{height:30px;width:30px}
+}
+@media(max-width:365px){
+ .m43panel .mfoot .link svg,.m43assign .avatar{display:none}
+ .m43assign header .link{font-size:12px}
+ .m43panel .mfoot button{padding:7px 6px}
+ .m43fields{grid-template-columns:minmax(0,1fr)}
+}

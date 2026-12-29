@@ -1,6 +1,6 @@
 'use strict';
 // The section, filters and list limits belong to this room's view only.
-const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有计划'],items:['物品与信物','keepsake','件物品'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
+const deskNames41={lines:['剧情线','weave','条未完结'],actors:['角色计划','trail','人有计划'],missions:['秘密任务','mission43','组进行中'],items:['物品与信物','keepsake','件物品'],promises:['心愿与约定','knot','件进行中'],rumors:['待澄清','flow','条传言']};
 const atDesk41=()=>page==='space'&&footView==='plans'&&!!lineHost();
 function deskView41(r){
  const view=roomState40(r);
@@ -10,7 +10,7 @@ function deskBody41(r){
  const v=deskView41(r),key=v.key,lines=openLines(r),arcs=activeThreads(r),items=itemList(r);
  const actors=r.cast.map(who).filter(Boolean).map(c=>planOverview42(r,c));
  const rumors=pendingRepairs(r).sort((a,b)=>lastBeat(b).time-lastBeat(a).time);
- const count={lines:lines.length,actors:actors.filter(a=>a.plans.length).length,items:items.length,promises:arcs.length,rumors:rumors.length};
+ const count={lines:lines.length,actors:actors.filter(a=>a.plans.length).length,missions:missionCount43(r),items:items.length,promises:arcs.length,rumors:rumors.length};
  const nav=Object.entries(deskNames41).map(([k,[label,icon,unit]])=>{
   const mark=(k==='lines'&&waitingLine(r))||(k==='rumors'&&rumors.length);
   return `<button type="button" data-act="desk41" data-id="${k}" aria-pressed="${k===key}" aria-label="${label}，${count[k]} ${unit}">${I(icon,18)}<span>${label}</span><small class="${mark?'alert41':''}">${count[k]}</small></button>`
@@ -18,7 +18,8 @@ function deskBody41(r){
  let action='',body='',hint='';
  const disabled=r.cast.length<2?'disabled':'';
  const add=(label,act,id='',cls='btn soft',icon='plus')=>btn(label,act,icon,cls,id,disabled);
- if(key==='lines'){
+ if(key==='missions')body=missionDesk43(r);
+ else if(key==='lines'){
   action=v.lineFilter==='stored'?'':add('埋下伏笔','lineNew');
   hint=v.lineFilter==='stored'?'归档后停止推进，过往剧情与角色记忆仍保留。':disabled?'至少需要两位在场角色，才能埋下伏笔。':'空间默认 · '+loomModes[loomMode(r)]+'。点每条线旁的「设置」可单独调整。';
   body=lineList41(r,v,lines)
@@ -40,7 +41,7 @@ function deskBody41(r){
   body=deskRows41(v,key,rumors,l=>planCard(r,l))||deskEmpty41('flow','在场角色没有误信的传言')
  }
  return `<div class="rail41" role="group" aria-label="未完的事分类">${nav}${btn('推进设置','deskOptions41','settings','options41')}</div>
- <section class="section41" aria-label="${deskNames41[key][0]}"><header><div><h3>${deskNames41[key][0]}</h3><p>${esc(hint)}</p></div>${action?'<div class="tools41">'+action+'</div>':''}</header>${body}</section>`
+ <section class="section41" aria-label="${deskNames41[key][0]}">${key==='missions'?'':`<header><div><h3>${deskNames41[key][0]}</h3><p>${esc(hint)}</p></div>${action?'<div class="tools41">'+action+'</div>':''}</header>`}${body}</section>`
 }
 function itemList41(r,v,items,all=false){
  if(!items.length)return deskEmpty41('keepsake','这里还没有物品');

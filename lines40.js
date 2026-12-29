@@ -28,7 +28,7 @@ const {line40,stageContext40}=(()=>{
    }
   }
   const love=stance?.drawn&&!cold&&!bondLimits(b.id,a.id,r).has('love');
-  return {a,b,style,manner,cast,lines,safe,shared,love,cold,stance}
+  return {a,b,style,manner,cast,lines,safe,shared,love,cold,stance,room:r}
  }
  function context(d,id){
   const c=castContext(d,id);
@@ -189,6 +189,10 @@ const {line40,stageContext40}=(()=>{
   if(/你是谁|你叫什么|你叫什|怎么称呼你|你的名字|请自我介绍/.test(s))return a.name+'。|叫我'+a.name+'就好。';
   if(b&&/我是谁|我叫什么|还记得我吗|认识我吗|认得我吗/.test(s))return b.name+'，我还认得你。|'+b.name+'。你在考我？';
   if(/这是哪|这里是哪|你在哪|在什么地方|到哪了|我们在哪/.test(s))return place?'这里是'+place+'。|应该还在'+place+'吧。':'我也刚到。得找个认路的问问。|我也想知道。';
+  if(c.room&&factRecallQuery43(s)){
+   const fact=commonFact43(c.room,c.cast.map(p=>p.id),s,c.safe);
+   if(fact)return factDialogue43(c.room,fact,a.id)
+  }
   if(/记得|回忆|还记不记得|上次|上回|我们经历/.test(s))return shared?'记得。「'+shared+'」那回，我到现在还忘不了。|你是说「'+shared+'」那次吗？':'哪一回？再给我一点提示。|你说的是哪件事？';
   if(/我(?:也|真的|好|一直|很|有点|挺)?(?:喜欢你|爱你)|你喜欢我|你爱我|做我.{0,2}朋友|交往|嫁给我|和我在一起/.test(s))return love?'我也喜欢你。|嗯。比你以为的还要早。':'我不想给你一个不诚实的答复。|很抱歉，我没法答应你。';
   if(/你骗我|骗人|你说谎|你在撒谎|骗子/.test(s))return '你说的是哪一句？|你是从什么时候开始怀疑我的？';
@@ -275,8 +279,11 @@ const {line40,stageContext40}=(()=>{
   const bank=pickSet(c,turnOnly?main:topic,turnOnly?d.scene:setting);
   let words='',move='',special='',plain=false;
   function replies(...choices){words=choices.filter(Boolean).join('|')}
+  const recalled=c.room&&!manual&&!n&&factRecallQuery43(setting)&&commonFact43(c.room,c.cast.map(p=>p.id),setting,safe);
   if(silentRole(a)){
    words='……';move=pick(['用手比了个稍等的动作。','抬眼看了看，微微摇头。','指尖悬在半空，过了一会儿才收了回去。'],mine.length+v)
+  }else if(recalled&&!/沉默|不说话|一言不发|闭口/.test(setting)){
+   words=factDialogue43(c.room,recalled,id)
   }else if(manual&&n===0&&source.id!==id){
    const directAnswer=direct(c,msg,place);
    if(directAnswer)words=directAnswer;

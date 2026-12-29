@@ -302,7 +302,9 @@ function chooseRoute(r,t,k,custom=''){
  return runLineScene(r,t,nextLineScene(r,t),choice,custom)
 }
 function weaveTick(r){
- if(r.minute||r.cast.length<2||r.time%24<7||r.time%24>22||waitingLine(r))return;
+ if(r.minute||waitingLine(r))return;
+ if(r.missions43?.length)missionTick43(r);
+ if(r.cast.length<2||r.time%24<7||r.time%24>22)return;
  const h=r.time%24;
  const lines=openLines(r).filter(t=>!t.paused).sort((x,y)=>x.due-y.due);
  for(const t of lines){

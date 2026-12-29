@@ -96,12 +96,12 @@ changes.branchKind=e=>{directing.kind=e.value;$('#branchForm').innerHTML=branchF
 function personKnowledge(line,id){
  const c=who(id),k=line.holders.get(id),event=k&&line.events.find(e=>e.id===k.evidence);
  const source=k?.source?getLabel(k.source,event?.a===id?event.nb:event?.na):'';
- const value=k?fullLabels[k.mode]:'不知情';
+ const value=k?(event?.fact43?personalLabels:fullLabels)[k.mode]:'不知情';
  const detail=k?.mode==='fragment'?k.statement:!k?'没有接触过这件事':isRumor(k)?'来自'+source+' · '+k.statement:k.mode==='checked'?'已向'+source+'核实':source?'由'+source+'亲口托付':'知道事情原委';
  return `<div class="knownrow ${!k?'unknown':''}">${ava(c)}<div><b>${esc(c.name)}</b><span class="tag ${k?.incorrect?'canon':''}">${value}</span>${k?'<small>'+readableTime(k.acquired,k.minute)+'</small>':''}<p>${esc(detail)}${isRumor(k)&&event?.credibility?' · '+whisperBelief(event):''}</p></div></div>`
 }
 actions.trace=id=>{
- const r=activeRoom(),line=incident(r,id);if(!line)return;
+ const r=activeRoom(),line=incident(r,id);if(!line||!fullChronicle())return;
  if(line.origin.arc)return actions.planInfo(line.origin.id);
  const root=line.origin,choices=memoryOptions(r,line);
  const kinds=['verify','correct','guard','distort','pass','recur','reckon'];
@@ -112,9 +112,9 @@ actions.trace=id=>{
  const history=line.events.slice(1);
  const trail=history.length?`<h3 class="labelhead">事情的经过</h3><div class="thread">${history.map(e=>`<article class="entry"><div class="logmeta">${atMinute(worldMinutes(e))} <span class="tag">${memoryKinds[e.kind]}</span></div><p>${esc(e.summary)}${e.claim?'<br>听到的版本　'+esc(e.claim):''}</p></article>`).join('')}</div>`:'';
  const next=choices.length?btn('触发后续 · 1 小时','advanceBranch','spark','btn primary'):'';
- show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${root.mayLeak?'<small>本次允许受托人单独向一人透露。</small>':line.secret&&(root.yearKind||root.weave||root.ensemble||root.tieVerdict||root.pairStep||root.impulse)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
+ show('知情与后续',`<div class="rootfact"><div>${I(line.secret?'lock':'eye',16)}作者视角 · ${atMinute(worldMinutes(root))}</div><h3>${esc(root.title)}</h3><p>${esc(knownFact(root))}</p>${root.fact43?'<small>按作者确认的知情范围写入，未指定的人不会自动知道。</small>':root.mayLeak?'<small>本次允许受托人单独向一人透露。</small>':line.secret&&(root.yearKind||root.weave||root.ensemble||root.tieVerdict||root.pairStep||root.impulse)?'<small>这段记忆只属于当事人。</small>':line.secret?'<small>两人约定保密，其他角色无法转述。</small>':''}</div>
  <div class="memsummary"><b>谁知道这件事</b><span>${listeners.length} 人知情　${wrong.length?'其中 '+wrong.length+' 人误信　':''}${r.cast.length-listeners.length} 人不知情</span></div>
- <div id="branchForm">${branchForm()}</div>
+ ${root.fact43?'':'<div id="branchForm">'+branchForm()+'</div>'}
  ${wrong.map(cid=>personKnowledge(line,cid)).join('')}
  ${wrong.length&&wrong.length<r.cast.length?`<details class="fold41"><summary>其他在场角色 · ${r.cast.length-wrong.length} 人</summary>${r.cast.filter(cid=>!wrong.includes(cid)).map(cid=>personKnowledge(line,cid)).join('')}</details>`:wrong.length?'':r.cast.map(cid=>personKnowledge(line,cid)).join('')}
  ${out.length?'<details><summary>已离场的知情人 · '+out.length+'</summary>'+out.map(cid=>personKnowledge(line,cid)).join('')+'</details>':''}

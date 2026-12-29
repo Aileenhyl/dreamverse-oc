@@ -292,6 +292,12 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
    const answer=close?'我有些事情还没想好怎么说。等我准备好了，能先找你吗？':wary?'这事到此为止。':'我不想在这里说。你为什么想知道？';
    return result('没有说出口的事',same?'我已经说过了，请别再问。':answer,'移开视线，轻轻摇了摇头。',same?'conflict':'calm',same?-2:0,false)
   }
+  // Private recalls do not become public stage directions, loud dialogue
+  // or a proposed reply for a remote provider.
+  if(!session39?.remote&&!['大声','喊叫'].includes(v.volume)&&factRecallQuery43(x)&&!/刚才|我说过|我刚说|我说了/.test(x)){
+   const fact=commonFact43(r,[a,b],x);
+   if(fact)return normal(factDialogue43(r,fact,b),'稍稍凑近，把声音压低了些。','记起往事')
+  }
   if(/别人|听说|传闻|流言|据说|真的假的|真的吗|是真的吗/.test(x)&&!/^真的[？?吗啊呀。！]*$/.test(x))
    return normal(curt?'谁说的？先问清楚。':'这话是从哪儿传来的？我想先听听当事人怎么说。','略一皱眉。','消息的来处');
   if(/我喜欢什么|我喜欢吃什么|我最爱吃什么|我的爱好|我爱吃什么|我喜欢做什么/.test(x)){

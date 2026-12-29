@@ -33,7 +33,7 @@ actions.calendarEvent=(id,el)=>{
  const voices=(innerIndex(r).events.get(l.id)||[]).filter(v=>author||v.id===actor);
  const locale=author?l.place:footLocaleFor(l,actor);
  show(item.title,`<div class="yearMeta">${esc(dateLabel(roomDay(l)))}　${atMinute(worldMinutes(l)).slice(-5)}　${esc(locale||'')}</div>
- <div class="prose">${esc(item.body)}</div>${author?impactRow(l):''}
+ <div class="prose">${esc(item.body)}</div>${author?(l.fact43?receiptBody43(r,l):impactRow(l)):''}
  ${voices.map(v=>`<details class="yearVoice"><summary>${esc(getLabel(v.id))}的心声</summary>${revealVoice(v)}</details>`).join('')}`,nav+(author?yearPin(l,r):''),'medium reader')
 };
 function footLocaleFor(l,id){return id===l.ear?l.earPlace:id===l.a&&l.awayPlace?l.awayPlace:l.place}

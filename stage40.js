@@ -318,7 +318,7 @@ actions.save40=()=>{
  const d=draft40();if(d.observer||busy40())return;
  const saved=d.savedId&&findStory(d.savedId);
  show(saved?'已收录到故事集':'收录到故事集',`<form id="editor">${field('标题','title',{title:saved?.title||name40(d)},'给这场戏取个名字',0,80,'required')}</form>
- <div class="sample40">${esc(text40(d))}</div><p class="sub">${saved?'保存后会更新这篇故事。':'完成收录后可以继续对戏，之前收录的版本会保留。'}对戏不会改变自由空间的时间和个人记忆。</p>`,
+ <div class="sample40">${esc(text40(d))}</div><p class="sub">${saved?'保存后会更新这篇故事。':'完成收录后可以继续对戏，之前收录的版本会保留。'}对戏不会自动改变自由空间。收录为正史后，可在故事集里选择「写回自由空间」。</p>`,
  btn('复制','copy40','copy','link')+'<div class="spacer"></div>'+btn('存为番外','keep40','bookmark','btn','side')+btn('写入正史','keep40','book','btn primary','canon'),'medium save40')
 };
 actions.keep40=type=>{
@@ -327,7 +327,7 @@ actions.keep40=type=>{
  const saved=d.savedId&&findStory(d.savedId),ids=[...new Set([...d.lines.filter(l=>l.kind==='say').map(l=>l.id),...d.cast])];
  const story={id:saved?.id||uid(),cast:ids,names:ids.map(id=>getLabel(id,d.lines.find(l=>l.id===id)?.name)),title:f.title,body:text40(d),event:d.scene,canon:type==='canon',fav:!!saved?.fav,mood:d.mood,engine:'逐句对戏',time:Date.now()};
  if(saved)Object.assign(saved,story);else w.stories.unshift(story);
- d.savedId=story.id;d.title=story.title;save();modal.close();render();toast(story.canon?'已写入正史':'已存为番外')
+ d.savedId=story.id;d.title=story.title;save();modal.close();render();toast(story.canon?'已收录正史 · 可在故事集中写回自由空间':'已存为番外')
 };
 actions.trial40=()=>{
  if(page!=='home')return;

@@ -13,7 +13,10 @@ function studioRecall(d){
  if(d.focusLine)line=lineRecall(r,d);
  else if(d.memoryRef)line=incident(r,d.memoryRef);
  else{
-  const recent=d.cast.map(id=>mindOf(r,id).history.at(-1)?.event).filter(Boolean).sort((a,b)=>b.time-a.time)[0];
+  // A write-back can share a timestamp with many earlier events.
+  // Respect journal order even when the most recent actor is listed last.
+  const ids=new Set(d.cast.map(id=>mindOf(r,id).history.at(-1)?.event.id).filter(Boolean));
+  const recent=ids.size&&r.log.find(l=>ids.has(l.id));
   if(recent)line=incident(r,recent.id)
  }
  if(!line)return;
@@ -30,15 +33,16 @@ function studioChoice(d){
  const picker=`<div class="formbar"><label for="memorySpace">${I('book',16)} 空间记忆</label><select id="memorySpace" data-change="memorySpace">${opt('off','不带入',r?'':'off')}${rooms.map(room=>opt(room.id,room.name,r?.id)).join('')}</select></div>`;
  if(!r)return picker;
  const db=indexRoom(r),seen=new Set(),choices=[];
+ const label=o=>o.fact43?'正史 · '+trim(o.title43||'写回',14)+' · '+trim(o.fact,24):trim(eventName(o),24);
  for(const e of r.log){
   const l=db.events.get(e.id),o=l.origin;
   if(seen.has(o.id)||d.focusLine&&o.lineId!==d.focusLine&&o.crossId!==d.focusLine)continue;
   seen.add(o.id);
-  if(choices.length<70||d.memoryRef===o.id)choices.push(opt(o.id,atMinute(worldMinutes(o))+' · '+trim(eventName(o),24),d.memoryRef))
+  if(choices.length<70||d.memoryRef===o.id)choices.push(opt(o.id,atMinute(worldMinutes(o))+' · '+label(o),d.memoryRef))
  }
- const title=recall?trim(eventName(recall.line.origin),16):'最近相关事件';
+ const title=recall?trim(label(recall.line.origin),32):'最近相关事件';
  const option=`<select aria-label="回忆哪件事" data-change="memoryRef">${opt('','自动 · '+(!d.memoryRef?title:'最近相关事件'),d.memoryRef||'')}${choices.join('')}</select>`;
- const status=recall?recall.actors.map(({c,k})=>`<span class="${!k?'unaware':k.incorrect?'mistake':''}">${esc(c.name)} · ${recall.line.origin.arc?arcKnowledge(recall.line,c,k):k?fullLabels[k.mode]:'不知情'}</span>`).join(''):d.cast.length?'所选角色没有这段记忆。':'选择角色后查看各自的记忆。';
+ const status=recall?recall.actors.map(({c,k})=>`<span class="${!k?'unaware':k.incorrect?'mistake':''}">${esc(c.name)} · ${recall.line.origin.arc?arcKnowledge(recall.line,c,k):k?(recall.line.origin.fact43?personalLabels:fullLabels)[k.mode]:'不知情'}</span>`).join(''):d.cast.length?'所选角色没有这段记忆。':'选择角色后查看各自的记忆。';
  return picker+linePicker(d,r)+'<p class="yearCue">'+esc(yearScene(r))+'</p>'+option+'<div class="castknowledge">'+status+'</div>'+stageHint(d,r)
 }
 function refreshRecall(){
@@ -50,7 +54,7 @@ changes.memorySpace=e=>editDraft(d=>{d.memorySpace=e.value;d.memoryRef='';d.focu
 changes.memoryRef=e=>editDraft(d=>{d.memoryRef=e.value;refreshRecall()});
 function canUseStory(d,s){
  if(!authorStudio())return false;
- if(!s||s.engine==='自创'||s.engine==='剧情线'||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
+ if(!s||s.bound43||s.engine==='自创'||s.engine==='剧情线'||!d.cast.length||!d.cast.every(id=>s.cast.includes(id)))return false;
  // Old or detached space snapshots cannot establish who witnessed their text.
  if(!s.spaceId)return s.engine!=='自由空间';
  const r=draftRoom(d);if(s.spaceId!==r?.id)return false;
@@ -93,6 +97,7 @@ function speakerForChoice(know,out){
 function memoryPassage(mem){
  if(!authorStudio()||!mem)return '';
  const {r,line,know,out}=mem,o=line.origin;
+ if(o.fact43)return factPassage43(mem);
  if(o.tieVerdict)return speakerForChoice(know,out);
  if(o.weave)return weavePassage(mem);
  if(o.arc)return arcPassage(mem);
@@ -172,6 +177,7 @@ function memoryPassage(mem){
 function promptMemory(d){
  const mem=studioRecall(d);if(!mem)return '';
  const {line,know,out,actors}=mem;
+ if(line.origin.fact43)return factPrompt43(mem);
  if(line.origin.weave)return weavePrompt(mem);
  if(line.origin.arc)return planPrompt(mem);
  let text='角色所知各不相同。按各自经历行动，不替任何人补全记忆，不提及未提供的往事。';
