@@ -1,0 +1,57 @@
+/* Life categories keep stable positions. */
+.living46 .itemsPage47{padding:0}
+.lifeNav46.nav48 .narrow48{display:none}
+.lifeNav46.nav48.navOff47>div{display:flex;gap:6px}
+.lifeNav46.nav48.navOff47>div button{padding-inline:16px}
+@container(max-width:890px){
+ .lifeNav46.nav48 button{padding-inline:10px}
+ .lifeNav46.nav48:not(.navOff47)>button span{display:none}
+}
+@container(max-width:730px){
+ .lifeNav46.nav48:not(.navOff47)>div button svg{display:none}
+ .lifeNav46.nav48 button{padding-inline:8px}
+}
+@container(max-width:575px){
+ .lifeNav46.nav48:not(.navOff47)>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1;gap:2px}
+ .lifeNav46.nav48 button{padding-inline:1px;min-width:0;gap:0}
+ .lifeNav46.nav48 .wide48{display:none}
+ .lifeNav46.nav48 .narrow48{display:inline}
+ .lifeNav46.nav48.navOff47 button{padding-inline:12px;gap:5px}
+ .lifeNav46.nav48.navOff47>div button{padding-inline:13px}
+ .lifeNav46.nav48:not(.navOff47)>button{min-width:34px}
+}
+@container(max-width:340px){
+ .lifeNav46.nav48:not(.navOff47)>button{min-width:29px}
+ .lifeNav46.nav48.navOff47>div button{padding-inline:10px}
+}
+@media(max-width:590px){
+ .bondbar>.toggles{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.72fr);gap:2px}
+ .bondbar>.toggles .option{font-size:14px;padding-inline:2px;min-width:0;white-space:nowrap}
+}
+@media(max-width:365px){
+ .bondbar>.toggles .option{font-size:13px}
+}
+.will48{overflow-wrap:anywhere}
+.willLead48,.willPlace48,.will48 fieldset label{display:flex;align-items:center;gap:11px}
+.willLead48{padding:15px 16px;margin:0 0 16px;border:1px solid #bda7f334;border-radius:14px;background:linear-gradient(105deg,#8e71cf26,#9674de06)}
+.willLead48 b{font-family:var(--serif);font-size:20px}
+.willLead48 small,.pastWill48 small{display:block;margin:4px 0;color:var(--muted)}
+.willPlace48{font-size:14px;color:#dacdfa;margin:14px 0}
+.will48 fieldset{padding:0;max-height:224px;overflow:auto;border:0;min-width:0;scrollbar-width:thin}
+.will48 legend{font-size:14px;color:#dcdcf1;margin:0 0 5px;padding:0}
+.will48 fieldset label{padding:10px 3px;font-size:15px;border-top:1px solid var(--line);cursor:pointer}
+.will48 fieldset label input,.will48 fieldset svg,.willLead48 .avatar{flex-shrink:0}
+.will48 fieldset small{margin-left:auto;color:#bbbad6;font-size:13px}
+.will48 fieldset svg,.will48 summary{color:var(--lilac)}
+.willSmall48,.willAlert48,.pastWill48{margin:12px 0 14px;color:#bcbad4;font-size:14px;line-height:1.7}
+.willAlert48{color:var(--gold)}
+.pastWill48{padding-top:12px;border-top:1px solid var(--line)}
+.pastWill48 summary{cursor:pointer}
+.pastWill48 p{margin:8px 0 0}
+@media(max-width:500px){
+ .legacy48 .mfoot{gap:6px;padding-inline:12px}
+ .legacy48 .mfoot button{font-size:13px;padding-inline:9px}
+ .legacy48 .mfoot .link{padding-inline:0}
+ .legacy48 .mfoot .spacer{display:none}
+ .legacy48 .mfoot .link{margin-right:auto}
+}

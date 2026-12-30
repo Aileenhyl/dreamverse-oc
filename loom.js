@@ -32,11 +32,12 @@ function weaveEvent(r,s){
  if(!here(r,a)||!canJoin(r,a)||b&&(!here(r,b)||a===b||!canMeet(r,a,b)))return;
  const tag=tagList.includes(s.tag)?s.tag:'mystery',change=b?maxMin(Math.round(s.delta||0),-12,12):0;
  const trust=b?trustAfter(r,a,b,change,true):0,delta=b?trust-trustOf(r,a,b):0;
- const kind=s.home47?'household':s.commerce46?'market':s.tide?'reflection':s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
+ const kind='legacy48'in s?'legacy':s.home47?'household':s.commerce46?'market':s.tide?'reflection':s.lineId?'line':s.itemId?'item':'goal',warm=change>=0;
  const summary=s.summary||s.title,ending=s.ending||'',fact=s.fact||[summary,ending].filter(Boolean).join(' ');
  const l={id:uid(),time:r.time,weather:r.weather,place:r.name,manual:true,sealed:true,weave:kind,
  title:s.title,summary,body:[summary,ending].filter(Boolean).join('\n\n'),fact,tag,delta,trust,a,b,na:getLabel(a),nb:b?getLabel(b):'',
  outcome:warm?'warm':'cold',moodA:!warm?'迟疑':tag==='mystery'?'好奇':'安心',moodB:b?warm?'平静':'戒备':''};
+ if(kind==='legacy')Object.assign(l,{legacy48:s.legacy48,unit48:s.unit48});
  if(s.home47)Object.assign(l,{home47:s.home47,room47:s.room47,homeName47:s.homeName47,action47:s.action47,auto47:!!s.auto47});
  if(s.commerce46)Object.assign(l,{commerce46:s.commerce46,product46:s.product46,cost46:s.cost46,unit46:s.unit46});
  if(s.tide)l.tide=s.tide;
@@ -49,6 +50,7 @@ function weaveEvent(r,s){
 }
 function loomThought(l,id){
  const first=id===l.a,good=l.outcome==='warm';
+ if(l.weave==='legacy')return first?'交到对方手里，心里终于踏实了。':'写下名字时，忽然明白了这份托付有多重。';
  if(l.weave==='household')return householdThought47(l,id);
  if(l.weave==='market'){
   if(l.commerce46==='gift')return first?'只盼这笔钱，刚好能帮上忙。':'这回有人替我分担。下回也让我帮上忙吧。';
@@ -71,7 +73,7 @@ function loomThought(l,id){
 }
 function validWeaveEvent(l,id){
  if(!l.weave)return true;
- return ['line','item','goal','reflection','market','household'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
+ return ['line','item','goal','reflection','market','household','legacy'].includes(l.weave)&&l.manual===true&&l.sealed===true&&!l.ear&&!l.crowd&&!l.c&&!l.kind&&!l.arc&&!l.ref&&typeof l.fact==='string'&&
  (l.weave!=='line'||id(l.lineId)&&Object.hasOwn(loomBeats,l.beat))&&
  (!l.decision||Object.hasOwn(loomRoutes,l.decision))&&['lineId','itemId','goalId','causeId','crossId','truthTo'].every(k=>!l[k]||id(l[k]))
 }
@@ -118,7 +120,7 @@ function syncLineCast(r){
  for(const t of storyLines(r))if(t.pending&&(!here(r,t.actor)||t.keeper&&!here(r,t.keeper)))t.pending=''
 }
 function removeLoomActor(r,id){
- forgetHouse47(r,id);
+ forgetWill48(r,id);forgetHouse47(r,id);
  lostItem(r,id);
  if(typeof forgetRoomIntent==='function')forgetRoomIntent(r,id);
  for(const t of storyLines(r)){

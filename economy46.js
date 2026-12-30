@@ -2,7 +2,7 @@
 // One opt-in economy per space. The only source of cash is opening funds
 // plus the journal. A transfer has ONE row, posted to both parties.
 paths.life46='<path d="M19 9V6c0-1-.7-2-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6m18 6h-5a2.5 2.5 0 1 0 0 5h5M16 14.5h.3"/>';
-const entryNames46={salary:'职业收入',cost:'生活开支',in:'额外收入',out:'额外支出',buy:'购物',sale:'买卖',gift:'赠款',home:'购房与自建',rent:'房租'};
+const entryNames46={salary:'职业收入',cost:'生活开支',in:'额外收入',out:'额外支出',buy:'购物',sale:'买卖',gift:'赠款',home:'购房与自建',rent:'房租',inherit:'传承'};
 const goodNames46={food:'餐食',rest:'休闲',daily:'日用品',gift:'礼物',gear:'装备'};
 const themes46={
  sky:{
@@ -313,7 +313,7 @@ function validEconomy46(r,id,nested){
  // A journal-only IF carries memories of the old economy but begins with a
  // fresh inventory. Only match receipts since activation in this timeline.
  if(!nested)for(let i=0;i<r.log.length-e.start;i++){
-  const l=r.log[i];if(l?.commerce46)receipts.set(l.id,l)
+  const l=r.log[i];if(l?.commerce46||l?.weave==='legacy'&&l.legacy48)receipts.set(l.id,l)
  }
  let last=-1;
  for(let i=e.book.length-1;i>=0;i--){
@@ -323,14 +323,21 @@ function validEconomy46(r,id,nested){
    !str46(b.label,240)||typeof b.auto!=='boolean'||b.auto&&b.kind!=='buy')return false;
   bookIds.add(b.id);last=b.at;
   const {from,to,kind,amount,event,item}=b;
-  const both=kind==='gift'||kind==='sale',incoming=kind==='in'||kind==='salary';
+  const both=kind==='gift'||kind==='sale'||kind==='inherit',incoming=kind==='in'||kind==='salary';
   if(from===to||(incoming?from!=='':!values.has(from))||(incoming||both?!values.has(to):to!==''))return false;
   if(kind==='salary'||kind==='cost'){
    const key=kind+':'+b.at+':'+(from||to);
    if(b.at%1440||recurring.has(key))return false;
    recurring.add(key)
   }
-  if(both||kind==='buy'){
+  if(kind==='inherit'){
+   if(!id(event)||item!=='')return false;
+   if(!nested){
+    const l=receipts.get(event);
+    if(l?.weave!=='legacy'||l.legacy48!==amount||worldMinutes(l)!==b.at||l.a!==from||l.b!==to)return false;
+    receipts.delete(event)
+   }
+  }else if(both||kind==='buy'){
    if(!id(event)||(item!==''&&!id(item))||kind==='sale'&&!item||kind==='gift'&&item)return false;
    if(!nested){
     const l=receipts.get(event);

@@ -1,14 +1,66 @@
 'use strict';
 // Households, furnishings, finances and access lists live in the same simulation.
 // Static profile edits and other spaces never grant a key to this room.
-const modes47={built:'自建',buy:'购买',rent:'租赁'};
-const roomKinds47=['客厅','卧室','书房','厨房','庭院','餐厅','浴室','露台','工坊','其他'];
+const modes47={built:'自建',buy:'购买',old:'修缮旧居',inherit:'继承',gift:'受赠',rent:'租赁',borrow:'借住',lodge:'寄宿',assigned:'分配',camp:'扎营'};
+const ownsHome48=h=>['built','buy','old','inherit','gift'].includes(h?.mode);
+const pricedMode48=k=>['built','buy','old','rent'].includes(k);
+function validPrice48(k,n,saved=false){
+ // Transfer retains original cost. A new inherited or donated property
+ // never charges the recipient or creates value in a balance sheet.
+ if(!Object.hasOwn(modes47,k)||!int46(n))return false;
+ if(k==='buy'||k==='rent')return n>0;
+ return !n||pricedMode48(k)||saved&&ownsHome48({mode:k})
+}
+const roomGroups48={
+ '生活起居':'客厅 卧室 书房 厨房 庭院 餐厅 浴室 露台 客房 儿童房 衣帽间 储藏室',
+ '兴趣与工作':'工坊 茶室 游戏室 音乐室 画室 收藏室 温室 店铺',
+ '古风与幻想':'炼药室 练武场 藏书阁 祠堂 观星台 议事厅 驾驶舱 甲板 其他'
+};
+const roomKinds47=Object.values(roomGroups48).join(' ').split(' ');
+const layouts48={
+ small:['日常住宅','小居','客厅 卧室'],
+ standard:['日常住宅','日常','客厅 卧室 书房 厨房'],
+ yard:['日常住宅','庭院','客厅 卧室 书房 厨房 庭院 餐厅'],
+ duplex:['日常住宅','双卧公寓','客厅 主卧室 次卧室 厨房 餐厅 浴室 露台 衣帽间'],
+ shared:['多人同住','多人合租','客厅 卧室 卧室 卧室 卧室 厨房 餐厅 浴室'],
+ dorm:['多人同住','学生宿舍','休息室 寝室 寝室 自习室 浴室 储藏室'],
+ family:['多人同住','三代同堂','客厅 主卧室 次卧室 儿童房 客房 餐厅 厨房 浴室 书房 庭院 游戏室'],
+ manor:['多人同住','花园别墅','会客厅 主卧室 客房 书房 衣帽间 餐厅 厨房 浴室 花园 音乐室 画室 温室'],
+ court:['古风居所','深巷宅院','前厅 东厢房 西厢房 书房 茶室 祠堂 厨房 庭院'],
+ cottage:['古风居所','隐世草庐','茶室 卧室 厨房 药圃 炼药室'],
+ shop:['古风居所','前店后宅','店铺 工坊 储藏室 客厅 卧室 厨房 庭院'],
+ academy:['古风居所','山门别院','议事厅 卧室 弟子房 练武场 藏书阁 炼药室 厨房 餐厅'],
+ tower:['幻想与旅途','占星塔','会客厅 卧室 观星台 藏书阁 收藏室 炼药室'],
+ ship:['幻想与旅途','飞空艇','甲板 船长室 船员舱 驾驶舱 餐厅 厨房 储藏室 工坊'],
+ tree:['幻想与旅途','林间树屋','露台 卧室 画室 温室 厨房'],
+ camp:['幻想与旅途','野外营地','篝火旁 主帐 行军帐 储藏室']
+};
+const roomAliases48={
+ 主卧室:'卧室',次卧室:'卧室',休息室:'客厅',寝室:'卧室',自习室:'书房',会客厅:'客厅',花园:'庭院',
+ 前厅:'客厅',东厢房:'卧室',西厢房:'卧室',药圃:'温室',弟子房:'卧室',船长室:'卧室',船员舱:'卧室',
+ 篝火旁:'庭院',主帐:'卧室',行军帐:'卧室'
+};
+const privacyDefault48=kind=>['卧室','客房','儿童房','浴室','衣帽间'].includes(kind)?'ask':['庭院','店铺'].includes(kind)?'open':'family';
+function floorPlan48(layout,custom=[]){
+ const names=layout==='custom'?custom:Object.hasOwn(layouts48,layout)?layouts48[layout][2].split(' '):null;
+ if(!Array.isArray(names)||!names.length||names.length>24||layout==='custom'&&!names.every(n=>roomKinds47.includes(n)))return [];
+ const taken=new Map();
+ let opened=false;
+ return names.map(label=>{
+  const kind=roomAliases48[label]||label,count=(taken.get(label)||0)+1;
+  taken.set(label,count);
+  const name=count>1?label+' '+count:label,shared=['客厅','露台','庭院','店铺','茶室','议事厅','甲板'].includes(kind);
+  const privacy=privacyDefault48(kind)==='ask'?'ask':!opened&&shared?'open':'family';
+  if(privacy==='open')opened=true;
+  return {name,kind,privacy}
+ })
+}
 const privacy47={open:'开放',family:'仅住户',ask:'需敲门'};
 const visits47={knock:'敲门',refuse:'婉拒来访',invite:'邀请进屋',meal:'共同用餐',chores:'分担家务',wait:'等人回家',talk:'夜谈',move:'搬入新家',leave:'搬离住所',return:'故地重游'};
 const homes47=r=>r?.homes47||[];
 const home47=(r,id)=>homes47(r).find(h=>h.id===id);
 const dwelling47=(r,id)=>homes47(r).find(h=>h.members.some(m=>m.id===id));
-const canHome47=r=>canEdit46(r)&&(!r.econ46||ui46(r).tab==='homes');
+const canHome47=r=>canEdit46(r)&&ui46(r).tab==='homes';
 const homeHere47=(r,h,id)=>!!(here(r,id)&&canJoin(r,id)&&keepsakePresent(r,id)&&(!h.site||siteFor(r,id)?.id===h.site));
 const member47=(h,id)=>h.members.some(m=>m.id===id);
 function mayEnter47(h,q,id){
@@ -32,12 +84,12 @@ function finishHome47(r,result){
  if(result.room)state.room=result.room.id;
  refresh46(r);toast(result.message||'已保存住宅设置')
 }
-function defaultRooms47(layout){
- const names=roomKinds47.slice(0,({small:2,standard:4,yard:6})[layout]||4);
- return names.map((kind,i)=>({id:uid(),name:kind,kind,host:'',privacy:i===0?'open':i===1?'ask':'family',allowed:[]}))
+function defaultRooms47(layout,custom=[],residents=[]){
+ let bed=0;
+ return floorPlan48(layout,custom).map(q=>({...q,id:uid(),host:q.kind==='卧室'?residents[bed++]||'':'',allowed:[]}))
 }
 function property46(r,id){
- return homes47(r).reduce((n,h)=>n+(h.owner===id&&h.mode!=='rent'?h.price:0),0)
+ return homes47(r).reduce((n,h)=>n+(h.owner===id&&ownsHome48(h)?h.price:0),0)
 }
 function homeExpense47(r,id){
  return homes47(r).reduce((n,h)=>n+(h.owner===id&&h.mode==='rent'?h.price+h.debt:0),0)
@@ -95,11 +147,13 @@ function saveHome47(r,id,data){
  const old=home47(r,id),{name,owner,site='',members,auto=true,layout='standard'}=data;
  if(id&&!old)return bad46('找不到这处住所');
  const mode=old?.mode||data.mode,price=old?.price??num46(data.price??0);
- if(!str46(name,32)||!Object.hasOwn(modes47,mode)||!int46(price,mode==='built'?0:1)||!['small','standard','yard'].includes(layout))return bad46('请检查住宅名称、户型和金额');
+ const source=data.source48??old?.source48??'',custom=data.custom48;
+ if(!str46(name,32)||!validPrice48(mode,price,!!old)||!str46(source,80,true))return bad46('请检查住宅名称、来源和金额');
+ if(!old&&!floorPlan48(layout,custom).length)return bad46('请选择户型，或自选 1 至 24 个房间');
  if(homes47(r).some(h=>h.id!==id&&h.name===name.trim()))return bad46('这个住宅名称已经使用过了');
  if(site&&!r.map?.places.some(p=>p.id===site))return bad46('指定的地点已不存在');
  const eligible=k=>who(k)&&(r.cast.includes(k)||!!old&&member47(old,k));
- if(!eligible(owner)||!Array.isArray(members))return bad46('请选择屋主或承租人');
+ if(!eligible(owner)||!Array.isArray(members))return bad46('请选择住宅负责人');
  if(old?.debt&&old.owner&&old.owner!==owner)return bad46('请先结清欠租，再变更承租人');
  const roster=[],moving=new Map(),seen=new Set();
  for(const m of members){
@@ -116,11 +170,12 @@ function saveHome47(r,id,data){
  if((leaving.length||moving.size)&&shouldDecide(r))return bad46('请先处理当前剧情抉择，再安排搬家');
  if(!old&&price){
   const a=account46(r,owner);
-  if(!a)return bad46('请先开启收支，或选择零花费自建');
+  if(!a)return bad46('请先开启收支，或选择免费入住方式');
   if(a.balance<price)return bad46(getLabel(owner)+'余额不足，还差 '+money46(r,price-a.balance))
  }
  // All validation precedes any cash, inventory or resident changes.
- const h=old||{id:uid(),mode,price,debt:0,rooms:defaultRooms47(layout),members:[],past:[]};
+ const residents=[owner,...roster.map(m=>m.id).filter(cid=>cid!==owner)];
+ const h=old||{id:uid(),mode,price,debt:0,layout48:layout,rooms:defaultRooms47(layout,custom,residents),members:[],past:[]};
  if(!old){
   if(price)post46(r,mode==='rent'?'rent':'home',price,name.trim()+' · '+(mode==='rent'?'首日租金':modes47[mode]),{from:owner});
   (r.homes47||(r.homes47=[])).push(h)
@@ -132,6 +187,7 @@ function saveHome47(r,id,data){
   residenceMemory47(r,previous,'leave',cid);detach47(r,previous,cid);pack47(r,previous)
  }
  Object.assign(h,{name:name.trim(),owner,members:roster,site,auto:!!auto});
+ if(source.trim())h.source48=source.trim();else delete h.source48;
  h.past=h.past.filter(cid=>!member47(h,cid));pack47(r,h);
  for(const [cid,previous] of moving)residenceMemory47(r,h,'move',cid,previous?.name||'');
  return {ok:true,home:h,message:old?'已更新「'+h.name+'」':'已入住「'+h.name+'」'}
@@ -214,8 +270,10 @@ function validResidences47(r,id,has){
  const roster=xs=>Array.isArray(xs)&&xs.every(actor)&&new Set(xs).size===xs.length;
  if(!Array.isArray(r.homes47))return false;
  for(const h of r.homes47){
-  if(!exact(h,'id mode price debt rooms members past name owner site auto')||!take(h.id)||!str46(h.name,32)||names.has(h.name)||
-   !Object.hasOwn(modes47,h.mode)||!int46(h.price,h.mode==='built'?0:1)||h.price&&!r.econ46||
+  if(!exact(h,'id mode price debt rooms members past name owner site auto source48 layout48')||!take(h.id)||!str46(h.name,32)||names.has(h.name)||
+   !validPrice48(h.mode,h.price,true)||h.price&&!r.econ46||
+   'source48' in h&&!str46(h.source48,80,true)||
+   'layout48' in h&&!(typeof h.layout48==='string'&&(h.layout48==='custom'||Object.hasOwn(layouts48,h.layout48)))||
    !int46(h.debt,0,h.mode==='rent'?Number.MAX_SAFE_INTEGER:0)||typeof h.auto!=='boolean'||
    h.site!==''&&(!id(h.site)||!Array.isArray(r.map?.places)||!r.map.places.some(p=>p?.id===h.site))||!roster(h.past)||
    !Array.isArray(h.members)||!Array.isArray(h.rooms)||!h.rooms.length)return false;

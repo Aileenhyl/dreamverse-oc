@@ -4,6 +4,7 @@ function network(){
  if(!isAuthor())return publicRelations();
  if(!who(graphFocus))graphFocus='';
  const all=w.rels.filter(r=>!graphFocus||r.a===graphFocus||r.b===graphFocus);
+ if(graphMode==='家谱')return innerTitle('关系图谱',btn('创建家族','editFamily48','plus','btn primary'))+graphTools(false)+familyPage48();
  if(graphMode==='势力关系')return innerTitle('关系图谱',btn('创建势力','editHouse45','plus','btn primary'))+graphTools(false)+housesPage45();
  const live=(graphMode||'初始关系')==='实时关系';
  const top=innerTitle('关系图谱',w.chars.length<2||live?'':btn('添加关系','editRel','plus','btn primary'))+graphTools(live);

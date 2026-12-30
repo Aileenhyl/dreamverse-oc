@@ -63,7 +63,7 @@ function nearbyListeners(r,site){
 }
 function interruptKind(l){
  if(l.tide||l.mail39||l.rp39)return '';
- if(l.commerce46||l.home47)return '';
+ if(l.commerce46||l.home47||l.weave==='legacy')return '';
  if(l.house45)return '势力事件';
  if(l.ensemble||l.tieVerdict)return l.tag==='conflict'?'争执与险情':'感情转折';
  if(tideTags[l.impulse])return l.tag==='conflict'?'争执与险情':'感情转折';

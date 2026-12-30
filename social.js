@@ -25,6 +25,7 @@ function validSocialEvent(l,id){
  return typeof validWhisper!=='function'||validWhisper(l,id)
 }
 function romanceAllowed(r,a,b){
+ if(w?.family48&&familyConflict48(a,b))return false;
  if(!r||r.romance===undefined||r.romance==='on')return true;
  const ids=String(r.loveCast||'').split(',');
  return r.romance==='choose'&&ids.includes(a)&&ids.includes(b)

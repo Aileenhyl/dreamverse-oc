@@ -1,0 +1,72 @@
+.family48{container-type:inline-size;padding:clamp(14px,2.5vw,32px);overflow-wrap:anywhere}
+.family48 small,.kinModal48 small{display:block;font-size:13px;line-height:1.6;color:var(--muted);margin-top:4px}
+.kinTools48,.kinTools48 label,.kinCrest48,.kinStem48,.kinTier48,.kinIntro48,.kinRoster48 label,.kinRel48,.kinRel48>button:first-child{display:flex;align-items:center;gap:12px}
+.kinTools48{flex-wrap:wrap;margin-bottom:18px}
+.kinTools48 label{font-size:14px;color:#d5d0f1;white-space:nowrap;min-width:0}
+.kinTools48 select{margin:0;min-width:0;width:192px;max-width:100%;text-overflow:ellipsis}
+.kinTools48 .link{margin-left:auto}
+.kinCrest48{margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:14px;color:var(--gold);flex-wrap:wrap}
+.kinCrest48 span{color:#cac7e2;font-size:14px;line-height:1.6}
+.kinMain48{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:clamp(18px,3vw,38px)}
+.kinChart48{position:relative;border:1px solid var(--line);border-radius:16px;padding:24px 12px 46px;display:grid;place-items:center;min-height:360px;min-width:0;background:radial-gradient(ellipse at center,#735dba32,transparent 68%),#0b0b253f}
+.kinChart48>small{position:absolute;text-align:center;left:10px;right:10px;bottom:14px;font-size:13px}
+.kinTree48{width:100%;max-height:545px;overflow:auto;scrollbar-width:thin;padding:2px}
+.kinNode48{flex-direction:column;gap:4px;width:108px;padding:8px 6px;max-width:100%;min-width:0;line-height:1.45;border:1px solid transparent;border-radius:15px;font-size:15px;white-space:normal}
+.kinNode48 b{max-width:100%;overflow-wrap:anywhere}
+.kinNode48 .avatar,.kinRoster48 .avatar,.kinRel48 .avatar,.kinIntro48 .avatar{border-radius:50%;object-fit:cover;width:44px;height:44px;flex:none}
+.kinNode48 .avatar{border:2px solid #a297db7a;width:48px;height:48px}
+.kinNode48 small{margin:0;color:#bbb5d7;font-size:13px}
+.kinNode48:hover,.kinRoster48 label:hover,.kinRel48:hover{background:#b6aff811}
+.kinNode48[aria-pressed=true]{background:linear-gradient(140deg,#9c80f64a,#b5a3ff18);border-color:#c3acff83}
+.kinNode48[aria-pressed=true] .avatar{border-color:#ebc78a}
+.kinStem48{justify-content:center;gap:9px;color:var(--gold)}
+.kinStem48 .avatar{width:62px;height:62px}
+.kinStem48 svg{flex:none}
+.kinTier48{gap:0;justify-content:safe center;position:relative;align-items:stretch;overflow:auto;scrollbar-width:thin}
+.kinTier48>div{position:relative;text-align:center;flex:none;width:106px}
+.kinTier48.up48>div{padding-bottom:20px}
+.kinTier48.down48>div{padding-top:20px}
+.kinTier48:after,.kinTier48>div:before,.kinTier48>div:after{content:"";position:absolute;background:#b6a8ec9e;pointer-events:none}
+.kinTier48>div:before,.kinTier48:after{width:1px;height:10px;left:50%}
+.kinTier48>div:after{height:1px;width:100%;left:0}
+.kinTier48>div:first-child:after{left:50%;width:50%}
+.kinTier48>div:last-child:after{width:50%}
+.kinTier48>div:only-child:after{width:0}
+.kinTier48.up48>div:before,.kinTier48.up48>div:after{bottom:10px}
+.kinTier48.down48>div:before,.kinTier48.down48>div:after{top:10px}
+.kinTier48.up48:after{bottom:0}.kinTier48.down48:after{top:0}
+.kinSide48 h2{font-size:24px}.kinSide48 h3{margin:20px 0 8px;font-size:17px}
+.kinSide48 h3 small{display:inline}
+.kinActs48{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.kinActs48 button{padding:10px 5px;gap:7px;font-size:14px}
+.kinScroll48{max-height:410px;overflow:auto;scrollbar-width:thin}
+.kinRel48{border-top:1px solid var(--line);padding:10px 0;gap:5px}
+.kinRel48>button:first-child{justify-content:flex-start;flex:1;min-width:0;text-align:left;white-space:normal;line-height:1.55;font-size:15px}
+.kinRel48 span{flex:1;min-width:0;overflow-wrap:anywhere}
+.kinRel48 em{max-width:40%;color:#d2c1ff;font-size:14px;font-style:normal}
+.kinRel48 small{font-size:13px}
+.kinIntro48{margin-bottom:16px;overflow-wrap:anywhere}
+.kinRoster48{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;max-height:265px;overflow:auto;margin-top:14px}
+.kinRoster48 label{padding:8px;border-radius:10px;cursor:pointer;gap:8px;overflow-wrap:anywhere;font-size:14px}
+.kinRoster48 .avatar{width:32px;height:32px}
+.kinModal48 fieldset{padding:0;border:0;min-width:0;margin:0 0 14px}
+.kinModal48 small{margin:0 0 14px 27px;line-height:1.5;font-size:13px}
+@container(max-width:730px){
+ .kinMain48{grid-template-columns:1fr;gap:18px}
+ .kinChart48{min-height:192px;padding:14px 4px 40px}
+ .kinTools48 label{width:100%;flex:auto}
+ .kinTools48 label select{flex:1}
+ .kinTools48>select{width:65%;flex:1}
+ .kinTools48{gap:8px}
+ .kinTools48 label{order:3}
+ .kinTier48>div{width:88px}
+ .kinNode48{width:88px;font-size:14px;padding:6px 3px}
+ .kinStem48 .avatar{width:50px;height:50px}
+ .kinTier48 .avatar{width:38px;height:38px}
+}
+@container(max-width:360px){
+ .kinActs48 button{gap:4px;font-size:13px}
+ .kinRel48 .avatar{width:32px;height:32px}
+ .kinRel48>button:first-child{gap:6px}
+ .kinTools48>select{min-width:120px}
+}

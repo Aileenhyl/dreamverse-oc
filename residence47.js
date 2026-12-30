@@ -1,6 +1,8 @@
 'use strict';
 const residence47=(()=>{
  Object.assign(paths,{
+  musicRoom48:'<path d="M8 17V5l12-3v12M8 9l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/>',
+  cockpit48:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l6 6m2 2 6 6M5 19l6-6m2-2 6-6"/>',
   roof47:'<path d="M2.5 11.5 12 3l9.5 8.5M5 10v10h14V10m-9 10v-5a2 2 0 0 1 4 0v5M15 5h3V8"/>',
   lounge47:'<path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 17v2m18-2v2M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/>',
   bed47:'<path d="M3 18V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11M3 11h18a1 1 0 0 1 1 1v4H2v-4a1 1 0 0 1 1-1Zm3 0V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2m2 0V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>',
@@ -14,7 +16,10 @@ const residence47=(()=>{
   door47:'<path d="M3 21h18M5 21V4h12v17m-11 0L13 19V2L6 4M10 12v1"/>',
   housePin47:'<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>'
  });
- const icon=kind=>({客厅:'lounge47',卧室:'bed47',书房:'study47',厨房:'kitchen47',庭院:'yard47',餐厅:'dining47',浴室:'bath47',露台:'balcony47',工坊:'atelier47'})[kind]||'door47';
+ const icon=kind=>({客厅:'lounge47',卧室:'bed47',书房:'study47',厨房:'kitchen47',庭院:'yard47',餐厅:'dining47',浴室:'bath47',露台:'balcony47',工坊:'atelier47',
+  客房:'bed47',儿童房:'bed47',衣帽间:'door47',储藏室:'keepsake',茶室:'kitchen47',游戏室:'lounge47',
+  音乐室:'musicRoom48',画室:'atelier47',收藏室:'keepsake',温室:'yard47',店铺:'shelf46',炼药室:'kitchen47',
+  练武场:'atelier47',藏书阁:'study47',祠堂:'roof47',观星台:'planet',议事厅:'lounge47',驾驶舱:'cockpit48',甲板:'balcony47'})[kind]||'door47';
  const opening=`<svg class="resArch47" aria-hidden="true" viewBox="0 0 246 146">
   <defs>
    <linearGradient id="resNight47" x2="0" y2="1"><stop stop-color="#7061ba" stop-opacity=".44"/><stop offset="1" stop-color="#43376f" stop-opacity=".12"/></linearGradient>
@@ -42,8 +47,12 @@ const residence47=(()=>{
  };
  const current=(r,id)=>home47(r,id||ui47(r).house);
  const cash=(r,n)=>esc(money46(r,n));
- const cost=(r,h)=>h.price?modes47[h.mode]+' · '+cash(r,h.price)+(h.mode==='rent'?' / 天':''):'自建 · 免费';
- const label=(h,id)=>h.mode==='rent'&&h.owner===id?'承租人':h.owner===id?'屋主':'';
+ const cost=(r,h)=>{
+  const tag=modes47[h.mode];
+  if(!h.price)return tag+' · '+(ownsHome48(h)?'免费':'免租');
+  return tag+' · '+(['inherit','gift'].includes(h.mode)?'房产原值 ':'')+cash(r,h.price)+(h.mode==='rent'?' / 天':'')
+ };
+ const label=(h,id)=>h.owner===id?(h.mode==='rent'?'承租人':ownsHome48(h)?'屋主':'负责人'):'';
  const castOf=(r,h)=>[...new Set([...r.cast,...(h?.members||[]).map(m=>m.id)])].filter(who);
  const fresh=(r,h)=>castOf(r,h).filter(id=>{
   const old=dwelling47(r,id);
@@ -89,7 +98,7 @@ const residence47=(()=>{
   const houses=homes47(r),v=ui47(r),h=current(r);
   const add=btn('新建住宅','resEdit47','plus','btn '+(h?'soft':'primary'));
   if(!h)return `<section class="residence47 resEmpty47">${opening}<h2>给角色安一个家</h2>
-   <p>安排住户和房间，让他们在同一屋檐下相遇。${r.econ46?'可以自建、买房或租住。':'现在就能免费自建，开启收支后还可以购房或租住。'}</p>${add}</section>`;
+   <p>安排住户和房间，让他们在同一屋檐下相遇。${r.econ46?'可自建、租赁、继承，也能借住或扎营。':'可以免费自建、借住或继承。开启收支后还能购买或租赁。'}</p>${add}</section>`;
   const q=h.rooms.find(o=>o.id===v.room)||h.rooms[0];
   const site=r.map?.places.find(p=>p.id===h.site);
   const selector=houses.length>1?`<select aria-label="切换住宅" data-change="resSelect47">${houses.map(o=>opt(o.id,o.name,h.id)).join('')}</select>`:`<h2>${esc(h.name)}</h2>`;
@@ -106,6 +115,7 @@ const residence47=(()=>{
    <div class="resMeta47"><span>${cost(r,h)}</span>
     ${r.map?'<span>'+I('housePin47',15)+esc(site?.name||'未绑定地点')+'</span>':''}
     <span>${h.auto?'自主日常已开启':'自主日常已关闭'}</span></div>
+   ${h.source48?'<p class="resSource48">'+esc(h.source48)+'</p>':''}
    ${debt}
    <div class="resMembers47">${residents(r,h)}</div>
    <div class="resRooms47">${roomPlan(h,q,placed)}${focused(r,h,q,placed.get(q.id)||[])}</div>
@@ -144,7 +154,7 @@ const residence47=(()=>{
  const hint=text=>'<p class="resHint47">'+text+'</p>';
  const options=(pairs,value)=>pairs.map(([k,v])=>opt(k,v,value)).join('');
  const select=(name,text,body,attrs='')=>`<label class="field">${esc(text)}<select name="${name}" ${attrs}>${body}</select></label>`;
- const chargeLabel=(r,k)=>({built:'建造费',buy:'购房款',rent:'每日房租'})[k]+'（'+(r.econ46?.unit||'免费')+'）';
+ const chargeLabel=(r,k)=>({built:'建造费',buy:'购房款',rent:'每日房租',old:'修缮费'})[k]+'（'+(r.econ46?.unit||'免费')+'）';
  function residentsEditor(r,h,owner){
   const current=new Map(h?.members.map(m=>[m.id,m]));
   const members=castOf(r,h).map(id=>{
@@ -179,43 +189,98 @@ const residence47=(()=>{
   el.dataset.user=el.checked?'1':'0';
   resRole(el.closest('.resOccupant47'),el.form.elements.owner.value)
  };
+ const terms48={
+  built:['建造费可设为 0，费用仅在建成时扣除。'],
+  buy:['房款由屋主一次付清。'],
+  rent:['立即支付首日房租。今后每天零点扣租，欠租需另行补交。承租人离场或暂停结算时不扣租。'],
+  old:['修缮费计入房产，入住时扣除，可设为 0。'],
+  inherit:['登记从前继承的房产，免费入住。转交已有住宅请使用家谱中的传承功能。','来自谁或哪一家族','如 祖母留下的老屋'],
+  gift:['登记获赠的房产，免费入住。','赠予人或缘由','如 朋友赠予的新婚礼物'],
+  borrow:['临时借用，免房租，住户不拥有房产。','出借人或约定','如 老友远行，约好开春归还'],
+  lodge:['住在他人家中，免房租，住户不拥有房产。','寄宿家庭或缘由','如 在老师家借宿一学期'],
+  assigned:['由学校、组织或家族安排，免房租，住户不拥有房产。','分配单位','如 北山书院'],
+  camp:['搭建临时营地，免房租，不计入房产。','营地来历','如 远征小队在溪边驻扎']
+ };
  function budget(r,owner,mode,price){
-  if(!r.econ46)return '当前可免费自建住宅。「开启收支」后可购房或租住。';
-  const row=account46(r,owner),note=mode==='rent'?'立即支付首日房租。今后每天零点扣租，欠租需另行补交。承租人离场或暂停结算时不扣租。':
-   mode==='built'?'建造费可设为 0，费用仅在建成时扣除。':'房款由屋主一次付清。';
+  if(!pricedMode48(mode))return terms48[mode][0];
+  if(!r.econ46)return '当前可免费入住。开启收支后可付费建造、修缮、购买或租赁。';
+  const row=account46(r,owner),note=terms48[mode][0];
   if(!row||!Number.isSafeInteger(price)||price<0)return note;
   const after=row.balance-price;
   return note+`<span class="resPayment47">${esc(getLabel(owner))} · 余额 ${cash(r,row.balance)} <b class="${after<0?'purseLess46':''}">${after<0?'还差 '+cash(r,-after):'支付后 '+cash(r,after)}</b></span>`
  }
  function quote(form){
   const r=active(),out=$('#resBudget47',form);if(!r||!out)return;
-  const {mode,owner,price}=form.elements;
-  const n=Number(price.value);
-  out.innerHTML=budget(r,owner.value,mode.value,n);
-  $('#resCostLabel47',form).textContent=chargeLabel(r,mode.value);
-  price.min=mode.value==='built'?'0':'1'
+  const {mode,owner,price,source48}=form.elements;
+  const key=mode.value,paid=pricedMode48(key);
+  out.innerHTML=budget(r,owner.value,key,Number(price.value));
+  $('#resCostLabel47',form).textContent=paid?chargeLabel(r,key):'';
+  price.disabled=!paid;
+  price.closest('label').hidden=!paid;
+  price.min=['buy','rent'].includes(key)?'1':'0';
+  source48.disabled=paid;source48.closest('label').hidden=paid;
+  source48.placeholder=terms48[key][2]||'';
+  $('#sourceLabel48',form).textContent=(terms48[key][1]||'来源')+'（选填）'
  }
  changes.resOwner47=el=>{
   for(const row of $$('.resOccupant47',el.form))resRole(row,el.value);
   quote(el.form)
  };
  changes.resMode47=el=>{
-  const price=el.form.elements.price;
+  const {price,source48}=el.form.elements;
   price.dataset[el.dataset.prev]=price.value;
-  price.value=price.dataset[el.value]??({built:'0',rent:'5',buy:'100'})[el.value];
+  source48.dataset[el.dataset.prev]=source48.value;
+  price.value=price.dataset[el.value]??({rent:'5',buy:'100'})[el.value]??'0';
+  source48.value=source48.dataset[el.value]||'';
   el.dataset.prev=el.value;
   quote(el.form)
  };
  inputs.resPrice47=el=>quote(el.form);
  function costEditor(r,owner){
-  const modes=Object.entries(modes47).map(([k,s])=>`<option value="${k}" ${!r.econ46&&k!=='built'?'disabled':''}>${s}</option>`).join('');
+  const modes=['拥有房产','使用住所'].map((group,i)=>`<optgroup label="${group}">${Object.entries(modes47)
+   .filter(([k])=>ownsHome48({mode:k})===!i)
+   .map(([k,s])=>`<option value="${k}" ${!r.econ46&&['buy','rent'].includes(k)?'disabled':''}>${s}</option>`).join('')}</optgroup>`).join('');
   return `<div class="two">
    ${select('mode','取得方式',modes,'data-change="resMode47" data-prev="built"')}
    <label class="field"><span id="resCostLabel47">${esc(chargeLabel(r,'built'))}</span>
-    <input type="number" name="price" inputmode="numeric" min="0" max="9999999" step="1" required value="0" data-input="resPrice47" ${r.econ46?'':'readonly'}></label></div>
+    <input type="number" name="price" inputmode="numeric" min="0" max="9999999" step="1" required value="0" data-input="resPrice47" ${r.econ46?'':'readonly'}></label>
+   <label class="field" hidden><span id="sourceLabel48">来源（选填）</span><input name="source48" maxlength="80" disabled></label></div>
    <div class="resBill47" id="resBudget47" aria-live="polite">${budget(r,owner,'built',0)}</div>`
  }
- const layouts=[['small','小居 · 客厅、卧室'],['standard','日常 · 客厅、卧室、厨房、书房'],['yard','庭院 · 在日常户型上增设庭院和餐厅']];
+ function roomOptions48(kind){
+  return Object.entries(roomGroups48).map(([k,s])=>'<optgroup label="'+k+'">'+opts(s.split(' '),kind)+'</optgroup>').join('')
+ }
+ function floorPreview48(key,list){
+  const plan=floorPlan48(key,list),custom=key==='custom',beds=plan.filter(q=>q.kind==='卧室').length;
+  const labels=plan.map((q,i)=>`<span class="resPiece48" data-kind="${q.kind}">${I(icon(q.kind),16)}${esc(q.name)}${custom?ib('移除'+q.name,'popRoom48','close',String(i),'iconbtn'):''}</span>`).join('');
+  return `<div class="resDraft48">${labels}</div>
+   <p class="resHint47">${plan.length?'共 '+plan.length+' 间，入住后可以修改。':'请选择至少一种房间。'}${beds>1?'卧室按负责人和住户的顺序分配。':''}</p>`
+ }
+ function layoutEditor48(){
+  const groups=[...new Set(Object.values(layouts48).map(x=>x[0]))];
+  const choices=groups.map(g=>'<optgroup label="'+g+'">'+Object.entries(layouts48).filter(([,v])=>v[0]===g).map(([k,v])=>opt(k,v[1]+' · '+v[2].split(' ').length+' 间','standard')).join('')+'</optgroup>').join('');
+  return `<div class="resLayout48">${select('layout','初始户型',opt('custom','自选房间')+choices,'data-change="resLayout48"')}
+   <div id="resCustom48" hidden><select aria-label="选择房间类型" name="addition48">${roomOptions48('客厅')}</select>${btn('添加房间','addRoom48','plus','btn soft')}</div>
+   <div id="resFloor48" aria-live="polite">${floorPreview48('standard')}</div></div>`
+ }
+ function updateFloor48(form,list){
+  const isCustom=form.elements.layout.value==='custom';
+  $('#resCustom48',form).hidden=!isCustom;
+  if(list)form.dataset.custom48=JSON.stringify(list);
+  $('#resFloor48',form).innerHTML=floorPreview48(form.elements.layout.value,customList48(form))
+ }
+ const customList48=form=>JSON.parse(form.dataset.custom48||'[]');
+ changes.resLayout48=el=>updateFloor48(el.form);
+ actions.addRoom48=()=>{
+  const f=$('#editor',modal);if(!active()||f?.elements.layout?.value!=='custom')return;
+  const list=customList48(f);
+  if(list.length>=24)return toast('自选户型最多 24 间，入住后可继续添加');
+  list.push(f.elements.addition48.value);updateFloor48(f,list)
+ };
+ actions.popRoom48=id=>{
+  const f=$('#editor',modal);if(!active()||f?.elements.layout?.value!=='custom')return;
+  const list=customList48(f);list.splice(+id,1);updateFloor48(f,list)
+ };
  actions.resEdit47=(id='')=>{
   const r=active();if(!r)return;
   const h=id?home47(r,id):null;
@@ -227,9 +292,9 @@ const residence47=(()=>{
   const site=h?.site||'';
   const siteSelect=r.map?select('site','住宅地点',opt('','不绑定地点',site)+r.map.places.map(p=>opt(p.id,p.name,site)).join(''))+hint('绑定后，角色要到达这里才能互动。未绑定时，双方在地图上的同一地点即可互动。'):'';
   const fixed=h?`<p class="resBill47">${cost(r,h)}${h.mode==='rent'?'，由承租人支付。'+(h.debt?'尚欠 '+cash(r,h.debt)+'。':''):'。'}取得方式和金额已固定。</p>`:'';
-  const price=h?fixed:costEditor(r,owner);
+  const price=h?fixed+field('来源与约定（选填）','source48',h,'可记录住宅的来历',0,80):costEditor(r,owner);
   const name=field('住宅名称 *','name',h||{},'如 月桂小筑',0,32,'required');
-  const layout=h?'':select('layout','初始户型',options(layouts,'standard'));
+  const layout=h?(h.layout48?hint('初始户型 · '+(layouts48[h.layout48]?.[1]||'自选房间')+'。可在房间列表单独增删。'):''):layoutEditor48();
   const del=h?ib(h.mode==='rent'?'退租':'移除住宅','resRemove47','trash',h.id,'iconbtn erase'):'';
   show(h?'管理住宅':'新建住宅',`<form id="editor">
     <div class="two resName47">${name}${ownerSelect}</div>
@@ -243,7 +308,7 @@ const residence47=(()=>{
   const h=id?home47(r,id):null;if(id&&!h)return;
   const f=formVals();if(!f)return;
   const members=castOf(r,h).filter(x=>x===f.owner||f['join_'+x]).map(x=>({id:x,relation:f['role_'+x]||'同住'}));
-  const data={name:f.name,owner:f.owner,mode:h?.mode||f.mode,price:h?.price??Number(f.price),site:f.site||'',layout:f.layout||'standard',auto:!!f.auto,members};
+  const data={name:f.name,owner:f.owner,mode:h?.mode||f.mode,price:h?.price??Number(f.price||0),source48:f.source48||'',custom48:f.layout==='custom'?customList48($('#editor',modal)):[],site:f.site||'',layout:f.layout||'standard',auto:!!f.auto,members};
   finishHome47(r,saveHome47(r,id,data))
  };
  actions.resRemove47=id=>{
@@ -286,7 +351,7 @@ const residence47=(()=>{
   if(!name.value||name.value===el.dataset.last)name.value=suggested;
   el.dataset.last=suggested;
   if(!form.dataset.editing){
-   form.elements.privacy.value=['卧室','浴室'].includes(el.value)?'ask':el.value==='庭院'?'open':'family';
+   form.elements.privacy.value=privacyDefault48(el.value);
    roomHelper(form)
   }
  };
@@ -305,7 +370,7 @@ const residence47=(()=>{
  actions.resRoom47=(id='')=>{
   const r=active(),h=r&&current(r);if(!h)return;
   const kind=roomKinds47.find(k=>!h.rooms.some(q=>q.kind===k))||'其他';
-  const q=id?h.rooms.find(x=>x.id===id):{kind,name:roomName(h,kind),host:'',privacy:['卧室','浴室'].includes(kind)?'ask':kind==='庭院'?'open':'family',allowed:[]};
+  const q=id?h.rooms.find(x=>x.id===id):{kind,name:roomName(h,kind),host:'',privacy:privacyDefault48(kind),allowed:[]};
   if(!q)return;
   const members=h.members.map(m=>m.id).filter(who);
   const attrs='data-change="resRule47"';
@@ -314,7 +379,7 @@ const residence47=(()=>{
   const attr='data-home="'+esc(h.id)+'"';
   show(id?'房间设置':'添加房间',`<form id="editor" data-primary="${esc(h.owner)}" data-editing="${esc(id)}">
    <div class="two">${field('房间名称 *','name',q,'如 朝南卧室',0,20,'required')}
-    ${select('kind','房间类型',opts(roomKinds47,q.kind),'data-change="resKind47" data-last="'+esc(id?q.kind:q.name)+'"')}</div>
+    ${select('kind','房间类型',roomOptions48(q.kind),'data-change="resKind47" data-last="'+esc(id?q.kind:q.name)+'"')}</div>
    ${select('host','房间主人',host,attrs)}
    ${select('privacy','进入权限',options(Object.entries(privacy47),q.privacy),attrs)}
    <p class="resHint47" id="resRule47">${rule[q.privacy]}</p>${allowed(r,h,q)}

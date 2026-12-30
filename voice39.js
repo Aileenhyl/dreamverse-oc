@@ -303,6 +303,8 @@ const {voice39Invite,voice39Turn,voice39Options}=(()=>{
   }
   if(/别人|听说|传闻|流言|据说|真的假的|真的吗|是真的吗/.test(x)&&!/^真的[？?吗啊呀。！]*$/.test(x))
    return normal(curt?'谁说的？先问清楚。':'这话是从哪儿传来的？我想先听听当事人怎么说。','略一皱眉。','消息的来处');
+  const personal=kinVoice48.ask(c,v);
+  if(personal)return normal(personal,'想了想，认真地开口。','说起自己的事');
   const affiliation=factionVoice45.ask(c,v);
   if(affiliation)return normal(affiliation,'停顿了一下，认真看向你。','各自的立场');
   if(/我喜欢什么|我喜欢吃什么|我最爱吃什么|我的爱好|我爱吃什么|我喜欢做什么/.test(x)){

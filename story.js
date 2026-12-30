@@ -162,7 +162,7 @@ function quick(d){
  const mood=(!mutual&&d.mood==='浪漫')?'晚风轻得像有人在耳边说了一句悄悄话。':pick(moodLines[d.mood]||moodLines['自然']);
  const event=evt+(/[。！？…?!」”]$/.test(evt)?'':'。');
  
- const personal=homeVoice47.chapter(d,cast,room,mem,len)||commerceVoice46.chapter(d,cast,room,mem,len);
+ const personal=homeVoice47.chapter(d,cast,room,mem,len)||commerceVoice46.chapter(d,cast,room,mem,len)||kinVoice48.chapter(d,cast,room,mem);
  const scripted=personal||factionVoice45.chapter(d,cast,room,mem,len);
  if(!scripted&&mem?.line.origin.arc&&!past&&(!scene||evt!==scene.prompt||d.memoryRef))return playChapter(mem,event,intro,mood,len,cast);
  if(scripted)scene=null;
@@ -170,6 +170,8 @@ function quick(d){
  if(scene&&mem&&evt!==scene.prompt&&(!new RegExp(scene.match).test(evt.replaceAll(room.name,''))||d.memoryRef))scene=null;
  if(scene&&placeMatch&&scene.prompt!==evt&&['dinner','letter','reunion','farewell','battle','relic','rain'].includes(scene.key)&&!scene.open.includes(placeMatch[1]))scene=null;
  const motif=()=>{
+ const personalGrowth=cast.map(c=>growthCue48(c,room,evt)).filter(Boolean);
+ if(personalGrowth.length)return personalGrowth.slice(0,2).join('\n\n');
  if(a.id==='c0'&&a.name==='伊芙琳'&&/听见陨星/.test(a.special)&&scene?.key==='letter')return '银线轻颤，伊芙琳听见了极轻的一声呼唤。她捂住左耳，赶在那声音变成一段完整的记忆前，掐断了它。';
  if(a.id==='c1'&&a.name==='洛恩'&&/斩断幻境/.test(a.special)&&['horror','battle','relic'].includes(scene?.key))return '洛恩的拇指抵住剑格。只要往前推上半寸，眼前的一切究竟是真是假，便有了答案。';
  if(a.special&&len>0&&/^(可以|能够|只要|拥有|天生|每当|擅长|从小|一旦|能|会|只有)/.test(a.special)&&a.special.length<60)return n+'想起了自己那点与众不同的本事。'+clean(a.special)+'。可这会儿，光靠这个恐怕还不够。';
@@ -248,7 +250,9 @@ function contextText(d){
  if(room&&cast.length>1)delete keys.goal;
  let text=['请用简体中文写一段有具体动作、对话和结尾的原创小说，第三人称，只输出小说正文。让每位出场人物都实际参与，绝对原则始终优先。个性与当下的感受仅通过言行表现，不替角色解读他人心声，不泄露秘密。以下为虚构设定。','世界「'+w.name+'」：'+[w.kind,w.era,w.desc,w.back,w.places,w.rules].filter(Boolean).join('；')];
  if(room)text.push('当前空间时间与天气：'+yearScene(room));
- cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>c[k]||room&&k==='age'&&c.birthYear).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):k==='goal'?storyWish42(c,room,d.event):c[k])).join('，')+stageDirection(room,c)+voicePrompt(c,cast)));
+ cast.forEach(c=>text.push(Object.entries(keys).filter(([k])=>!(k==='look'&&c.growth48)&&(c[k]||room&&k==='age'&&c.birthYear)).map(([k,n])=>n+'='+(room&&k==='age'?ageText(c,room):k==='goal'?storyWish42(c,room,d.event):c[k])).join('，')+stageDirection(room,c)+voicePrompt(c,cast)));
+ const kin=kinVoice48.brief(cast);if(kin)text.push(kin);
+ for(const c of cast){const more=growthPrompt48(c,room);if(more)text.push(c.name+'的公开成长设定。'+more)}
  const publicRoles=factionVoice45.novelBrief(cast,room,d.event);if(publicRoles)text.push(publicRoles);
  const bondText=stagePrompt(d,room);if(bondText)text.push(bondText);
  const memory=promptMemory(d);if(memory)text.push(memory);

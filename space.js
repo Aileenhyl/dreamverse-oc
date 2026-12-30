@@ -213,7 +213,7 @@ function roomConfig(){
  <div class="params40"><label class="field">剧情倾向<select data-change="roomStyle">${opts(Object.keys(styles),f.style)}</select></label>
  <label class="field">天气<select data-change="roomWeather">${opts(weatherTypes,f.weather)}</select></label>${paceField(f.bondPace,"roomPace")}</div>
  ${heartSetupField(f)}${socialPanel(f)}${bodyPanel39(f)}</details>
- <div class="setupfooter"><p>${f.cast.length<2?'请至少选择两位角色':'开始后，可在「物品」里管理信物，在「生活」里安排住所。'}</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></section></div>`
+ <div class="setupfooter"><p>${f.cast.length<2?'请至少选择两位角色':'开始后，在「生活」里管理物品和住宅。'}</p>${btn(f.id?'保存调整':'开始模拟','startSim',f.id?'check':'run','btn primary','',''+(f.cast.length<2?'disabled':''))}</div></section></div>`
 }
 function controlButtons(r){return journeyControls(r)}
 function roomLog(r){return footLog(r)}
@@ -243,7 +243,7 @@ function updateRoomCast40(cast){
  $('.count',panel).textContent=cast.length;
  const all=$('[data-act="allRoom"]',panel);
  if(all)all.textContent=cast.length===w.chars.length?'清空':'全选';
- $('.setupfooter p',panel).textContent=cast.length<2?'请至少选择两位角色':'开始后，可在「物品」里管理信物，在「生活」里安排住所。';
+ $('.setupfooter p',panel).textContent=cast.length<2?'请至少选择两位角色':'开始后，在「生活」里管理物品和住宅。';
  $('[data-act="startSim"]',panel).disabled=cast.length<2
 }
 actions.roomActor=id=>{
@@ -270,8 +270,8 @@ actions.rooms=()=>show('切换空间',w.spaces.map(r=>`<div class="worldrow">
  <div><b>${esc(r.name)}</b><small>${simTime(r.time,r.minute)} · ${r.cast.length} 人</small></div>${activeRoom()===r?I('check'):''}</button>
  ${ib('删除空间','deleteRoom','trash',r.id)}</div>`).join(''),btn('新建空间','setupRoom','plus','btn primary'));
 actions.openRoom=id=>{if(id===activeRoom()?.id)return modal.close();w.spaceId=id;modal.close();save();resetSpaceView();render()};
-actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟的所有记录，收入故事集的文章会保留。',()=>{
- w.spaces=w.spaces.filter(r=>r.id!==id);if(id===w.spaceId)w.spaceId=w.spaces[0]?.id||'';save();resetSpaceView();modal.close();render()
+actions.deleteRoom=id=>confirmDo('删除这个空间？','移除这次模拟及仅与该空间纪事关联的成长记录，收入故事集的文章会保留。',()=>{
+ w.spaces=w.spaces.filter(r=>r.id!==id);pruneGrowth48(w);if(id===w.spaceId)w.spaceId=w.spaces[0]?.id||'';save();resetSpaceView();modal.close();render()
 });
 actions.run=()=>{const r=activeRoom();if(shouldDecide(r))return showDecision(r,waitingLine(r));if(clockTimer)pauseClock();else runClock();render()};
 actions.simSpeed=()=>{speed=speed===1?2:speed===2?3:1;if(clockTimer)runClock();render()};

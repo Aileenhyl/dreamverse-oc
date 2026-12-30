@@ -8,7 +8,7 @@ const living46=(()=>{
   ledger46:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h4"/>',
   coinStack46:'<ellipse cx="9" cy="6.5" rx="6.5" ry="3"/><path d="M2.5 6.5v9c0 1.5 2 2.7 5 3m8-12v2m-13 2c0 1.5 2 2.7 5 3"/><circle cx="15.5" cy="15.5" r="6"/><path d="m15.5 13-1.6 2.5 1.6 2.5 1.6-2.5z"/>'
  });
- const tabs={wallet:['个人资产','purse46'],homes:['住宅','roof47'],shop:['商店','shelf46'],trade:['交易','swap'],log:['收支记录','ledger46']};
+ const tabs={items:['物品','keepsake'],homes:['住宅','roof47'],wallet:['个人资产','purse46'],shop:['商店','shelf46'],trade:['交易','swap'],log:['收支记录','ledger46']};
  const active=()=>{
   const r=activeRoom();
   return r&&canEdit46(r)?r:null
@@ -29,7 +29,7 @@ const living46=(()=>{
   if(focus)$('#living46 '+focus)?.focus?.({preventScroll:true})
  }
  actions.lifeTab46=key=>{
-  const r=active();if(!r?.econ46||!Object.hasOwn(tabs,key))return;
+  const r=active();if(!r||!Object.hasOwn(tabs,key)||!r.econ46&&!['items','homes'].includes(key))return;
   ui46(r).tab=key;update(r,'.lifeNav46 [aria-pressed="true"]')
  };
  function switchPerson(id,mobile){
@@ -44,18 +44,20 @@ const living46=(()=>{
  changes.purseActor46=el=>switchPerson(el.value,true);
  function view(r){
   if(!r||!canEdit46(r))return '';
-  if(!r.econ46)return `<section class="panel living46" id="living46">
-   <div class="lifeNav46 navOff47"><div>${I('roof47',18)}住宅</div>${btn('开启收支','purseSettings46','purse46','btn soft','','title="开启生活收支、商店和交易"')}</div>
-   <div class="lifeBody46">${residence47(r)}</div></section>`;
-  const v=ui46(r);
-  if(!Object.hasOwn(tabs,v.tab))v.tab='wallet';
+  const v=ui46(r),enabled=!!r.econ46;
+  const keys=enabled?Object.keys(tabs):['items','homes'];
+  if(!keys.includes(v.tab))v.tab=keys[0];
   if(!r.cast.includes(v.actor))v.actor=r.cast[0]||'';
-  const nav=Object.entries(tabs).map(([key,[label,icon]])=>btn(label,'lifeTab46',icon,'',key,'aria-pressed="'+(key===v.tab)+'"')).join('');
-  const content=v.tab==='homes'?residence47(r):v.tab==='log'?ledger(r,v):
+  const nav=keys.map(key=>{
+   const [label,icon]=tabs[key],short=key==='wallet'?'资产':key==='log'?'账本':'';
+   return `<button type="button" data-act="lifeTab46" data-id="${key}" aria-pressed="${key===v.tab}" aria-label="${label}">${I(icon,18)}${short?'<span class="wide48">'+label+'</span><span class="narrow48">'+short+'</span>':label}</button>`
+  }).join('');
+  const content=v.tab==='items'?itemsPage47(r):v.tab==='homes'?residence47(r):v.tab==='log'?ledger(r,v):
    !v.actor?'<p class="purseMuted46">暂时没有角色在场。</p>':
    v.tab==='wallet'?wallet(r,v):v.tab==='shop'?market46(r):trade46(r);
+  const settings=enabled?`<button type="button" data-act="purseSettings46" aria-label="生活设置" title="生活设置">${I('settings',18)}<span>生活设置</span></button>`:btn('开启收支','purseSettings46','purse46','btn soft','','title="开启生活收支、商店和交易"');
   return `<section class="panel living46" id="living46">
-   <div class="lifeNav46"><div role="group" aria-label="生活分类">${nav}</div><button type="button" data-act="purseSettings46" aria-label="生活设置" title="生活设置">${I('settings',18)}<span>生活设置</span></button></div>
+   <div class="lifeNav46 nav48${enabled?'':' navOff47'}"><div role="group" aria-label="生活分类">${nav}</div>${settings}</div>
    <div class="lifeBody46">${content}</div></section>`
  }
  function preview(r,eco){
@@ -86,7 +88,9 @@ const living46=(()=>{
   const f=formVals();if(!f)return;
   if(!f.unit)return toast('请填写货币单位');
   const msg=r.econ46?'生活设置已更新':'已为当前空间开启收支';
-  finish(r,setup46(r,{unit:f.unit,auto:!!f.auto,freeze:!!f.freeze}),msg)
+  const first=!r.econ46,result=setup46(r,{unit:f.unit,auto:!!f.auto,freeze:!!f.freeze});
+  if(first&&result.ok)ui46(r).tab='wallet';
+  finish(r,result,msg)
  };
  function wallet(r,v){
   const a=account46(r,v.actor);if(!a)return '<p class="purseMuted46">暂无账户</p>';
@@ -219,7 +223,7 @@ const living46=(()=>{
   const more=rows.length>limit?btn('显示更多 · 还有 '+(rows.length-limit)+' 笔','ledgerMore46','down','link'):'';
   const empty=`<p class="purseBlank46">${I('ledger46',24)}${book.length?'没有符合筛选条件的收支记录。':'还没有收支记录。首次记账后，会在这里看见每一笔钱的去向。'}</p>`;
   return `<div class="purseBook46"><div class="purseFilters46">${filters}</div>${totals}
-   ${!id&&rows.some(e=>e.from&&e.to)?'<p class="purseMuted46">全部角色的合计只统计对外收支。选择一位角色可查看包含买卖和赠款的个人收支。</p>':''}
+   ${!id&&rows.some(e=>e.from&&e.to)?'<p class="purseMuted46">全部角色的合计只统计对外收支。选择一位角色可查看包含买卖、赠款与传承的个人收支。</p>':''}
    ${list||empty}${more}</div>`
  }
  changes.ledgerFilter46=el=>{

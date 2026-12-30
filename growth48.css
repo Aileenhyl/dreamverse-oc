@@ -1,0 +1,64 @@
+.mtCard48,.mtPerson48,.mtHead48,.mtLevel48,.mtBottom48,.mtRange48>span{display:flex;align-items:center;gap:12px}
+.mtCard48,.mtEntry48,.mtHistory48,.mtPerson48,.mtEditor48,.mtAuto48{overflow-wrap:anywhere}
+.mtCard48{width:100%;border:1px solid #b7a6ff4d;border-radius:14px;padding:14px;text-align:left;background:linear-gradient(115deg,#ab8cf71e,#9ba8bf06);margin:15px 0 10px;justify-content:flex-start;color:var(--light)}
+.mtCard48:hover,.mtEntry48:hover{border-color:#c4affa8f}
+.mtCard48 small,.mtPerson48 small,.mtHistory48 small,.mtEntry48 small,.mtHelp48,.mtEmpty48 p{display:block;color:#bdbbd5;line-height:1.65;font-weight:400;font-size:13px}
+.mtCard48 small,.mtPerson48 small,.mtHistory48 small{margin-top:3px}
+.mtCard48>svg{margin-left:auto;flex:none;color:var(--lilac)}
+.mtLeaf48{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;color:#d8c8ff;background:#b49bff20}
+.mtPerson48{margin:0 0 16px;flex-wrap:wrap}
+.mtPerson48>div{flex:1;min-width:100px}
+.mtPerson48 b{font:600 20px/1.45 var(--serif)}
+.mtPerson48 .avatar{flex:none;width:48px;height:48px}
+.mtPerson48 select{width:42%;font-size:14px;text-overflow:ellipsis;margin:0}
+.mtTabs48{display:grid;grid-template-columns:1fr 1fr 1.22fr 1fr 1.22fr;gap:3px;padding:4px;border-radius:13px;border:1px solid var(--line);background:#100f2680}
+.mtTabs48 button{color:#bfbed9;border-radius:9px;font-size:15px;min-width:0;white-space:nowrap;min-height:39px;line-height:1;padding:0 3px}
+.mtTabs48 button:hover{color:var(--light);background:#c09af918}
+.mtTabs48 button[aria-pressed=true]{background:linear-gradient(108deg,#9e80fa4d,#967ed72e);box-shadow:inset 0 0 0 1px #c6afff38;color:#ede6ff;font-weight:600}
+.mtHelp48{margin:12px 0 15px;font-size:14px}
+.mtList48{--tone48:#c4a3ff}
+.mtList48[data-kind="value"]{--tone48:#efbe96}
+.mtList48[data-kind="ability"]{--tone48:#82d6cf}
+.mtEntry48,.mtHistory48{border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin-top:12px;background:#11122954}
+.mtEntry48 p,.mtHistory48 p{margin-top:10px;color:#dfdcf2;white-space:pre-wrap;line-height:1.75;font-size:15px}
+.mtLabel48{display:block;color:var(--tone48);font-size:13px;margin:7px 0 3px}
+.mtHistory48{border-left:3px solid var(--tone48)}
+.mtHead48,.mtLevel48,.mtBottom48,.mtRange48>span{justify-content:space-between}
+.mtHead48 b,.mtHistory48>b{font:600 18px/1.4 var(--serif)}
+.mtHead48 button{flex:none}
+.mtBottom48{flex-wrap:wrap;gap:8px 12px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.mtBottom48 .link{font-size:14px}
+.mtLevel48{margin-top:10px;font-size:14px;color:var(--muted)}
+.mtLevel48 b,.mtLevel48 em{color:var(--tone48);font-style:normal}
+.mtLevel48 b{font-size:17px}
+.mtMeter48{height:6px;border-radius:8px;background:#d6caff15;margin-top:8px;overflow:hidden}
+.mtMeter48 i{display:block;height:100%;background:var(--tone48);border-radius:8px}
+.mtAuto48{margin:20px 0 5px;color:#d3c7ff}
+.mtAuto48 summary{cursor:pointer}
+.mtRange48,.mtRange48 input{display:block;width:100%}
+.mtRange48{margin:10px 0 14px;font-size:14px;color:#dedaf4}
+.mtRange48 input{margin:7px 0 0;padding:5px 0}
+.mtRange48 output{font-size:18px;color:var(--lilac);font-weight:600}
+.mtEditor48 .checkline{align-items:flex-start}
+.mtEditor48 .checkline input{flex:none;margin-top:2px}
+.mtEditor48 .mtHelp48{font-size:13px;line-height:1.7;margin:7px 0 15px}
+.mtEditor48 select{text-overflow:ellipsis}
+.mtEmpty48{padding:32px 16px;display:grid;gap:10px;text-align:center;justify-items:center;background:#17152b52;border:1px dashed #b7a6ff44;border-radius:14px}
+.mtEmpty48>svg{color:var(--lilac)}
+.mtEmpty48 b{font:600 19px/1.5 var(--serif)}
+@media(max-width:510px){
+ .mtPerson48 select{width:100%}
+ .mtTabs48 button{font-size:14px;padding-inline:0}
+ .mtPerson48{gap:8px 12px}
+ .mtModal48 .mbody{padding:15px}
+ .mtHistory48,.mtEntry48{padding:12px}
+ .mtBottom48 .link{padding:5px 0}
+ .mtRange48 input{min-height:32px}
+ .mtPerson48 b{font-size:18px}
+}
+@media(max-width:365px){
+ .mtTabs48 button,.mtHelp48{font-size:13px}
+ .mtModal48 .mbody,.mtModal48 .mfoot{padding:12px}
+ .mtTabs48{gap:1px;padding:3px}
+ .mtModal48 .mfoot .btn{padding:8px 10px;font-size:13px}
+}

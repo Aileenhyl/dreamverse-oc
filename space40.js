@@ -92,7 +92,6 @@ function eventOptions40(r){
  return isAuthor()?`<div class="formbar eventType types40"><b>普通事件</b><div class="row">${btn('托付秘密','confide','lock','link')}${ensembleButton(r)}${councilButton45(r)}</div></div>`:''
 }
 function roomSection40(r,view){
- if(view==='items'&&fullChronicle())return itemsPage47(r);
  if(view==='living'&&fullChronicle())return living46(r);
  if(view==='map')return mapSection40(r);
  if(view==='follow')return footFollow(r);

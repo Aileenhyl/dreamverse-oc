@@ -72,7 +72,7 @@ function footPublicEntry(r,l){
 }
 function footAuthorEntry(r,l,first){
  if(l.fact43)return entryFact43(r,l,first);
- const tag=l.home47?'居家 · '+visits47[l.action47]:l.commerce46?({buy:'生活 · 购物',sale:'生活 · 买卖',gift:'生活 · 赠款'})[l.commerce46]:l.house45?'势力事件':l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
+ const tag=l.weave==='legacy'?'家族传承':l.home47?'居家 · '+visits47[l.action47]:l.commerce46?({buy:'生活 · 购物',sale:'生活 · 买卖',gift:'生活 · 赠款'})[l.commerce46]:l.house45?'势力事件':l.ensemble?'群像 · '+ensembleTypes[l.ensemble]:l.tieVerdict?'关系转折':l.tide?'独处':tideTags[l.impulse]?'私下互动':l.weave?(l.beat?loomBeats[l.beat]:l.weave==='item'?'信物':'角色计划'):l.yearKind?yearTags[l.yearKind]:l.kind?memoryKinds[l.kind]:l.motive?motiveNames[l.motive]:l.sealed?'保密':l.manual?'干预':tags[tagList.indexOf(l.tag)];
  const aside=l.ear&&l.fragment?`<p class="footFragment">${I('thought',15)}<span>${esc(getLabel(l.ear))}记得的片段　${esc(l.fragment)}</span></p>`:'';
  const absent=l.awayPlace?`<div class="footAbsent">${I('footPath',15)}${esc(l.na)}当时在${esc(l.awayPlace)}</div>`:'';
  const time=atMinute(worldMinutes(l)),open=roomState40(r).expanded.get(l.id)??first;

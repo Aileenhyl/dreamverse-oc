@@ -129,3 +129,28 @@
  .resOccupant47{flex-wrap:wrap}
  .resOccupant47>.textin{width:calc(100% - 24px);margin-left:24px}
 }
+
+/* 住宅来源、房间清单与自选户型 */
+.resSource48{margin:9px 0 0;line-height:1.6;color:#cccadf;font-size:14px}
+.resLayout48{margin-bottom:18px}
+.resLayout48>.field{margin-bottom:10px}
+.resDraft48,#resCustom48,.resPiece48{display:flex;align-items:center;gap:8px}
+#resCustom48{margin:10px 0}
+#resCustom48 select{flex:1;min-width:0;margin:0}
+#resCustom48 button{flex:none;padding:9px 13px;font-size:14px}
+#resFloor48{border:1px solid #b59ee029;background:#a793fd09;border-radius:12px;padding:12px}
+.resDraft48{flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.resDraft48:empty{display:none}
+.resPiece48{gap:6px;padding:5px 9px;background:#af99ec13;border-radius:7px;color:#e3dff6;font-size:14px}
+.resPiece48 svg{color:#bcb1f8}
+.resPiece48[data-kind="卧室"] svg{color:#efc997}
+.resPiece48[data-kind="庭院"] svg,.resPiece48[data-kind="温室"] svg{color:#a4ded1}
+.resPiece48 .iconbtn{width:28px;height:28px;margin:-2px -6px -2px 0;border-radius:7px}
+.resPiece48 .iconbtn:hover{background:#ef9bd625}
+.resPiece48 .iconbtn svg{width:15px;height:15px}
+@media(max-width:420px){
+ .resDraft48{gap:6px}
+ .resPiece48{font-size:13px;padding:5px 7px;gap:5px}
+ #resFloor48{padding:9px}
+ #resCustom48 button{padding:10px}
+}

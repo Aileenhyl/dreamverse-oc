@@ -15,7 +15,7 @@ function familyBond(e){
 function bondLimits(a,b,r){
  const c=who(a),d=who(b),e=initialEdge(a,b),rev=initialEdge(b,a);
  const locks=new Set([...limitsOf(c),...limitsOf(e)]);
- if(!isOfAge(c)||!isOfAge(d)||[e,rev].some(x=>familyBond(x)||x?.boundary==='friends'||/仅限?友情|纯友谊|师徒/.test(x?.label||'')))locks.add('love');
+ if(w?.family48&&familyConflict48(a,b)||!isOfAge(c)||!isOfAge(d)||[e,rev].some(x=>familyBond(x)||x?.boundary==='friends'||/仅限?友情|纯友谊|师徒/.test(x?.label||'')))locks.add('love');
  if([e,rev].some(x=>x?.boundary==='rival'||x?.label==='宿敌'))for(const k of ['like','close','need','love'])locks.add(k);
  if(r&&!romanceAllowed(r,a,b))locks.add('love');
  return locks

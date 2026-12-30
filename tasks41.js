@@ -97,11 +97,11 @@ function filterItems41(owner,itemStatus){
 changes.deskOwner41=el=>filterItems41(el.value);
 changes.deskStatus41=el=>filterItems41(null,el.value);
 actions.clearItems41=()=>{const r=lineHost();if(r){deskView41(r).find47='';filterItems41('*','*')}};
-const atItems47=r=>!!r&&page==='space'&&!spaceSetup&&footView==='items'&&r===activeRoom()&&fullChronicle()&&!player39(r);
+const atItems47=r=>!!r&&page==='space'&&!spaceSetup&&footView==='living'&&r===activeRoom()&&ui46(r).tab==='items'&&fullChronicle()&&!player39(r);
 function itemsPage47(r){
  const list=itemList(r);
  const hint=list.length?'查看归属、状态和每次转手的记录。':'可以交给角色随身携带，也可以藏起来等待发现。';
- return `<section class="panel section41 itemsPage47"><header><div><h3>物品与信物</h3><p>${hint}</p></div>
+ return `<section class="section41 itemsPage47"><header><div><h3>物品与信物</h3><p>${hint}</p></div>
  ${btn('新建物品','keepsakeEdit','plus','btn primary')}</header>
  <div id="inventory47">${itemList41(r,deskView41(r),list)}</div></section>`
 }

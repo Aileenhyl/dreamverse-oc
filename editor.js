@@ -85,6 +85,7 @@ actions.submitChar=id=>{
  let fields=formVals();if(!fields)return;
  let c=id?editing:{id:uid(),fav:false};
  if(readAgeFields(c,fields)===false||readIntent(c,fields)===false)return;
+ if(id&&w.family48&&!familyAgeOK48(id,fields.age))return toast('这个年龄与家谱中的亲子或婚姻关系不符，请核对年龄和家谱。');
  const affiliations=readAffiliations45(c,fields);if(affiliations===false)return;
  retainGoalKeys42(c);
  const traits=editedTraits();
@@ -95,7 +96,8 @@ actions.submitChar=id=>{
  if(page==='cast'){cardQuery='';cardMode='全部'}if(page==='space'&&spaceSetup&&!id)spaceSetup.cast.push(c.id);render()
  toast(id?'角色档案已保存':'已创建 '+c.name)
 };
-actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系及势力成员身份也将删除，已收入故事集的文字会保留。',()=>{
+actions.removeChar=id=>confirmDo('删除「'+who(id).name+'」？','相关人物关系、家谱记录、未执行的传承安排和势力成员身份也将删除，已收入故事集的文字会保留。',()=>{
+ if(w.family48)forgetFamily48(id);
  detachMember45(id);forgetLife(id);forgetAge(id);forgetIntent(id);for(const r of w.spaces||[])removeLoomActor(r,id);
  w.chars=w.chars.filter(c=>c.id!==id);w.rels=w.rels.filter(r=>r.a!==id&&r.b!==id);
  if(spaceSetup)spaceSetup.cast=spaceSetup.cast.filter(cid=>cid!==id); if(w.draft)w.draft.cast=w.draft.cast.filter(v=>v!==id);if(w.stage40)w.stage40.cast=w.stage40.cast.filter(v=>v!==id);
@@ -110,11 +112,12 @@ actions.char=id=>{
  show('角色档案',`<div class="charform charread"><div class="portrait-picker">${ava(c,'fullpic')}
  <div class="miniinfo">${[author?ageText(c,activeRoom()):c.age?c.age+(/^\d+$/.test(c.age)?' 岁':''):'',c.gender,c.race].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
  <div class="details"><h2>${esc(c.name)}</h2><div class="occupation">${esc(c.role||(author&&c.alias)||'原创角色')}</div>
+ ${author&&fullChronicle()&&!player39(activeRoom())?growth48Card(c)+familyNote48(c):''}
  ${affiliationCard45(c,author,activeRoom())}
  ${walletNote46(c,activeRoom())}
  ${author&&activeRoom()&&fullChronicle()&&!player39(activeRoom())?infoPair('当前住所',dwelling47(activeRoom(),id)?.name):''}
  ${author?`${c.quote?'<blockquote>'+esc(c.quote)+'</blockquote>':''}
- ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,c[key])).join('')}
+ ${[['别名与称呼','alias'],['性格','personality'],['特殊设定','special'],['外貌与标志','look'],['背景经历','past'],['秘密','secret'],['绝对设定','locks']].map(([label,key])=>infoPair(label,key==='look'&&c.growth48?growthLook48(c,activeRoom()):c[key])).join('')}
  ${personaSummary(c)}
  ${temperSummary(c)}
  ${intentSummary(c,activeRoom())}${activeRoom()?itemSummary(c,activeRoom()):""}
@@ -122,6 +125,6 @@ actions.char=id=>{
  ${lifeSummary(c)}
  ${infoPair("情感锁定",limitsOf(c).map(k=>heartNames[k]).join("、"))}
  ${rels.length?'<div class="infopair"><small>人物关系</small>'+rels.map(r=>'<p>'+esc(who(r.a).name)+' 对 '+esc(who(r.b).name)+' · '+esc(r.label)+'</p>').join('')+'</div>':''}
- `:`${infoPair('外貌与标志',c.look)}<p class="sub">观察中只能查看公开资料。切换到作者视角后，可以查看角色的内心和经历，或编辑档案。</p>`}
+ `:`${infoPair('外貌与标志',growthLook48(c,activeRoom()))}<p class="sub">观察中只能查看公开资料。切换到作者视角后，可以查看角色的内心和经历，或编辑档案。</p>`}
  </div></div>`,footer,'wide')
 };
